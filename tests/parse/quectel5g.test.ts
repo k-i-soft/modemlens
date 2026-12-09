@@ -44,6 +44,17 @@ describe('5G answers of Quectel modules', () => {
     expect(parse('qcsq', ['+QCSQ: "NR5G",-103,1,-13'])).toEqual({ sysmode: 'NR5G', rsrp_dbm: '-103', rsrq_db: '-13' });
   });
 
+  test('while the module searches for a cell, QCSQ and the serving cell carry no values', () => {
+    // An RM520N-GL scanned on 2026-12-09 while it searched: every QCSQ value was -32768.
+    expect(parse('qcsq', ['+QCSQ: "NR5G",-32768,-32768,-32768'])).toEqual({ sysmode: 'NR5G' });
+    expect(parse('qeng_serving', ['+QENG: "servingcell","SEARCH"'])).toEqual({ state: 'SEARCH' });
+  });
+
+  test('a secondary carrier in its longer layout', () => {
+    expect(parse('qcainfo', ['+QCAINFO: "PCC",647424,12,"NR5G BAND 78",101', '+QCAINFO: "SCC",188450,2,"NR5G BAND 8",102,95,0,-,-']))
+      .toEqual({ ca1_role: 'PCC', ca1_band: 'NR5G BAND 78', ca2_role: 'SCC', ca2_band: 'NR5G BAND 8' });
+  });
+
   test('per receive path: the paths that measure nothing are left out', () => {
     expect(parse('qantenna', ['+QRSRP: -117,-95,-32768,-32768,NR5G'])).toEqual({ nr5g_rx0_rsrp_dbm: '-117', nr5g_rx1_rsrp_dbm: '-95' });
     expect(parse('qantenna', ['+QSINR: -6,6,-32768,-32768,NR5G'])).toEqual({ nr5g_rx0_sinr_db: '-6', nr5g_rx1_sinr_db: '6' });

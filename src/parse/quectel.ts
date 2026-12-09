@@ -33,6 +33,9 @@ const qnwinfo: Parser = (r) => {
   return out;
 };
 
+/** What Quectel reports in place of a value it did not measure. */
+const NO_MEASUREMENT = '-32768';
+
 const qcsq: Parser = (r) => {
   const a = prefixed(r.lines, 'QCSQ')[0];
   if (a === undefined) return [];
@@ -40,7 +43,8 @@ const qcsq: Parser = (r) => {
   const mode = args[0];
   if (!mode) return [];
   const out: Field[] = [field('sysmode', 'System mode', mode)];
-  const num = (i: number): string | undefined => (/^-?\d+$/.test(args[i] ?? '') ? args[i] : undefined);
+  // -32768 is Quectel's "no measurement", seen on an RM520N while it searched for a cell.
+  const num = (i: number): string | undefined => (/^-?\d+$/.test(args[i] ?? '') && args[i] !== NO_MEASUREMENT ? args[i] : undefined);
   const add = (i: number, key: string, label: string): void => {
     const v = num(i);
     if (v !== undefined) out.push(field(key, label, v));
@@ -75,7 +79,7 @@ const NR_BANDWIDTH_MHZ = ['5', '10', '15', '20', '25', '30', '40', '50', '60', '
 /** NR subcarrier spacing codes, in kHz. */
 const NR_SCS_KHZ = ['15', '30', '60', '120', '240'];
 
-const num = (v: string | undefined): string | undefined => (v !== undefined && /^-?\d+$/.test(v) ? v : undefined);
+const num = (v: string | undefined): string | undefined => (v !== undefined && /^-?\d+$/.test(v) && v !== NO_MEASUREMENT ? v : undefined);
 
 /** Adds a field when the value is there. Measured values go through `num` first. */
 function adder(out: Field[]) {
@@ -162,7 +166,7 @@ const qengServing: Parser = (r) => {
 };
 
 /** What the per-path commands report for a receive path that measures nothing. */
-const NO_PATH_VALUE = '-32768';
+const NO_PATH_VALUE = NO_MEASUREMENT;
 /** Receive paths in the order Quectel reports them. Which connector each one uses depends on the band. */
 export const RX_PATHS = ['PRX', 'DRX', 'RX2', 'RX3'];
 const PATH_METRICS: Record<string, [string, string]> = {
