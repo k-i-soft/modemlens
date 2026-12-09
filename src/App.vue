@@ -29,14 +29,16 @@ import { LEDE } from './ui/landingCopy';
 import DonateLink from './ui/DonateLink.vue';
 import { connectSerial } from './transport/webSerial';
 import { connectUsb } from './transport/webUsb';
-import { createDemoSettings, createDemoTransport, demoHiLinkError, demoNoAtError, demoWebCapture, DEMO_USB } from './ui/demo';
+import { createDemoSettings, createDemoTransport, demoHiLinkError, demoNoAtError, demoWebCapture, DEMO_5G_USB, DEMO_USB } from './ui/demo';
 import { createDemoSpeedEnv } from './ui/demoTools';
 import ImportCapture from './ui/ImportCapture.vue';
 import { importWebCapture } from './web/importReport';
 import { downloadText } from './ui/download';
 import { buildDashboard } from './ui/dashboard';
 import { COMPANY_IMPRINT_URL, COMPANY_PRIVACY_URL, COMPANY_URL, DONATE_URL } from './config';
-import { LiveSignal } from './ui/liveSignal';
+import { LiveSignal, liveReadFor } from './ui/liveSignal';
+import { AntennaTester, browserStore, recordingsCsv, sampleEntries } from './ui/antennaTest';
+import type { AntennaTestEvent } from './ui/AntennaTest.vue';
 import { TrafficMonitor } from './ui/trafficMonitor';
 import { StatusRefresher, mergeOverlay, refreshEntries } from './ui/statusRefresh';
 import type { Overlay, RefreshState } from './ui/statusRefresh';
@@ -52,15 +54,17 @@ const props = withDefaults(
     demoNoAt?: boolean;
     /** Demo of a stick that is read through its own web page. */
     demoWeb?: boolean;
+    /** Demo of a 5G module on SA instead of the LTE modem. */
+    demo5g?: boolean;
     demoDelayMs?: number;
     connectors?: Connectors;
     donateUrl?: string | null;
   }>(),
-  { demo: false, demoNoAt: false, demoWeb: false, demoDelayMs: 60, connectors: undefined, donateUrl: undefined },
+  { demo: false, demoNoAt: false, demoWeb: false, demo5g: false, demoDelayMs: 60, connectors: undefined, donateUrl: undefined },
 );
 
 /** One simulated modem per page, so that demo settings survive a simulated restart. */
-const demoSettings = createDemoSettings();
+const demoSettings = createDemoSettings(props.demo5g ? '5g' : 'lte');
 /** The demo's speed test never leaves the page: a stand-in answers like the real server. */
 const demoSpeedEnv = createDemoSpeedEnv();
 
@@ -71,7 +75,7 @@ const connectors = computed<Connectors>(() => {
       await beforeOpen();
       if (props.demoNoAt) throw demoNoAtError();
       if (props.demoWeb) throw demoHiLinkError();
-      return createDemoTransport({ delayMs: props.demoDelayMs, settings: demoSettings });
+      return createDemoTransport({ delayMs: props.demoDelayMs, settings: demoSettings, variant: props.demo5g ? '5g' : 'lte' });
     };
     return { serial: make, usb: make };
   }
@@ -220,11 +224,52 @@ const live = new LiveSignal((command) => {
   if (!engine) return Promise.resolve({ command, status: 'disconnected', lines: [], durationMs: 0 });
   return engine.send(command);
 });
+const liveRead = computed(() => liveReadFor(reportMeta.value.profile));
 const liveEnabled = live.enabled;
 const livePaused = live.paused;
 const liveSamples = live.samples;
 // Synchronous, so that no poll can be issued between the start of a scan and its first command.
 watch(modemBusy, (busy) => live.setPaused(busy), { flush: 'sync' });
+
+/** Pointing mode and antenna recordings: only for a modem whose profile reads every receive path. */
+const tester = new AntennaTester(
+  (command) => (engine ? engine.send(command) : Promise.resolve({ command, status: 'disconnected', lines: [], durationMs: 0 })),
+  browserStore(),
+  () => ({ modem: dashboard.value.identity.model, network: dashboard.value.chips.find((c) => c.key === 'operator')?.value }),
+);
+watch(modemBusy, (busy) => tester.setPaused(busy), { flush: 'sync' });
+const testerEntries = computed(() => (imported.value === null ? sampleEntries(reportMeta.value.profile) : []));
+const testerEnabled = tester.enabled;
+const testerPaused = tester.paused;
+const testerSamples = tester.samples;
+const testerBest = tester.best;
+const testerRecording = tester.recording;
+const testerRecordings = tester.recordings;
+const testerError = tester.recordError;
+const antennaTestView = computed(() => {
+  if (testerEntries.value.length === 0 && testerRecordings.value.length === 0) return undefined;
+  const blocked = imported.value
+    ? 'This report was imported from a file, so there is no modem to measure.'
+    : !connected.value ? 'Needs a connected modem.'
+      : testerEntries.value.length === 0 ? 'This modem does not report its signal per receive path.' : undefined;
+  return {
+    enabled: testerEnabled.value, paused: testerPaused.value, samples: testerSamples.value, best: testerBest.value,
+    recording: testerRecording.value, recordings: testerRecordings.value, recordError: testerError.value,
+    ...(blocked ? { blocked } : {}),
+  };
+});
+function onAntennaTest(e: AntennaTestEvent): void {
+  if (e.kind === 'toggle') {
+    if (e.on && connected.value) tester.start(testerEntries.value);
+    else tester.stop();
+  } else if (e.kind === 'record') {
+    if (connected.value) tester.record(e.name, e.seconds, testerEntries.value);
+  } else if (e.kind === 'cancel') tester.cancelRecording();
+  else if (e.kind === 'reset-best') tester.resetBest();
+  else if (e.kind === 'remove') tester.remove(e.id);
+  else if (e.kind === 'clear') tester.clear();
+  else downloadText('modemlens-antenna-recordings.csv', recordingsCsv(testerRecordings.value), 'text/csv');
+}
 
 /** The data counter for the Overview: always on while a modem with the counter is connected. */
 const traffic = new TrafficMonitor((command) => {
@@ -320,7 +365,7 @@ onMounted(() => {
 });
 
 function toggleLive(on: boolean): void {
-  if (on && connected.value) live.start();
+  if (on && connected.value) live.start(liveRead.value);
   else live.stop();
 }
 
@@ -340,6 +385,7 @@ function teardown(): Promise<void> {
   // Detach synchronously: while the close is pending, nothing may reach the old session.
   const old = transport;
   live.stop();
+  tester.stop();
   refresher.stop();
   abort?.abort();
   engine?.dispose();
@@ -403,7 +449,7 @@ async function runScan(s: Scanner, which: ScanKind, work: () => Promise<unknown>
 async function scanFromStart(): Promise<void> {
   refresher.stop();
   overlay.value = {};
-  const usb = props.demo ? DEMO_USB : transport?.usbId;
+  const usb = props.demo ? (props.demo5g ? DEMO_5G_USB : DEMO_USB) : transport?.usbId;
   const s = new Scanner(engine!, usb ? { usb } : {});
   scanner = s;
   s.onItem((item) => {
@@ -444,6 +490,7 @@ async function onConnected(t: Transport): Promise<void> {
   engine.onUrc(() => refresher.trigger());
   engine.onDisconnect((reason) => {
     live.stop();
+    tester.stop();
     refresher.stop();
     connected.value = false;
     lostReason.value = reason;
@@ -719,8 +766,11 @@ onBeforeUnmount(() => {
         :live-samples="liveSamples"
         :live-available="connected && !modemBusy"
         :live-unavailable-reason="imported ? IMPORTED_LIVE : undefined"
+        :live-command="liveRead.command"
         :traffic="trafficView"
+        :antenna-test="antennaTestView"
         @live="toggleLive"
+        @antenna="onAntennaTest"
       />
       <Diagnostics
         v-show="tab === 'diagnostics'"

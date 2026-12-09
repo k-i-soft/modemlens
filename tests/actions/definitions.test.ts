@@ -5,6 +5,7 @@ import type { AtResponse } from '../../src/at/engine';
 import { ASR_ACTIONS, ASR_PROFILE_ID } from '../../src/actions/asr';
 import { actionsFor } from '../../src/actions/profiles';
 import { SIM7000_ACTIONS, SIM7000_PROFILE_ID, parseEdrx } from '../../src/actions/sim7000';
+import { RM520N_ACTIONS, RM520N_PROFILE_ID } from '../../src/actions/rm520n';
 import { ACTIONS, SIM_READ, actionById, apnProblem, apnValue, buildWrite, isVerified, valueLabel } from '../../src/actions/ec200a';
 
 const action = (id: string) => actionById(id)!;
@@ -164,6 +165,7 @@ describe('actions per profile', () => {
   test('the EC200A keeps its set', () => expect(actionsFor('quectel-ec200a')).toBe(ACTIONS));
   test('the ASR stick has its own', () => expect(actionsFor(ASR_PROFILE_ID)).toBe(ASR_ACTIONS));
   test('the SIM7000 has its own', () => expect(actionsFor(SIM7000_PROFILE_ID)).toBe(SIM7000_ACTIONS));
+  test('the RM520N-GL has its own', () => expect(actionsFor(RM520N_PROFILE_ID)).toBe(RM520N_ACTIONS));
   test.each(['quectel-ec25', 'quectel-eg800', 'nothing', undefined])('%s has none', (id) => {
     expect(actionsFor(id)).toEqual([]);
   });
@@ -301,11 +303,33 @@ describe('SIM7000 definitions', () => {
   });
 });
 
+describe('RM520N-GL definitions', () => {
+  const rm = (id: string) => RM520N_ACTIONS.find((a) => a.id === id)!;
+
+  test('only the USB mode and a restart, nothing that moves the AT ports', () => {
+    expect(RM520N_ACTIONS.map((a) => a.id)).toEqual(['usb-mode', 'restart']);
+    expect(rm('usb-mode').choices.map((c) => [c.value, c.command])).toEqual([['0', 'AT+QCFG="usbnet",0'], ['1', 'AT+QCFG="usbnet",1']]);
+    expect(buildWrite(rm('usb-mode'), '2')).toBeNull();
+    expect(buildWrite(rm('usb-mode'), '3')).toBeNull();
+    expect(buildWrite(rm('restart'), 'restart')).toBe('AT+CFUN=1,1');
+  });
+
+  test('nothing is verified yet, so every write takes the second confirmation', () => {
+    expect(RM520N_ACTIONS.every((a) => !a.verified && a.choices.every((c) => c.verified !== true))).toBe(true);
+  });
+
+  test('reads the current USB mode', () => {
+    expect(rm('usb-mode').read!.parse(ok('+QCFG: "usbnet",0'))).toBe('0');
+    expect(valueLabel(rm('usb-mode'), '1')).toBe('ECM');
+    expect(rm('usb-mode').needsRestart).toBe(true);
+  });
+});
+
 describe('never exposed', () => {
   const FORBIDDEN = ['band', 'usbid', 'usbmanufacturer', 'usbnetmac', 'imeilock', 'fota', 'poweroffdefault', 'qnwlock', 'prtpara', 'mbncfg', 'cbandcfg'];
   const sources = ['src/actions', 'src/tools'].flatMap((dir) => readdirSync(dir).map((f) => readFileSync(join(dir, f), 'utf8')));
   const texts = [
-    ...[...ACTIONS, ...ASR_ACTIONS, ...SIM7000_ACTIONS].flatMap((a) => [a.label, a.summary, a.warning, a.read?.command ?? '', ...a.choices.flatMap((c) => [c.label, c.command, c.warning ?? ''])]),
+    ...[...ACTIONS, ...ASR_ACTIONS, ...SIM7000_ACTIONS, ...RM520N_ACTIONS].flatMap((a) => [a.label, a.summary, a.warning, a.read?.command ?? '', ...a.choices.flatMap((c) => [c.label, c.command, c.warning ?? ''])]),
     ...sources,
   ].map((t) => t.toLowerCase());
 

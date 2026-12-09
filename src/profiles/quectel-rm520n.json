@@ -90,6 +90,13 @@
       "parser": "qcainfo"
     },
     {
+      "id": "qendc",
+      "command": "AT+QENDC",
+      "category": "network",
+      "phase": "auto",
+      "parser": "qendc"
+    },
+    {
       "id": "qtemp",
       "command": "AT+QTEMP",
       "category": "other",

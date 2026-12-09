@@ -18,6 +18,8 @@ const props = defineProps<{
   liveSamples: LiveSample[];
   liveAvailable: boolean;
   liveUnavailableReason?: string;
+  /** The command the live view sends. */
+  liveCommand?: string;
 }>();
 defineEmits<{ (e: 'live', on: boolean): void }>();
 
@@ -56,6 +58,7 @@ const basis = computed(() => props.signal.values.find((v) => v.metric === props.
       :samples="liveSamples"
       :available="liveAvailable"
       :unavailable-reason="liveUnavailableReason"
+      :command="liveCommand"
       @toggle="$emit('live', $event)"
     />
   </section>

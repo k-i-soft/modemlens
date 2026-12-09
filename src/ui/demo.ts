@@ -6,6 +6,8 @@ import type { DemoTools } from './demoTools';
 
 /** USB id the demo modem claims. */
 export const DEMO_USB = '2c7c:6005';
+/** USB id of the 5G demo module (`?demo=5g`). */
+export const DEMO_5G_USB = '2c7c:0801';
 
 const OK = 'OK';
 const ERR = 'ERROR';
@@ -76,6 +78,59 @@ const ANSWERS: Record<string, string[]> = {
   'AT+QDEMOINFO?': [ERR],
 };
 
+/** The 5G demo: a module on 5G SA with four receive paths. Every identifier is as fake as above. */
+const ANSWERS_5G: Record<string, string[]> = {
+  'ATI': ['DEMO Modem Co.', 'RM520N-GL', 'Revision: RM520NDEMOFAKE01', OK],
+  'AT+GMM': ['RM520N-GL', OK],
+  'AT+CGMM': ['RM520N-GL', OK],
+  'AT+GMR': ['RM520NDEMOFAKE01', OK],
+  'AT+CGMR': ['RM520NDEMOFAKE01', OK],
+  'AT+QGMR': ['RM520NDEMOFAKE01_BUILD', OK],
+  'AT+COPS?': ['+COPS: 0,0,"Demo Mobile",11', OK],
+  'AT+CEREG?': ['+CEREG: 0,0', OK],
+  'AT+C5GREG?': ['+C5GREG: 0,1', OK],
+  'AT+CSQ': ['+CSQ: 99,99', OK],
+  // As the real module: no answer to the standard signal read.
+  'AT+CESQ': [ERR],
+  'AT+QNWINFO': ['+QNWINFO: "TDD NR5G","00101","NR5G BAND 78",647424', OK],
+  'AT+QENDC': ['+QENDC: 0,0,0,1,0', OK],
+  'AT+QNWPREFCFG="MODE_PREF"': ['+QNWPREFCFG: "mode_pref",AUTO', OK],
+  'AT+QNWPREFCFG="NR5G_DISABLE_MODE"': ['+QNWPREFCFG: "nr5g_disable_mode",0', OK],
+  'AT+QNWPREFCFG="LTE_BAND"': ['+QNWPREFCFG: "lte_band",1:3:7:8:20:28', OK],
+  'AT+QNWPREFCFG="NR5G_BAND"': ['+QNWPREFCFG: "nr5g_band",1:3:7:28:78', OK],
+  'AT+QNWPREFCFG="NSA_NR5G_BAND"': ['+QNWPREFCFG: "nsa_nr5g_band",1:3:7:28:78', OK],
+  'AT+QTEMP': ['+QTEMP:"modem-ambient-usr","36"', '+QTEMP:"cpuss-0-usr","41"', OK],
+};
+
+/** Four receive paths that drift apart, with one path weaker, so that pointing and recording have something to show. */
+function demo5g(name: string, now: number): string[] | undefined {
+  const wave = (period: number, phase = 0) => Math.sin(now / period + phase);
+  const sinr = (i: number) => Math.round(14 + 5 * wave(9000, i) + 2 * wave(2300, i * 2) - (i === 1 ? 6 : 0));
+  const rsrp = (i: number) => Math.round(-100 + 5 * wave(13000, i) + 2 * wave(3100, i) - (i === 1 ? 7 : 0));
+  const paths = [0, 1, 2, 3];
+  const best = Math.max(...paths.map(sinr));
+  const serving = Math.max(...paths.map(rsrp));
+  switch (name) {
+    case 'AT+QENG="SERVINGCELL"':
+      return [`+QENG: "servingcell","NOCONN","NR5G-SA","TDD",001,01,0DEC0DE00,101,FACE,647424,78,12,${serving},-11,${best},1,27`, OK];
+    case 'AT+QCSQ':
+      return [`+QCSQ: "NR5G",${serving},${best},-11`, OK];
+    case 'AT+QRSRP':
+      return [`+QRSRP: ${paths.map(rsrp).join(',')},NR5G`, OK];
+    case 'AT+QSINR':
+      return [`+QSINR: ${paths.map(sinr).join(',')},NR5G`, OK];
+    case 'AT+QRSRQ':
+      return [`+QRSRQ: ${paths.map((i) => -11 - (i === 1 ? 3 : 0)).join(',')},NR5G`, OK];
+    case 'AT+QCAINFO':
+      // The secondary carrier comes and goes, as it does when traffic changes.
+      return wave(20000) > -0.3
+        ? ['+QCAINFO: "PCC",647424,12,"NR5G BAND 78",101', '+QCAINFO: "SCC",152690,2,"NR5G BAND 28",1,102,0,-,-', OK]
+        : ['+QCAINFO: "PCC",647424,12,"NR5G BAND 78",101', OK];
+    default:
+      return ANSWERS_5G[name];
+  }
+}
+
 /** A reading that drifts slowly, so that the live view has something to draw. */
 function demoCesq(now: number): string[] {
   const rsrp = -85 + 8 * Math.sin(now / 17000) + 2 * Math.sin(now / 3100);
@@ -93,9 +148,16 @@ export interface DemoSettings {
   tools: DemoTools;
 }
 
-export function createDemoSettings(): DemoSettings {
-  return { pdpType: 'IP', apn: 'demo.apn', data: false, radio: '1', qcfg: { usbnet: '1', nat: '0', nwscanmode: '0', roamservice: '2' }, tools: createDemoTools() };
+export function createDemoSettings(variant: DemoVariant = 'lte'): DemoSettings {
+  return {
+    pdpType: 'IP', apn: 'demo.apn', data: false, radio: '1',
+    qcfg: { usbnet: variant === '5g' ? '0' : '1', nat: '0', nwscanmode: '0', roamservice: '2' },
+    tools: createDemoTools(),
+  };
 }
+
+/** The EC200A on LTE, or a 5G module on SA. */
+export type DemoVariant = 'lte' | '5g';
 
 const qcfgLine = (name: string, value: string): string =>
   `+QCFG: "${name}",${value}${name === 'roamservice' ? ',1' : ''}`;
@@ -169,8 +231,9 @@ export interface DemoTransport extends Transport {
 }
 
 /** A scripted, in-page modem for `?demo=1`. It answers every command in the catalog and a few extras. */
-export function createDemoTransport(opts: { delayMs?: number; settings?: DemoSettings } = {}): DemoTransport {
+export function createDemoTransport(opts: { delayMs?: number; settings?: DemoSettings; variant?: DemoVariant } = {}): DemoTransport {
   const delayMs = opts.delayMs ?? 60;
+  const fiveG = opts.variant === '5g';
   const settings = opts.settings ?? createDemoSettings();
   let dataCbs: Array<(c: Uint8Array) => void> = [];
   let discCbs: Array<(r: string) => void> = [];
@@ -206,6 +269,7 @@ export function createDemoTransport(opts: { delayMs?: number; settings?: DemoSet
     }
     const radioOff = settings.radio === '1' ? undefined : RADIO_OFF_ANSWERS[name];
     const lines = settingsAnswer(cmd, settings, restart) ?? toolAnswer(cmd, settings.tools, later) ?? radioOff
+      ?? (fiveG ? demo5g(name, Date.now()) : undefined)
       ?? (name === 'AT+CESQ' ? demoCesq(Date.now()) : ANSWERS[name] ?? [ERR]);
     emit(`\r\n${lines.join('\r\n')}\r\n`);
   };

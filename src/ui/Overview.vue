@@ -11,6 +11,10 @@ import DataPanel from './DataPanel.vue';
 import DevicePanel from './DevicePanel.vue';
 import NeighbourBars from './NeighbourBars.vue';
 import AntennaPanel from './AntennaPanel.vue';
+import CarrierPanel from './CarrierPanel.vue';
+import AntennaTest from './AntennaTest.vue';
+import type { AntennaTestEvent } from './AntennaTest.vue';
+import type { ActiveRecording, Best, RadioSample, Recording } from './antennaTest';
 import OperatorList from './OperatorList.vue';
 import TrafficPanel from './TrafficPanel.vue';
 import type { Counter, Sample } from '../tools/traffic';
@@ -23,10 +27,17 @@ const props = defineProps<{
   liveSamples: LiveSample[];
   liveAvailable: boolean;
   liveUnavailableReason?: string;
+  /** The command the live view sends. */
+  liveCommand?: string;
   /** The modem's data counter, while the modem answers it. */
   traffic?: { totals: Counter | null; samples: Array<Sample | null>; running: boolean; paused: boolean };
+  /** Pointing mode and saved recordings, for a modem that reports signal per receive path. */
+  antennaTest?: {
+    enabled: boolean; paused: boolean; samples: RadioSample[]; best: Best; recording: ActiveRecording | null;
+    recordings: Recording[]; recordError: string | null; blocked?: string;
+  };
 }>();
-defineEmits<{ (e: 'live', on: boolean): void }>();
+defineEmits<{ (e: 'live', on: boolean): void; (e: 'antenna', event: AntennaTestEvent): void }>();
 
 const hasSim = computed(() => Object.keys(props.dashboard.sim).length > 0);
 const hasDevice = computed(() => Object.keys(props.dashboard.device).length > 0);
@@ -45,6 +56,7 @@ const hasDevice = computed(() => Object.keys(props.dashboard.device).length > 0)
         :live-samples="liveSamples"
         :live-available="liveAvailable"
         :live-unavailable-reason="liveUnavailableReason"
+        :live-command="liveCommand"
         @live="$emit('live', $event)"
       />
     </div>
@@ -55,6 +67,7 @@ const hasDevice = computed(() => Object.keys(props.dashboard.device).length > 0)
       <div class="column wide">
         <TrafficPanel v-if="traffic" v-bind="traffic" />
         <NetworkPanel v-if="dashboard.cell.length" :rows="dashboard.cell" />
+        <CarrierPanel v-if="dashboard.carriers.length" :carriers="dashboard.carriers" />
         <AntennaPanel v-if="dashboard.antennas.length" :antennas="dashboard.antennas" />
         <DataPanel v-if="dashboard.data.length || dashboard.hostConnection !== undefined" :contexts="dashboard.data" :host-connection="dashboard.hostConnection" />
         <NeighbourBars v-if="dashboard.neighbours.length" :neighbours="dashboard.neighbours" />
@@ -65,6 +78,8 @@ const hasDevice = computed(() => Object.keys(props.dashboard.device).length > 0)
         <OperatorList v-if="dashboard.operators.length" :operators="dashboard.operators" />
       </div>
     </div>
+
+    <AntennaTest v-if="antennaTest" v-bind="antennaTest" @action="$emit('antenna', $event)" />
   </div>
 </template>
 

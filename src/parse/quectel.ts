@@ -199,6 +199,23 @@ const qantenna: Parser = (r) => {
 };
 
 /** Carrier aggregation: "PCC"|"SCC",arfcn,bw,"<band>",... The band text says the technology too. */
+/** LTE reports its carrier width in resource blocks, some firmware as a code 0 to 5 instead. */
+const LTE_RB_MHZ: Record<string, number> = { '6': 1.4, '15': 3, '25': 5, '50': 10, '75': 15, '100': 20 };
+const LTE_CODE_MHZ = [1.4, 3, 5, 10, 15, 20];
+
+function carrierWidthMhz(band: string, value: string | undefined): number | undefined {
+  if (value === undefined || !/^\d+$/.test(value)) return undefined;
+  if (/NR5G/i.test(band)) {
+    const mhz = NR_BANDWIDTH_MHZ[Number(value)];
+    return mhz === undefined ? undefined : Number(mhz);
+  }
+  return LTE_RB_MHZ[value] ?? LTE_CODE_MHZ[Number(value)];
+}
+
+/**
+ * The carriers in use, primary first. After the band: LTE gives state, PCI, RSRP, RSRQ, RSSI and SINR;
+ * a 5G primary in SA only its PCI; a 5G secondary in SA state, PCI and its uplink, but no signal.
+ */
 const qcainfo: Parser = (r) => {
   const out: Field[] = [];
   let n = 0;
@@ -206,12 +223,39 @@ const qcainfo: Parser = (r) => {
     const args = splitArgs(a);
     const role = args[0]?.toUpperCase();
     if (role !== 'PCC' && role !== 'SCC') continue;
-    const band = args.find((v) => /BAND\s*\d+/i.test(v));
-    if (!band) continue;
+    const at = args.findIndex((v) => /BAND\s*\d+/i.test(v));
+    if (at < 0) continue;
+    const band = args[at];
     n++;
     out.push(field(`ca${n}_role`, `Carrier ${n} role`, role), field(`ca${n}_band`, `Carrier ${n} band`, band));
+    const width = at === 3 ? carrierWidthMhz(band, args[2]) : undefined;
+    if (width !== undefined) out.push(field(`ca${n}_bandwidth_mhz`, `Carrier ${n} bandwidth (MHz)`, String(width)));
+    if (/LTE/i.test(band)) {
+      const signal: Array<[number, string, string]> = [[3, 'rsrp_dbm', 'RSRP (dBm)'], [4, 'rsrq_db', 'RSRQ (dB)'], [6, 'sinr_db', 'SINR (dB)']];
+      for (const [offset, key, label] of signal) {
+        const v = num(args[at + offset]);
+        if (v !== undefined) out.push(field(`ca${n}_${key}`, `Carrier ${n} ${label}`, v));
+      }
+    }
   }
   return out;
+};
+
+/**
+ * "+QENDC: 1,1,0,1": whether the LTE cell offers 5G NSA (EN-DC), whether the network lets the 5G icon show,
+ * and whether 5G NSA is restricted for this subscription. Only meaningful while the modem is on LTE.
+ */
+const qendc: Parser = (r) => {
+  const a = prefixed(r.lines, 'QENDC')[0];
+  if (a === undefined) return [];
+  const args = splitArgs(a);
+  const flag = (v: string | undefined): string | undefined => (v === '1' ? 'yes' : v === '0' ? 'no' : undefined);
+  const rows: Array<[string, string, string | undefined]> = [
+    ['endc_offered', '5G NSA offered by the cell', flag(args[0])],
+    ['endc_icon', 'Network allows the 5G icon', flag(args[1])],
+    ['endc_restricted', '5G NSA restricted for this SIM', flag(args[2])],
+  ];
+  return rows.flatMap(([key, label, value]) => (value === undefined ? [] : [field(key, label, value)]));
 };
 
 const PREF_BAND_KEYS: Record<string, [string, string]> = {
@@ -363,5 +407,5 @@ const qengNeighbour: Parser = (r) => {
 
 export const QUECTEL_PARSERS: Record<string, Parser> = {
   qccid, qspn, qnwinfo, qeng_serving: qengServing, qcsq, qtemp, qcfg, qpinc, qgmr, qeng_neighbour: qengNeighbour, qnetdevctl,
-  qantenna, qcainfo, qnwprefcfg,
+  qantenna, qcainfo, qendc, qnwprefcfg,
 };

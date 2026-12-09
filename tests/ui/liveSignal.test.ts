@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { LIVE_COMMAND, LIVE_INTERVAL_MS, LIVE_MAX_SAMPLES, LiveSignal } from '../../src/ui/liveSignal';
+import { LIVE_COMMAND, LIVE_DEFAULT, LIVE_INTERVAL_MS, LIVE_MAX_SAMPLES, LiveSignal, liveReadFor } from '../../src/ui/liveSignal';
+import { PROFILES } from '../../src/profiles';
 import type { AtResponse, AtStatus } from '../../src/at/engine';
 
 const answer = (rsrpCode = 60, status: AtStatus = 'ok'): AtResponse => ({
@@ -115,5 +116,29 @@ describe('LiveSignal', () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(signal.samples.value).toHaveLength(1);
     signal.stop();
+  });
+});
+
+describe('what the live view reads', () => {
+  const byId = (id: string) => PROFILES.find((p) => p.id === id);
+
+  test('a Quectel 5G module answers AT+CESQ with ERROR, so it is read with AT+QCSQ', () => {
+    expect(liveReadFor(byId('quectel-rm520n'))).toEqual({ command: 'AT+QCSQ', parser: 'qcsq' });
+  });
+
+  test('every other modem keeps AT+CESQ', () => {
+    expect(liveReadFor(byId('quectel-ec200a'))).toBe(LIVE_DEFAULT);
+    expect(liveReadFor(undefined)).toBe(LIVE_DEFAULT);
+  });
+
+  test('the RSRP of a 5G answer is drawn', async () => {
+    const send = vi.fn(async (command: string): Promise<AtResponse> => ({ command, status: 'ok', lines: ['+QCSQ: "NR5G",-99,6,-11'], durationMs: 1 }));
+    const live = new LiveSignal(send);
+    live.start(liveReadFor(byId('quectel-rm520n')));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(live.samples.value).toHaveLength(1);
+    expect(send).toHaveBeenCalledWith('AT+QCSQ');
+    expect(live.samples.value[0].rsrp).toBe(-99);
+    live.stop();
   });
 });

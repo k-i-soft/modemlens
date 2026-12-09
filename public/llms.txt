@@ -17,7 +17,7 @@ Model, firmware, SIM state, operator, registration, signal quality (RSRP, RSRQ, 
 
 ## Which modems work
 
-- Modems that answer AT commands over USB or a serial port. Tested profiles exist for the Quectel EC200A and an ASR-based UFI stick (USB ID 1286:4e3c). The Quectel RM520N-GL 5G module (2c7c:0801) is read with its 5G serving cell, its 5G bands and the signal of each receive path, which shows a missing or bad antenna. Other AT modems get a standard command set.
+- Modems that answer AT commands over USB or a serial port. Tested profiles exist for the Quectel EC200A and an ASR-based UFI stick (USB ID 1286:4e3c). The Quectel RM520N-GL 5G module (2c7c:0801) is read with its 5G serving cell, its 5G bands and the signal of each receive path, which shows a missing or bad antenna. Its carriers are shown with band and width, a pointing mode reads the signal once a second for aligning an antenna, and 30 or 60 second recordings compare antennas or places side by side. Other AT modems get a standard command set.
 - Sticks without AT commands are read through a bookmark on the stick's own admin page, or over the stick's own Wi-Fi. Confirmed on the Huawei E3372h HiLink (web page at 192.168.8.1) and the MediaTek UF909 (ZTE-style web page at 192.168.0.1). A Unisoc-based stick that answers neither AT nor a known web page is not supported yet.
 - On Windows, USB direct needs the WinUSB driver on the modem's AT interface. With the vendor's driver, use Serial port instead.
 - Firefox and Safari do not offer WebUSB or Web Serial, so ModemLens does not work there.

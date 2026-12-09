@@ -60,7 +60,26 @@ export interface AntennaPort { port: number; name: string; rsrp?: number; rsrq?:
 /** What each receive path of the modem measures, per technology. A path is not a fixed connector. */
 export interface AntennaSet { tech: string; ports: AntennaPort[] }
 /** The kind of network in use, as a phone shows it: "5G" with "SA" or "NSA", "4G", "LTE-M" and so on. */
-export interface Generation { label: '5G' | '4G' | 'LTE-M' | 'NB-IoT' | '3G' | '2G'; detail?: 'SA' | 'NSA'; from: string }
+export interface Generation {
+  label: '5G' | '4G' | 'LTE-M' | 'NB-IoT' | '3G' | '2G';
+  detail?: 'SA' | 'NSA';
+  from: string;
+  /** On 4G: the cell offers 5G NSA, which the network adds only while data flows, or offers it but not to this SIM. */
+  offers?: 'nsa' | 'restricted';
+}
+/** One carrier the modem receives on. Several at once is carrier aggregation; their widths add up. */
+export interface Carrier {
+  role: 'primary' | 'secondary';
+  tech: '4G' | '5G';
+  /** "B7" for LTE, "n78" for 5G. */
+  band: string;
+  bandwidthMhz?: number;
+  rsrp?: number;
+  rsrq?: number;
+  sinr?: number;
+  rating?: Rating;
+  word?: string;
+}
 export interface DataContext { cid: number; apn?: string; type?: string; active?: boolean; addresses: string[] }
 
 export interface Dashboard {
@@ -76,6 +95,7 @@ export interface Dashboard {
   bands: { items: Array<{ band: number; active: boolean }>; nr?: Array<{ band: number; active: boolean }>; otherActive?: string };
   cell: Row[];
   antennas: AntennaSet[];
+  carriers: Carrier[];
   neighbours: Neighbour[];
   operators: Operator[];
   sim: { state?: string; lock?: string; pinLeft?: number; pukLeft?: number; iccid?: string; imsi?: string; msisdn?: string };
@@ -154,6 +174,18 @@ export function generationOf(text: string | undefined): Omit<Generation, 'from'>
   return undefined;
 }
 
+/** A 5G primary in SA reports no signal of its own: it is the serving cell, so the headline values are its values. */
+function withCarrierSignal(carriers: Carrier[], values: SignalValue[]): Carrier[] {
+  return carriers.map((c) => {
+    const own = c.role === 'primary' && c.rsrp === undefined
+      ? present({ ...c, rsrp: values.find((v) => v.metric === 'rsrp')?.value, rsrq: values.find((v) => v.metric === 'rsrq')?.value, sinr: values.find((v) => v.metric === 'sinr')?.value })
+      : c;
+    if (own.rsrp === undefined) return own;
+    const rating = rate('rsrp', own.rsrp);
+    return { ...own, rating, word: RATING_WORDS[rating] };
+  });
+}
+
 function networkStatus(registration: string | undefined): Dashboard['network'] {
   if (!registration) return undefined;
   if (registration.startsWith('registered')) return { word: 'On the network', tone: 'ok' };
@@ -229,6 +261,9 @@ export function buildDashboard(report: ScanReport, opts: DashboardOptions = {}):
       }
     }
   }
+  const endcOffered = text('qendc', 'endc_offered');
+  const endcRestricted = text('qendc', 'endc_restricted') === 'yes';
+  if (generation?.label === '4G' && endcOffered === 'yes') generation.offers = endcRestricted ? 'restricted' : 'nsa';
   if (summary.registration && network) chips.push({ key: 'registration', label: 'Registration', value: capitalise(summary.registration), tone: network.tone });
   if (technology && !radioOff) chips.push({ key: 'technology', label: 'Technology', value: technology, tone: 'neutral' });
   if (summary.operator && !radioOff) chips.push({ key: 'operator', label: 'Operator', value: summary.operator, tone: 'neutral' });
@@ -276,14 +311,6 @@ export function buildDashboard(report: ScanReport, opts: DashboardOptions = {}):
 
   // ---- cell ----
   const withUnit = (v: string | undefined, unit: string): string | undefined => (v === undefined ? undefined : `${v} ${unit}`);
-  const carriers = (): string | undefined => {
-    const ca = fieldsOf('qcainfo')[0] ?? [];
-    const list = ca.filter((f) => f.key.endsWith('_band')).map((f) => {
-      const role = ca.find((x) => x.key === f.key.replace('_band', '_role'))?.value;
-      return role === 'PCC' ? `${f.value} (primary)` : f.value;
-    });
-    return list.length > 0 ? list.join(', ') : undefined;
-  };
   const mcc = find('qeng_serving', 'mcc')?.value;
   const mnc = find('qeng_serving', 'mnc')?.value;
   const cpsiPlmn = text('sim_cpsi', 'plmn')?.replace('-', '');
@@ -300,7 +327,9 @@ export function buildDashboard(report: ScanReport, opts: DashboardOptions = {}):
     ['dl_bandwidth', 'Bandwidth', withUnit(text('qeng_serving', 'dl_bandwidth_mhz'), 'MHz')],
     ['nr_pci', 'NR PCI', text('qeng_serving', 'nr_pci')],
     ['nr_bandwidth', 'NR bandwidth', withUnit(text('qeng_serving', 'nr_dl_bandwidth_mhz'), 'MHz')],
-    ['carriers', 'Carriers', carriers()],
+    ['endc', '5G NSA', generation?.label !== '4G' || endcOffered === undefined ? undefined
+      : endcOffered === 'no' ? 'Not offered by this cell'
+        : endcRestricted ? 'Offered, but not for this SIM' : 'Offered, added while data flows'],
   ];
   const cell = [...cellRows.flatMap(([key, label, value]) => (value === undefined ? [] : [{ key, label, value }])), ...webRows(WEB_CELL_KEYS)];
 
@@ -331,6 +360,27 @@ export function buildDashboard(report: ScanReport, opts: DashboardOptions = {}):
       return { ...p, rating, word: RATING_WORDS[rating] };
     }),
   }));
+
+  // ---- carriers ----
+  const caFields = radioOff ? [] : fieldsOf('qcainfo')[0] ?? [];
+  const caValue = (n: string, key: string): string | undefined => caFields.find((f) => f.key === `ca${n}_${key}`)?.value;
+  const carriers: Carrier[] = caFields.flatMap((f) => {
+    const m = /^ca(\d+)_band$/.exec(f.key);
+    const band = m ? /(NR5G|LTE)\s*BAND\s*(\d+)/i.exec(f.value) : null;
+    if (!m || !band) return [];
+    const nr = band[1].toUpperCase() === 'NR5G';
+    const width = reading(caValue(m[1], 'bandwidth_mhz'));
+    const c: Carrier = present({
+      role: caValue(m[1], 'role') === 'PCC' ? 'primary' as const : 'secondary' as const,
+      tech: nr ? '5G' as const : '4G' as const,
+      band: `${nr ? 'n' : 'B'}${band[2]}`,
+      bandwidthMhz: width,
+      rsrp: reading(caValue(m[1], 'rsrp_dbm')),
+      rsrq: reading(caValue(m[1], 'rsrq_db')),
+      sinr: reading(caValue(m[1], 'sinr_db')),
+    });
+    return [c];
+  });
 
   // ---- neighbours ----
   const byNeighbour = new Map<string, Record<string, Field>>();
@@ -427,6 +477,7 @@ export function buildDashboard(report: ScanReport, opts: DashboardOptions = {}):
     bands,
     cell,
     antennas,
+    carriers: withCarrierSignal(carriers, signal.values),
     neighbours,
     operators,
     sim: present({

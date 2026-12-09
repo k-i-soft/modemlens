@@ -6,9 +6,14 @@ import HelpTip from './HelpTip.vue';
 const props = defineProps<{ generation: Generation }>();
 
 const DETAIL: Record<NonNullable<Generation['detail']>, string> = { SA: 'standalone', NSA: 'non-standalone, together with 4G' };
+const OFFER: Record<NonNullable<Generation['offers']>, { short: string; long: string }> = {
+  nsa: { short: '5G on data', long: 'the cell adds 5G NSA while data flows' },
+  restricted: { short: 'no 5G for this SIM', long: 'the cell offers 5G NSA, but not for this SIM' },
+};
+const offer = computed(() => (props.generation.offers ? OFFER[props.generation.offers] : undefined));
 const description = computed(() => {
   const d = props.generation.detail;
-  return `Network: ${props.generation.label}${d ? `, ${DETAIL[d]}` : ''}`;
+  return `Network: ${props.generation.label}${d ? `, ${DETAIL[d]}` : ''}${offer.value ? `, ${offer.value.long}` : ''}`;
 });
 /** 5G stands out, 4G and its IoT kinds are plain, 3G and 2G are quiet: the older the network, the less it shouts. */
 const tier = computed(() => (props.generation.label === '5G' ? 'new' : ['3G', '2G'].includes(props.generation.label) ? 'old' : 'plain'));
@@ -25,6 +30,7 @@ const tier = computed(() => (props.generation.label === '5G' ? 'new' : ['3G', '2
       <span class="gen-label">{{ generation.label }}</span>
       <span v-if="generation.detail" class="gen-detail">{{ generation.detail }}</span>
     </span>
+    <span v-if="offer" class="offer" :data-offer="generation.offers" aria-hidden="true">{{ offer.short }}</span>
     <HelpTip term="Network type" />
   </div>
 </template>
@@ -54,6 +60,8 @@ const tier = computed(() => (props.generation.label === '5G' ? 'new' : ['3G', '2
   letter-spacing: 0.06em;
   opacity: 0.85;
 }
+.offer { font-size: 0.72rem; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.offer[data-offer='restricted'] { color: var(--ink-3); }
 [data-tier='new'] .badge { color: var(--accent-ink); background: var(--accent); box-shadow: none; }
 [data-tier='old'] .badge { color: var(--ink-3); }
 </style>

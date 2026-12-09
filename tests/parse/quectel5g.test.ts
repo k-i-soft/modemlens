@@ -52,7 +52,10 @@ describe('5G answers of Quectel modules', () => {
 
   test('a secondary carrier in its longer layout', () => {
     expect(parse('qcainfo', ['+QCAINFO: "PCC",647424,12,"NR5G BAND 78",101', '+QCAINFO: "SCC",188450,2,"NR5G BAND 8",102,95,0,-,-']))
-      .toEqual({ ca1_role: 'PCC', ca1_band: 'NR5G BAND 78', ca2_role: 'SCC', ca2_band: 'NR5G BAND 8' });
+      .toEqual({
+        ca1_role: 'PCC', ca1_band: 'NR5G BAND 78', ca1_bandwidth_mhz: '100',
+        ca2_role: 'SCC', ca2_band: 'NR5G BAND 8', ca2_bandwidth_mhz: '15',
+      });
   });
 
   test('per receive path: the paths that measure nothing are left out', () => {
@@ -70,7 +73,22 @@ describe('5G answers of Quectel modules', () => {
 
   test('carriers in use', () => {
     expect(parse('qcainfo', ['+QCAINFO: "PCC",647424,12,"NR5G BAND 78",101', '+QCAINFO: "SCC",1300,3,"LTE BAND 3",1,321,-90,-10,-60,12']))
-      .toEqual({ ca1_role: 'PCC', ca1_band: 'NR5G BAND 78', ca2_role: 'SCC', ca2_band: 'LTE BAND 3' });
+      .toEqual({
+        ca1_role: 'PCC', ca1_band: 'NR5G BAND 78', ca1_bandwidth_mhz: '100',
+        ca2_role: 'SCC', ca2_band: 'LTE BAND 3', ca2_bandwidth_mhz: '10', ca2_rsrp_dbm: '-90', ca2_rsrq_db: '-10', ca2_sinr_db: '12',
+      });
+  });
+
+  test('an LTE carrier gives its width in resource blocks and its own signal', () => {
+    expect(parse('qcainfo', ['+QCAINFO: "PCC",3300,100,"LTE BAND 7",1,321,-87,-8,-58,14'])).toEqual({
+      ca1_role: 'PCC', ca1_band: 'LTE BAND 7', ca1_bandwidth_mhz: '20', ca1_rsrp_dbm: '-87', ca1_rsrq_db: '-8', ca1_sinr_db: '14',
+    });
+  });
+
+  test('EN-DC: whether the LTE cell offers 5G NSA, and whether this SIM may use it', () => {
+    expect(parse('qendc', ['+QENDC: 1,1,0,1,0'])).toEqual({ endc_offered: 'yes', endc_icon: 'yes', endc_restricted: 'no' });
+    expect(parse('qendc', ['+QENDC: 1,0,1,1'])).toEqual({ endc_offered: 'yes', endc_icon: 'no', endc_restricted: 'yes' });
+    expect(parse('qendc', ['ERROR'])).toEqual({});
   });
 
   test('band settings by name, the band lists also as comma lists', () => {
@@ -112,7 +130,14 @@ describe('Overview of a 5G SA connection', () => {
   test('the channel is an NR-ARFCN, not an EARFCN, and bandwidth and carriers are shown', () => {
     const rows = Object.fromEntries(sa().cell.map((r) => [r.key, r.value]));
     expect(rows.earfcn).toBeUndefined();
-    expect(rows).toMatchObject({ arfcn: '647424', dl_bandwidth: '100 MHz', carriers: 'NR5G BAND 78 (primary)', duplex: 'TDD' });
+    expect(rows).toMatchObject({ arfcn: '647424', dl_bandwidth: '100 MHz', duplex: 'TDD' });
+    expect(rows.endc).toBeUndefined();
+  });
+
+  test('the 5G primary carrier takes the serving cell signal, since it reports none of its own', () => {
+    expect(sa().carriers).toEqual([
+      { role: 'primary', tech: '5G', band: 'n78', bandwidthMhz: 100, rsrp: -103, rsrq: -13, sinr: 1, rating: 'poor', word: 'Poor' },
+    ]);
   });
 
   test('signal from the serving cell', () => {
@@ -196,5 +221,51 @@ describe('network type, as a phone shows it', () => {
     const badge = w.find('[aria-label="Network: 5G, standalone"]');
     expect(badge.exists()).toBe(true);
     expect(badge.text()).toBe('5GSA');
+  });
+});
+
+describe('4G where the cell offers 5G NSA', () => {
+  const lte = (endc: string, ca: string[] = ['+QCAINFO: "PCC",3300,100,"LTE BAND 7",1,321,-87,-8,-58,14']) => buildDashboard(report([
+    item('qnwinfo', 'qnwinfo', ['+QNWINFO: "FDD LTE","00101","LTE BAND 7",3300']),
+    item('qeng-serving', 'qeng_serving', ['+QENG: "servingcell","NOCONN","LTE","FDD",001,01,1A2B3C,321,3300,7,5,5,ABCD,-87,-8,-58,14,0,-,45']),
+    item('qcainfo', 'qcainfo', ca),
+    item('qendc', 'qendc', [endc]),
+  ]));
+  const row = (d: ReturnType<typeof lte>) => d.cell.find((r) => r.key === 'endc')?.value;
+
+  test('the badge says 4G, and that 5G joins while data flows', () => {
+    const d = lte('+QENDC: 1,1,0,1,0');
+    expect(d.generation).toMatchObject({ label: '4G', offers: 'nsa' });
+    expect(row(d)).toBe('Offered, added while data flows');
+  });
+
+  test('offered but restricted for this SIM', () => {
+    const d = lte('+QENDC: 1,1,1,1,0');
+    expect(d.generation?.offers).toBe('restricted');
+    expect(row(d)).toBe('Offered, but not for this SIM');
+  });
+
+  test('not offered: plain 4G', () => {
+    const d = lte('+QENDC: 0,0,0,1,0');
+    expect(d.generation?.offers).toBeUndefined();
+    expect(row(d)).toBe('Not offered by this cell');
+  });
+
+  test('LTE and 5G carriers together, each with its band and width', () => {
+    const d = lte('+QENDC: 1,1,0,1,0', ['+QCAINFO: "PCC",3300,100,"LTE BAND 7",1,321,-87,-8,-58,14', '+QCAINFO: "SCC",188450,2,"NR5G BAND 8",1,95,0,-,-']);
+    expect(d.carriers.map((c) => [c.role, c.tech, c.band, c.bandwidthMhz, c.rsrp])).toEqual([
+      ['primary', '4G', 'B7', 20, -87],
+      ['secondary', '5G', 'n8', 15, undefined],
+    ]);
+  });
+
+  test('the badge and the carrier strip on the page', () => {
+    const d = lte('+QENDC: 1,1,0,1,0', ['+QCAINFO: "PCC",3300,100,"LTE BAND 7",1,321,-87,-8,-58,14', '+QCAINFO: "SCC",188450,2,"NR5G BAND 8",1,95,0,-,-']);
+    const w = mount(Overview, { props: { dashboard: d, scanning: false, liveEnabled: false, livePaused: false, liveSamples: [], liveAvailable: false } });
+    expect(w.find('[role="img"][aria-label^="Network: 4G"]').attributes('aria-label')).toBe('Network: 4G, the cell adds 5G NSA while data flows');
+    expect(w.find('.offer').text()).toBe('5G on data');
+    const panel = w.find('section[aria-label="Carriers"]');
+    expect(panel.find('.summary').text()).toBe('2 carriers at once, 35 MHz together');
+    expect(panel.findAll('.segment').map((s) => s.text())).toEqual(['B7', 'n8']);
   });
 });

@@ -49,7 +49,7 @@ test('the SIM7000 profile reads cell, mode and bands, and keeps the deep scan of
 
 // same read-only invariant as the standard catalog, plus the Quectel and Huawei read forms
 test('every auto profile command is a read form', () => {
-  const re = /^AT(\+\w+\?|\+\w+=\?|\+Q(CCID|SPN|NWINFO|CSQ|TEMP|GMR)|\+Q(RSRP|RSRQ|SINR|CAINFO)|\+QNWPREFCFG="\w+"|\+QENG="(servingcell|neighbourcell)"|\+QCFG="(usbnet|band|nat)"|\^(SYSINFO|HWVER|CARDMODE)|\^SYSCFG\?)$/;
+  const re = /^AT(\+\w+\?|\+\w+=\?|\+Q(CCID|SPN|NWINFO|CSQ|TEMP|GMR)|\+Q(RSRP|RSRQ|SINR|CAINFO|ENDC)|\+QNWPREFCFG="\w+"|\+QENG="(servingcell|neighbourcell)"|\+QCFG="(usbnet|band|nat)"|\^(SYSINFO|HWVER|CARDMODE)|\^SYSCFG\?)$/;
   for (const p of PROFILES)
     for (const e of p.commands.filter(e => e.phase === 'auto')) expect(e.command).toMatch(re);
 });

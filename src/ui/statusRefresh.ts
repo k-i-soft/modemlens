@@ -15,7 +15,7 @@ const MAX_TIMEOUTS_IN_A_ROW = 3;
 
 const STANDARD_IDS = ['cfun', 'cpin', 'creg', 'cgreg', 'cereg', 'c5greg', 'cops', 'cesq', 'csq', 'cgatt', 'cgact', 'cgpaddr'];
 /** The per-antenna reads are in the cycle so that moving an antenna shows within seconds. */
-const PROFILE_IDS = ['qnwinfo', 'qeng-serving', 'qcsq', 'qrsrp', 'qrsrq', 'qsinr', 'qcainfo', 'qnetdevctl'];
+const PROFILE_IDS = ['qnwinfo', 'qeng-serving', 'qcsq', 'qrsrp', 'qrsrq', 'qsinr', 'qcainfo', 'qendc', 'qnetdevctl'];
 
 /** What one cycle reads: catalog rows only, each in the read form the scan uses. */
 export function refreshEntries(profile?: Profile): CatalogEntry[] {

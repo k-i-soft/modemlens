@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { formatNumber, METRICS, RATING_WORDS, rate } from './dashboard';
-import { LIVE_MAX_SAMPLES } from './liveSignal';
+import { LIVE_COMMAND, LIVE_MAX_SAMPLES } from './liveSignal';
 import type { LiveSample } from './liveSignal';
 import ToggleSwitch from './ToggleSwitch.vue';
 import HelpTip from './HelpTip.vue';
@@ -13,6 +13,8 @@ const props = defineProps<{
   available: boolean;
   /** Why live readings cannot exist at all for this report. */
   unavailableReason?: string;
+  /** The command the live view sends. */
+  command?: string;
 }>();
 defineEmits<{ (e: 'toggle', on: boolean): void }>();
 
@@ -74,7 +76,7 @@ const status = computed(() => {
   if (props.unavailableReason) return props.unavailableReason;
   if (props.paused) return 'Paused while a scan or an action runs.';
   if (!props.available && !props.enabled) return 'Needs a connected modem.';
-  return 'Reads AT+CESQ every 2 s. Never part of a report.';
+  return `Reads ${props.command ?? LIVE_COMMAND} every 2 s. Never part of a report.`;
 });
 
 const description = computed(() =>
