@@ -68,7 +68,9 @@ test('profile commands never denied or unique', () => {
 
 test('profile deny lists and parsers', () => {
   for (const p of PROFILES.filter(p => p.id.startsWith('quectel-'))) {
-    expect(p.denyCommands).toEqual(['+QPRTPARA', '+QNVW', '+QNVFW', '+QCOPS', '+QMGDA', '+QCMGS', '+QCMGR', '+QHUP', '+QIACT', '+QIDEACT']);
+    // The RM520N-GL also leaves out AT+CLIP?, which drops its serving cell for about 30 s (2026-12-09).
+    const extra = p.id === 'quectel-rm520n' ? ['+CLIP'] : [];
+    expect(p.denyCommands).toEqual([...extra, '+QPRTPARA', '+QNVW', '+QNVFW', '+QCOPS', '+QMGDA', '+QCMGS', '+QCMGR', '+QHUP', '+QIACT', '+QIDEACT']);
     const par = (id: string) => p.commands.find(e => e.id === id)?.parser;
     expect(par('qeng-serving')).toBe('qeng_serving'); expect(par('qccid')).toBe('qccid');
     // The 5G modules set their bands with AT+QNWPREFCFG instead.
@@ -77,13 +79,12 @@ test('profile deny lists and parsers', () => {
   }
 });
 
-test('a Quectel RM520N-GL gets its profile by USB id and model, and talks on interface 3', () => {
+test('a Quectel RM520N-GL gets its profile by USB id and model, and talks on interface 2', () => {
   expect(matchProfile({ usb: '2c7c:0801' })?.id).toBe('quectel-rm520n');
   expect(matchProfile({ model: 'Quectel\nRM520N-GL\nRevision: RM520NGLAAR03A01M4G' })?.id).toBe('quectel-rm520n');
   const p = PROFILES.find((x) => x.id === 'quectel-rm520n')!;
   expect(p.verified).toBe(false);
-  // Interface 3, the modem port: in Ethernet mode interface 2 answered "No Service" while 3 read the cell (2026-12-09).
-  expect(p.usb).toEqual({ atInterface: 3, avoidInterfaces: [0, 1, 4] });
+  expect(p.usb).toEqual({ atInterface: 2, avoidInterfaces: [0, 1, 4] });
   expect(p.commands.filter((e) => e.parser === 'qantenna').map((e) => e.command)).toEqual(['AT+QRSRP', 'AT+QRSRQ', 'AT+QSINR']);
   expect(p.commands.filter((e) => e.parser === 'qnwprefcfg').map((e) => e.command)).toContain('AT+QNWPREFCFG="nr5g_band"');
 });

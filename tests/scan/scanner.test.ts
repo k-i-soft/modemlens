@@ -297,6 +297,17 @@ describe('Scanner', () => {
     expect(sent()).toContain('AT+QBAZ=?');
   });
 
+  test('a standard row on the profile deny list is not sent: AT+CLIP? drops the RM520N-GL cell', async () => {
+    const rm = PROFILES.find((p) => p.id === 'quectel-rm520n')!;
+    defaultError();
+    await new Scanner(engine, { profile: rm }).runAuto();
+    expect(sent()).not.toContain('AT+CLIP?');
+    expect(sent()).toContain('AT+CLVL?');
+    t.written.length = 0;
+    await new Scanner(engine, { profile: PROFILES.find((p) => p.id === 'quectel-ec200a')! }).runAuto();
+    expect(sent()).toContain('AT+CLIP?');
+  });
+
   test('abort stops and keeps partial', async () => {
     defaultError();
     const ac = new AbortController();

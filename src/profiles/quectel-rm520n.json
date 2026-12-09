@@ -9,7 +9,7 @@
     "modelPattern": "RM520N"
   },
   "usb": {
-    "atInterface": 3,
+    "atInterface": 2,
     "avoidInterfaces": [
       0,
       1,
@@ -162,6 +162,7 @@
     }
   ],
   "denyCommands": [
+    "+CLIP",
     "+QPRTPARA",
     "+QNVW",
     "+QNVFW",

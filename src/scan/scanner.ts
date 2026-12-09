@@ -122,7 +122,7 @@ export class Scanner {
     this.detectProfile(identity);
     // CPIN must run before every needsSim row.
     if (!(await run(cpin))) return this.report;
-    if (!(await run([...standardRest, ...this.profileEntries()]))) return this.report;
+    if (!(await run([...this.notDenied(standardRest), ...this.profileEntries()]))) return this.report;
     await this.step({ id: 'clac', command: CLAC_COMMAND, category: 'other', phase: 'auto' }, signal, true);
     return this.report;
   }
@@ -185,6 +185,15 @@ export class Scanner {
     const r = await this.engine.send(entry.command, entry.timeoutMs ? { timeoutMs: entry.timeoutMs } : {});
     if (r.status === 'disconnected') this.report.interrupted = this.disconnectReason ?? r.errorDetail ?? 'disconnected';
     return this.record(entry, r, stateOf(r));
+  }
+
+  /** Standard rows the detected profile forbids are left out, like its own rows. */
+  private notDenied(entries: CatalogEntry[]): CatalogEntry[] {
+    const deny = new Set((this.report.profile?.denyCommands ?? []).map(d => d.trim().toUpperCase()));
+    return entries.filter(e => {
+      const n = commandName(e.command);
+      return !(n && deny.has(n));
+    });
   }
 
   private profileEntries(): CatalogEntry[] {
