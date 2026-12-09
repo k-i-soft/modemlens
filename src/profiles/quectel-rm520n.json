@@ -9,7 +9,7 @@
     "modelPattern": "RM520N"
   },
   "usb": {
-    "atInterface": 2,
+    "atInterface": 3,
     "avoidInterfaces": [
       0,
       1,

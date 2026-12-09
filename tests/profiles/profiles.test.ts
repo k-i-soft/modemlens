@@ -77,12 +77,13 @@ test('profile deny lists and parsers', () => {
   }
 });
 
-test('a Quectel RM520N-GL gets its profile by USB id and model, and talks on interface 2', () => {
+test('a Quectel RM520N-GL gets its profile by USB id and model, and talks on interface 3', () => {
   expect(matchProfile({ usb: '2c7c:0801' })?.id).toBe('quectel-rm520n');
   expect(matchProfile({ model: 'Quectel\nRM520N-GL\nRevision: RM520NGLAAR03A01M4G' })?.id).toBe('quectel-rm520n');
   const p = PROFILES.find((x) => x.id === 'quectel-rm520n')!;
   expect(p.verified).toBe(false);
-  expect(p.usb).toEqual({ atInterface: 2, avoidInterfaces: [0, 1, 4] });
+  // Interface 3, the modem port: in Ethernet mode interface 2 answered "No Service" while 3 read the cell (2026-12-09).
+  expect(p.usb).toEqual({ atInterface: 3, avoidInterfaces: [0, 1, 4] });
   expect(p.commands.filter((e) => e.parser === 'qantenna').map((e) => e.command)).toEqual(['AT+QRSRP', 'AT+QRSRQ', 'AT+QSINR']);
   expect(p.commands.filter((e) => e.parser === 'qnwprefcfg').map((e) => e.command)).toContain('AT+QNWPREFCFG="nr5g_band"');
 });
