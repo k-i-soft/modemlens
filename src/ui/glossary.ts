@@ -7,6 +7,7 @@ export const GLOSSARY = {
   'Signal bars': 'A summary of the signal in up to five bars, worked out from RSRP, or from RSSI if there is no RSRP. It is calculated here, so it can differ from the bars on a phone.',
   'LTE bands': 'The frequency ranges this modem is set to use. Which ones help depends on what the operators in your area run.',
   'Active band': 'The frequency range the modem is using right now.',
+  'Network type': 'The kind of mobile network the modem uses right now, as a phone shows it. 5G SA runs on its own, 5G NSA rides on a 4G connection. LTE-M and NB-IoT are slow 4G variants for devices.',
   '5G bands': 'The 5G frequency ranges this modem is set to use, written with an n. n78 is the common 3.5 GHz band in Europe.',
   'Receive paths': 'The modem receives on several paths at once (PRX, DRX, RX2, RX3) and combines them. Each path goes to an antenna connector chosen by the band. For good 5G every connector needs an antenna.',
   'NR-ARFCN': 'A channel number that says exactly which 5G frequency the cell uses.',

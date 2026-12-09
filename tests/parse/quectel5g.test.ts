@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils';
 import Overview from '../../src/ui/Overview.vue';
 import { parseResponse } from '../../src/parse';
 import type { Field } from '../../src/parse';
-import { buildDashboard } from '../../src/ui/dashboard';
+import { buildDashboard, generationOf } from '../../src/ui/dashboard';
 import type { ScanItem, ScanReport } from '../../src/scan/scanner';
 
 // Layouts as an RM520N-GL (firmware RM520NGLAAR03A01M4G) answered on 2026-12-09. Cell id, PCI and TAC are fake.
@@ -163,5 +163,38 @@ describe('the Overview page of a 5G module', () => {
       'RX2no reading',
       'RX3no reading',
     ]);
+  });
+});
+
+describe('network type, as a phone shows it', () => {
+  test.each([
+    ['NR5G-SA', '5G', 'SA'], ['NR5G-NSA', '5G', 'NSA'], ['TDD NR5G', '5G', undefined],
+    ['NR connected to 5GCN', '5G', 'SA'], ['E-UTRA-NR dual connectivity', '5G', 'NSA'], ['NG-RAN', '5G', undefined],
+    ['E-UTRA connected to 5GCN', '4G', undefined], ['FDD LTE', '4G', undefined], ['E-UTRAN', '4G', undefined], ['4G', '4G', undefined],
+    ['LTE CAT-M1', 'LTE-M', undefined], ['CAT-NB1', 'NB-IoT', undefined], ['E-UTRAN NB-IoT', 'NB-IoT', undefined],
+    ['WCDMA', '3G', undefined], ['UTRAN HSPA', '3G', undefined], ['GSM', '2G', undefined], ['EC-GSM-IoT', '2G', undefined],
+  ])('%s is %s %s', (text, label, detail) => {
+    expect(generationOf(text)).toEqual(detail ? { label, detail } : { label });
+  });
+  test('an unknown text or none gives no type', () => {
+    expect(generationOf('No Service')).toBeUndefined();
+    expect(generationOf(undefined)).toBeUndefined();
+  });
+
+  const qnwinfo = item('qnwinfo', 'qnwinfo', ['+QNWINFO: "TDD NR5G","00101","NR5G BAND 78",647424']);
+  test('the serving cell gives SA, which QNWINFO alone does not', () => {
+    expect(buildDashboard(report([qnwinfo, item('qeng-serving', 'qeng_serving', [SA])])).generation).toEqual({ label: '5G', detail: 'SA', from: 'NR5G-SA' });
+    expect(buildDashboard(report([qnwinfo])).generation).toEqual({ label: '5G', from: 'TDD NR5G' });
+  });
+  test('no type with the radio off or off the network', () => {
+    expect(buildDashboard(report([qnwinfo, item('cfun', 'cfun', ['+CFUN: 4'])])).generation).toBeUndefined();
+    expect(buildDashboard(report([qnwinfo, item('cereg', 'creg', ['+CEREG: 0,0'])])).generation).toBeUndefined();
+  });
+  test('the badge on the page says 5G and SA', () => {
+    const dashboard = buildDashboard(report([qnwinfo, item('qeng-serving', 'qeng_serving', [SA])]));
+    const w = mount(Overview, { props: { dashboard, scanning: false, liveEnabled: false, livePaused: false, liveSamples: [], liveAvailable: false } });
+    const badge = w.find('[aria-label="Network: 5G, standalone"]');
+    expect(badge.exists()).toBe(true);
+    expect(badge.text()).toBe('5GSA');
   });
 });

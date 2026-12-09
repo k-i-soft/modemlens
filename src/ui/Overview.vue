@@ -38,6 +38,7 @@ const hasDevice = computed(() => Object.keys(props.dashboard.device).length > 0)
       <IdentityHero :identity="dashboard.identity" :network="dashboard.network" :chips="dashboard.chips" :scanning="scanning" />
       <SignalHero
         :signal="dashboard.signal"
+        :generation="dashboard.generation"
         :scanning="scanning"
         :live-enabled="liveEnabled"
         :live-paused="livePaused"

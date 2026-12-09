@@ -7,9 +7,11 @@ import BarMeter from './BarMeter.vue';
 import RatingScale from './RatingScale.vue';
 import LiveSignal from './LiveSignal.vue';
 import HelpTip from './HelpTip.vue';
+import NetworkBadge from './NetworkBadge.vue';
 
 const props = defineProps<{
   signal: Dashboard['signal'];
+  generation?: Dashboard['generation'];
   scanning: boolean;
   liveEnabled: boolean;
   livePaused: boolean;
@@ -24,6 +26,7 @@ const basis = computed(() => props.signal.values.find((v) => v.metric === props.
 
 <template>
   <section class="display signal" aria-label="Signal">
+    <div v-if="generation" class="topline"><NetworkBadge :generation="generation" /></div>
     <div class="headline">
       <BarMeter :bars="signal.bars" :rating="signal.rating" :word="signal.word" />
       <div v-if="basis" class="verdict" :data-rating="signal.rating">
@@ -68,6 +71,8 @@ const basis = computed(() => props.signal.values.find((v) => v.metric === props.
 }
 .headline { display: flex; align-items: flex-end; gap: clamp(1.1rem, 3vw, 2rem); }
 .verdict { min-width: 0; }
+/* Like a phone's status bar: the network type in the corner, on a row of its own so the verdict keeps its width. */
+.topline { display: flex; justify-content: flex-end; margin-bottom: -0.9rem; }
 .word {
   font-size: clamp(2.5rem, 6vw, 3.6rem);
   font-weight: 650;

@@ -59,6 +59,8 @@ export interface Operator { name: string; plmn: string; technology?: string; sta
 export interface AntennaPort { port: number; name: string; rsrp?: number; rsrq?: number; sinr?: number; rating?: Rating; word?: string }
 /** What each receive path of the modem measures, per technology. A path is not a fixed connector. */
 export interface AntennaSet { tech: string; ports: AntennaPort[] }
+/** The kind of network in use, as a phone shows it: "5G" with "SA" or "NSA", "4G", "LTE-M" and so on. */
+export interface Generation { label: '5G' | '4G' | 'LTE-M' | 'NB-IoT' | '3G' | '2G'; detail?: 'SA' | 'NSA'; from: string }
 export interface DataContext { cid: number; apn?: string; type?: string; active?: boolean; addresses: string[] }
 
 export interface Dashboard {
@@ -67,6 +69,8 @@ export interface Dashboard {
     profileId?: string; profileLabel?: string; verified?: boolean;
   };
   network?: { word: string; tone: Tone };
+  /** Left out without service, with the radio off, or when no answer names the technology. */
+  generation?: Generation;
   chips: Chip[];
   signal: { values: SignalValue[]; bars?: number; rating?: Rating; word?: string; basis?: 'rsrp' | 'rssi'; radioOff?: boolean };
   bands: { items: Array<{ band: number; active: boolean }>; nr?: Array<{ band: number; active: boolean }>; otherActive?: string };
@@ -129,6 +133,26 @@ const ANTENNA_PARSER = 'qantenna';
 const CONTEXT_KEY = /^ctx(\d+)_(type|apn|active|addr\d*)$/;
 /** The parser's own text: "name (plmn) technology, status". */
 const OPERATOR_TEXT = /^(.*) \((\d{5,6})\)(?: ([^,]+))?, (.+)$/;
+
+/**
+ * The generation a technology text means. Texts come from QENG ("NR5G-SA"), QNWINFO ("TDD NR5G", "FDD LTE"),
+ * COPS ("E-UTRA-NR dual connectivity", "NR connected to 5GCN"), CPSI ("LTE CAT-M1") and web pages ("4G").
+ * Order matters: dual connectivity before NR, NB-IoT and Cat-M before LTE, "E-UTRA connected to 5GCN" is LTE.
+ */
+export function generationOf(text: string | undefined): Omit<Generation, 'from'> | undefined {
+  if (!text) return undefined;
+  const t = text.trim();
+  if (/dual connectivity|EN-?DC|NR5G-NSA|\bNSA\b/i.test(t)) return { label: '5G', detail: 'NSA' };
+  if (/^NR\b|NR5G|NG-RAN|\b5G\b/i.test(t)) {
+    return /NR5G-SA|\bSA\b|NR connected to 5GCN/i.test(t) ? { label: '5G', detail: 'SA' } : { label: '5G' };
+  }
+  if (/NB-?IoT|CAT-?NB/i.test(t)) return { label: 'NB-IoT' };
+  if (/CAT-?M|LTE-?M\b|eMTC/i.test(t)) return { label: 'LTE-M' };
+  if (/LTE|E-UTRA|\b4G\b/i.test(t)) return { label: '4G' };
+  if (/WCDMA|UMTS|HSPA|HSDPA|HSUPA|UTRAN|TD-SCDMA|\b3G\b/i.test(t)) return { label: '3G' };
+  if (/GSM|GPRS|EDGE|\b2G\b/i.test(t)) return { label: '2G' };
+  return undefined;
+}
 
 function networkStatus(registration: string | undefined): Dashboard['network'] {
   if (!registration) return undefined;
@@ -194,6 +218,17 @@ export function buildDashboard(report: ScanReport, opts: DashboardOptions = {}):
   // A web answer has no registration state: having an operator is the closest it comes to saying so.
   const network = radioOff ? { word: 'Radio off', tone: 'neutral' as const } : networkStatus(summary.registration)
     ?? (noService ? { word: 'No service', tone: 'bad' as const } : webField('operator') ? { word: 'On the network', tone: 'ok' as const } : undefined);
+  // The serving cell knows SA from NSA, so it comes first; QNWINFO only says "NR5G".
+  let generation: Generation | undefined;
+  if (!radioOff && network?.tone !== 'bad') {
+    for (const from of [text('qeng_serving', 'rat'), cpsiTechnology, summary.rat, noService ? undefined : workMode]) {
+      const g = generationOf(from);
+      if (g && from) {
+        generation = { ...g, from };
+        break;
+      }
+    }
+  }
   if (summary.registration && network) chips.push({ key: 'registration', label: 'Registration', value: capitalise(summary.registration), tone: network.tone });
   if (technology && !radioOff) chips.push({ key: 'technology', label: 'Technology', value: technology, tone: 'neutral' });
   if (summary.operator && !radioOff) chips.push({ key: 'operator', label: 'Operator', value: summary.operator, tone: 'neutral' });
@@ -386,6 +421,7 @@ export function buildDashboard(report: ScanReport, opts: DashboardOptions = {}):
       verified: profile?.verified,
     }),
     ...(network ? { network } : {}),
+    ...(generation ? { generation } : {}),
     chips,
     signal,
     bands,
