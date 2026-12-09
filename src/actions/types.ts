@@ -2,7 +2,7 @@ import type { AtResponse } from '../at/engine';
 
 export type ActionId =
   | 'apn' | 'data' | 'data-context' | 'app-data' | 'radio' | 'usb-mode' | 'nat' | 'network-mode' | 'lte-mode'
-  | 'psm' | 'edrx' | 'roaming' | 'time-zone' | 'restart';
+  | 'psm' | 'edrx' | 'roaming' | 'time-zone' | 'restart' | 'data-path' | 'eth-address';
 
 /** How an action is operated: pick from fixed values, type an APN, or just trigger it. */
 export type ActionKind = 'choice' | 'apn' | 'trigger';
@@ -12,6 +12,8 @@ export interface ActionChoice {
   label: string;
   /** The complete command for this value, so that nothing else can be written for it. */
   command: string;
+  /** Further fixed commands sent after `command`, in this order. Each must be accepted before the next goes out. */
+  then?: string[];
   /** Overrides the action's own `verified` for this value. */
   verified?: boolean;
   /** What happens, in plain words. Overrides the action's own warning. */
@@ -54,6 +56,8 @@ export interface ActionDefinition {
   needsNetworkUsbMode?: boolean;
   /** Said after a confirmed change, when there is a next step to take. */
   afterSuccess?: string;
+  /** Names for read values that are not one of the choices. */
+  valueLabels?: Record<string, string>;
 }
 
 /** Sends one command through the AT engine. */

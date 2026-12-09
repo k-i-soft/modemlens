@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue';
-import { APN_TYPES, apnProblem, apnValue, buildWrite, isStrongWarning, isVerified, splitApnValue, valueLabel, warningFor } from '../actions/ec200a';
+import { APN_TYPES, apnProblem, apnValue, buildWrite, buildWrites, isStrongWarning, isVerified, splitApnValue, valueLabel, warningFor } from '../actions/ec200a';
 import { actionsFor } from '../actions/profiles';
 import { availability, sessionBlock } from '../actions/rules';
 import type { ActionsState } from '../actions/rules';
@@ -45,6 +45,7 @@ interface Pending {
 const ACTION_HELP: Record<ActionId, GlossaryTerm> = {
   apn: 'APN', data: 'Host connection', 'data-context': 'Data connection', 'app-data': 'Modem data', radio: 'Radio', 'usb-mode': 'USB mode', nat: 'NAT',
   'network-mode': 'Network mode', 'lte-mode': 'LTE mode', psm: 'PSM', edrx: 'eDRX', roaming: 'Roaming', 'time-zone': 'Automatic time zone', restart: 'Restart',
+  'data-path': 'Data path', 'eth-address': 'Ethernet address',
 };
 /** Allowed values that have an explanation of their own, by the action definitions' labels. */
 const CHOICE_HELP = new Map<string, GlossaryTerm>([
@@ -287,7 +288,7 @@ function toneOf(outcome: ActionOutcome): string {
             <dl>
               <template v-if="row.action.read"><dt>Current</dt><dd>{{ row.shownValue }}</dd></template>
               <dt>New</dt><dd>{{ valueLabel(pending.action, pending.value) }}</dd>
-              <dt>Sends</dt><dd class="mono">{{ buildWrite(pending.action, pending.value) }}</dd>
+              <dt>Sends</dt><dd class="mono sends">{{ buildWrites(pending.action, pending.value)?.join('\n') }}</dd>
             </dl>
             <p v-if="warningFor(pending.action, pending.value)" :class="{ strong: isStrongWarning(pending.action, pending.value) }">{{ warningFor(pending.action, pending.value) }}</p>
             <p v-if="pending.stage === 'unverified'" class="strong" role="alert">This has not been tested on this firmware. Send it only if you can recover the modem without this tool.</p>
@@ -353,4 +354,5 @@ dt { font-size: 0.8rem; color: var(--ink-3); align-self: center; }
 dd { margin: 0; overflow-wrap: anywhere; }
 .strong { font-weight: 600; color: var(--r-poor); }
 pre { margin: 0; font-size: 0.82rem; color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.sends { white-space: pre-line; }
 </style>

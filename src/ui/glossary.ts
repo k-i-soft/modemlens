@@ -9,6 +9,8 @@ export const GLOSSARY = {
   'Active band': 'The frequency range the modem is using right now.',
   'Network type': 'The kind of mobile network the modem uses right now, as a phone shows it. 5G SA runs on its own, while 5G NSA rides on 4G and joins only while data flows, so an idle modem shows 4G. LTE-M and NB-IoT are slow 4G variants for devices.',
   'Antenna test': 'Pointing mode reads the signal once a second, so you can turn or move an antenna and watch the effect. A recording averages one setup over 30 or 60 seconds, so that two antennas or places can be compared fairly.',
+  'Data path': 'Where the modem sends its mobile data: over USB to this computer, or to an Ethernet port on the board it sits in. Only one at a time; the AT commands stay on USB either way.',
+  'Ethernet address': 'What a device on the Ethernet port gets. Router mode hands out a private address and keeps the device behind the modem. Passthrough gives it the carrier address directly, which suits a router behind it.',
   Carriers: 'The frequency blocks the modem receives on at the same time. Using several at once is carrier aggregation: their widths add up, so more data fits through. The network adds and drops secondary carriers as traffic needs them.',
   '5G bands': 'The 5G frequency ranges this modem is set to use, written with an n. n78 is the common 3.5 GHz band in Europe.',
   'Receive paths': 'The modem receives on several paths at once (PRX, DRX, RX2, RX3) and combines them. Each path goes to an antenna connector chosen by the band. For good 5G every connector needs an antenna.',

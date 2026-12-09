@@ -224,6 +224,13 @@ export function buildWrite(action: ActionDefinition, value: string): string | nu
   return action.choices.find((c) => c.value === value)?.command ?? null;
 }
 
+/** Every command a value sends, in order: the write itself and what follows it. Null like `buildWrite`. */
+export function buildWrites(action: ActionDefinition, value: string): string[] | null {
+  const first = buildWrite(action, value);
+  if (first === null) return null;
+  return [first, ...(action.choices.find((c) => c.value === value)?.then ?? [])];
+}
+
 export function isVerified(action: ActionDefinition, value: string): boolean {
   return action.choices.find((c) => c.value === value)?.verified ?? action.verified;
 }
@@ -243,5 +250,5 @@ export function valueLabel(action: ActionDefinition, value: string | null | unde
     const { type, apn } = splitApnValue(value);
     return `${apn === '' ? 'No APN' : apn} (${type})`;
   }
-  return action.choices.find((c) => c.value === value)?.label ?? `Value ${value}`;
+  return action.choices.find((c) => c.value === value)?.label ?? action.valueLabels?.[value] ?? `Value ${value}`;
 }

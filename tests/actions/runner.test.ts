@@ -3,6 +3,7 @@ import { AtEngine } from '../../src/at/engine';
 import type { AtResponse, AtStatus } from '../../src/at/engine';
 import { ACTIONS, SIM_READ, actionById, apnValue } from '../../src/actions/ec200a';
 import { ASR_ACTIONS } from '../../src/actions/asr';
+import { RM520N_ACTIONS } from '../../src/actions/rm520n';
 import { readCurrent, runAction } from '../../src/actions/runner';
 import type { ActionSend } from '../../src/actions/types';
 import { FakeTransport } from '../helpers/fakeTransport';
@@ -278,5 +279,43 @@ describe('readCurrent', () => {
     const r = await readCurrent(send, ACTIONS);
     expect(sent).toEqual(['AT+CPIN?', 'AT+CGDCONT?']);
     expect(r.values.radio).toBeUndefined();
+  });
+});
+
+describe('a value that sends several commands', () => {
+  const rm = (id: string) => RM520N_ACTIONS.find((a) => a.id === id)!;
+  const ETHERNET = ['AT+QCFG="data_interface",1,0', 'AT+QCFG="pcie/mode",1', 'AT+QETH="eth_driver","r8125",1', 'AT+QMAPWAC=1'];
+
+  test('sends them in order, then confirms by reading back', async () => {
+    const { send, sent } = scripted({
+      ...Object.fromEntries(ETHERNET.map((c) => [c, ok()])),
+      'AT+QCFG="data_interface"': ok('+QCFG: "data_interface",1,0'),
+    });
+    const o = await runAction(send, rm('data-path'), '1', noWait);
+    expect(sent).toEqual([...ETHERNET, 'AT+QCFG="data_interface"']);
+    expect(o.kind).toBe('confirmed');
+    expect(o.command).toBe(ETHERNET.join('\n'));
+    expect(o.answer[0]).toBe('> AT+QCFG="data_interface",1,0');
+  });
+
+  test('stops at the first refusal and says which step it was', async () => {
+    const { send, sent } = scripted({ 'AT+QCFG="data_interface",1,0': ok(), 'AT+QCFG="pcie/mode",1': { status: 'error', errorDetail: '+CME ERROR: 3' } });
+    const o = await runAction(send, rm('data-path'), '1', noWait);
+    expect(sent).toEqual(ETHERNET.slice(0, 2));
+    expect(o.kind).toBe('refused');
+    expect(o.message).toContain('step 2 of 4');
+    expect(o.message).toContain('the steps before it were accepted');
+  });
+
+  test('the Ethernet address replaces rule 0 and reads it back', async () => {
+    const { send, sent } = scripted({
+      'AT+QMAP="MPDN_rule",0': ok(),
+      'AT+QMAP="MPDN_rule",0,1,0,0,1': ok(),
+      'AT+QMAP="MPDN_rule"': ok('+QMAP: "MPDN_rule",0,1,0,0,1', '+QMAP: "MPDN_rule",1,0,0,0,0'),
+    });
+    const o = await runAction(send, rm('eth-address'), 'nat', noWait);
+    expect(sent).toEqual(['AT+QMAP="MPDN_rule",0', 'AT+QMAP="MPDN_rule",0,1,0,0,1', 'AT+QMAP="MPDN_rule"']);
+    expect(o.kind).toBe('confirmed');
+    expect(o.message).toContain('Router mode');
   });
 });

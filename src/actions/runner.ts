@@ -1,5 +1,5 @@
 import type { AtResponse } from '../at/engine';
-import { SIM_READ, buildWrite, valueLabel } from './ec200a';
+import { SIM_READ, buildWrites, valueLabel } from './ec200a';
 import type { ActionDefinition, ActionId, ActionSend } from './types';
 
 export type OutcomeKind =
@@ -71,18 +71,25 @@ export async function runAction(
   value: string,
   wait: (ms: number) => Promise<void> = delay,
 ): Promise<ActionOutcome> {
-  const command = buildWrite(action, value);
-  if (command === null) return { kind: 'invalid', message: 'That is not an allowed value. Nothing was sent.', command: null, answer: [] };
+  const commands = buildWrites(action, value);
+  if (commands === null) return { kind: 'invalid', message: 'That is not an allowed value. Nothing was sent.', command: null, answer: [] };
+  const command = commands.join('\n');
 
-  const written = await send(command, action.timeoutMs ? { timeoutMs: action.timeoutMs } : {});
-  const answer = literal(written);
-  if (written.status === 'disconnected') return goneOutcome(action, command, answer, 'during the change');
-  if (written.status === 'timeout') {
-    return { kind: 'no-answer', message: 'The modem did not answer in time. The setting may or may not have changed.', command, answer };
-  }
-  if (written.status !== 'ok') {
-    const detail = written.errorDetail ? `: ${written.errorDetail}` : '';
-    return { kind: 'refused', message: `The modem refused this${detail}.`, command, answer };
+  const answer: string[] = [];
+  for (const [i, c] of commands.entries()) {
+    const written = await send(c, action.timeoutMs ? { timeoutMs: action.timeoutMs } : {});
+    if (commands.length > 1) answer.push(`> ${c}`);
+    answer.push(...literal(written));
+    // A step of several: say which one, and that the ones before it went through.
+    const step = commands.length > 1 ? ` at step ${i + 1} of ${commands.length} (${c})${i > 0 ? '; the steps before it were accepted' : ''}` : '';
+    if (written.status === 'disconnected') return goneOutcome(action, command, answer, `during the change${step}`);
+    if (written.status === 'timeout') {
+      return { kind: 'no-answer', message: `The modem did not answer in time${step}. The setting may or may not have changed.`, command, answer };
+    }
+    if (written.status !== 'ok') {
+      const detail = written.errorDetail ? `: ${written.errorDetail}` : '';
+      return { kind: 'refused', message: `The modem refused this${step}${detail}.`, command, answer };
+    }
   }
   if (!action.read) {
     return { kind: 'restarting', message: 'The modem is restarting. Reconnect when it is back.', command, answer };

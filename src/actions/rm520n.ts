@@ -1,14 +1,90 @@
 import { SLOW_WRITE_MS, capture } from './ec200a';
+import type { AtResponse } from '../at/engine';
 import type { ActionDefinition } from './types';
+
+/** Rule 0 of the modem's router: data profile, VLAN, passthrough mode, automatic connection. */
+export function parseMpdnRule(r: AtResponse): string | null {
+  if (r.status !== 'ok') return null;
+  for (const line of r.lines) {
+    const m = /^\+QMAP:\s*"MPDN_rule"\s*,\s*0\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(line.trim());
+    if (!m) continue;
+    const [, profile, , ippt, auto] = m;
+    if (profile === '0' || auto === '0') return 'none';
+    if (ippt === '0') return 'nat';
+    return ippt === '1' ? 'passthrough' : `ippt-${ippt}`;
+  }
+  return null;
+}
+
+/** Deletes rule 0 first: a rule in place is replaced, not edited. */
+const CLEAR_RULE = 'AT+QMAP="MPDN_rule",0';
 
 export const RM520N_PROFILE_ID = 'quectel-rm520n';
 
 /**
- * Only the two modes that keep the AT ports where they are: QMI as delivered, and ECM, which a Mac and Linux
+ * USB mode: only the two modes that keep the AT ports where they are: QMI as delivered, and ECM, which a Mac and Linux
  * use as a network adapter without a driver. MBIM and RNDIS reorder the USB interfaces, and no write has
  * run on this model yet, so each step takes the second confirmation.
  */
 export const RM520N_ACTIONS: ActionDefinition[] = [
+  {
+    id: 'data-path',
+    kind: 'choice',
+    label: 'Data path',
+    summary: 'Whether mobile data goes over USB, or to the Ethernet port of a board such as the Waveshare 5G M.2 to Gigabit ETH.',
+    read: { command: 'AT+QCFG="data_interface"', parse: (r) => capture(r, /^\+QCFG:\s*"?data_interface"?\s*,\s*(\d+)/i) },
+    choices: [
+      {
+        value: '0',
+        label: 'USB',
+        command: 'AT+QCFG="data_interface",0,0',
+        then: ['AT+QCFG="pcie/mode",0'],
+        warning: 'Takes effect after a restart. The Ethernet port then stays without data, and the USB mode below decides how this computer gets it.',
+      },
+      {
+        value: '1',
+        label: 'Ethernet',
+        command: 'AT+QCFG="data_interface",1,0',
+        then: ['AT+QCFG="pcie/mode",1', 'AT+QETH="eth_driver","r8125",1', 'AT+QMAPWAC=1'],
+        warning: 'Takes effect after a restart. Data then goes to the Ethernet chip (RTL8125) of the board and no longer over USB, and the modem connects by itself after every start. Without such a board the modem has no data path until this is set back to USB. The AT commands stay on USB.',
+        afterSuccess: 'Check the Ethernet address below, then restart the modem.',
+      },
+    ],
+    needsRestart: true,
+    verified: false,
+    warning: '',
+  },
+  {
+    id: 'eth-address',
+    kind: 'choice',
+    label: 'Ethernet address',
+    summary: 'What a device on the Ethernet port gets once the data path is Ethernet.',
+    read: { command: 'AT+QMAP="MPDN_rule"', parse: parseMpdnRule },
+    valueLabels: { none: 'No rule: no automatic connection' },
+    choices: [
+      {
+        value: 'nat',
+        label: 'Router mode',
+        command: CLEAR_RULE,
+        then: ['AT+QMAP="MPDN_rule",0,1,0,0,1'],
+        warning: 'The device on the Ethernet port gets a private address from the modem, which shares its connection like a home router.',
+      },
+      {
+        value: 'passthrough',
+        label: 'Carrier address on the device',
+        command: CLEAR_RULE,
+        then: ['AT+QMAP="MPDN_rule",0,1,0,1,1,"FF:FF:FF:FF:FF:FF"'],
+        strongWarning: true,
+        warning: "The device on the Ethernet port gets the carrier address directly. The modem's own protection is gone, and inbound connections are limited only by the carrier and that device's firewall. Suits a router behind the modem.",
+      },
+    ],
+    needsRestart: true,
+    verified: false,
+    warning: '',
+    // The rule is read back once the modem has applied it.
+    settle: { attempts: 4, delayMs: 1000 },
+    timeoutMs: SLOW_WRITE_MS,
+  },
   {
     id: 'usb-mode',
     kind: 'choice',

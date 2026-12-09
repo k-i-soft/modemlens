@@ -145,6 +145,8 @@ export interface DemoSettings {
   data: boolean;
   radio: string;
   qcfg: Record<'usbnet' | 'nat' | 'nwscanmode' | 'roamservice', string>;
+  /** The 5G module's Ethernet path: data interface, PCIe mode, RTL8125 driver, auto connect, router rule 0. */
+  eth: { dataInterface: string; pcie: string; r8125: string; autoConnect: string; rule: string | null };
   tools: DemoTools;
 }
 
@@ -152,6 +154,7 @@ export function createDemoSettings(variant: DemoVariant = 'lte'): DemoSettings {
   return {
     pdpType: 'IP', apn: 'demo.apn', data: false, radio: '1',
     qcfg: { usbnet: variant === '5g' ? '0' : '1', nat: '0', nwscanmode: '0', roamservice: '2' },
+    eth: { dataInterface: '0', pcie: '0', r8125: '0', autoConnect: '0', rule: null },
     tools: createDemoTools(),
   };
 }
@@ -196,12 +199,51 @@ function settingsAnswer(cmd: string, s: DemoSettings, restart: () => void): stri
     if (s.radio !== '1') s.data = false;
     return [OK];
   }
+  const eth = ethAnswer(cmd, s.eth);
+  if (eth) return eth;
   const qcfg = /^AT\+QCFG="(usbnet|nat|nwscanmode|roamservice)"(?:,(\d)(?:,1)?)?$/i.exec(cmd);
   if (qcfg) {
     const name = qcfg[1].toLowerCase() as keyof DemoSettings['qcfg'];
     if (qcfg[2] === undefined) return [qcfgLine(name, s.qcfg[name]), OK];
     s.qcfg[name] = qcfg[2];
     return [OK];
+  }
+  return undefined;
+}
+
+/** The Ethernet settings of the 5G module, as the RM520N-GL reads and writes them. */
+function ethAnswer(cmd: string, e: DemoSettings['eth']): string[] | undefined {
+  let m = /^AT\+QCFG="data_interface"(?:,([01]),0)?$/i.exec(cmd);
+  if (m) {
+    if (m[1] === undefined) return [`+QCFG: "data_interface",${e.dataInterface},0`, OK];
+    e.dataInterface = m[1];
+    return [OK];
+  }
+  m = /^AT\+QCFG="pcie\/mode"(?:,([01]))?$/i.exec(cmd);
+  if (m) {
+    if (m[1] === undefined) return [`+QCFG: "pcie/mode",${e.pcie}`, OK];
+    e.pcie = m[1];
+    return [OK];
+  }
+  m = /^AT\+QETH="eth_driver"(?:,"r8125",([01]))?$/i.exec(cmd);
+  if (m) {
+    if (m[1] === undefined) return [`+QETH: "eth_driver","r8125",${e.r8125}`, '+QETH: "eth_driver","r8168",0', OK];
+    e.r8125 = m[1];
+    return [OK];
+  }
+  m = /^AT\+QMAPWAC(?:=([01])|\?)$/i.exec(cmd);
+  if (m) {
+    if (m[1] === undefined) return [`+QMAPWAC: ${e.autoConnect}`, OK];
+    e.autoConnect = m[1];
+    return [OK];
+  }
+  m = /^AT\+QMAP="MPDN_rule"(?:,0(?:,(1,0,[01],1)(?:,"FF:FF:FF:FF:FF:FF")?)?)?$/i.exec(cmd);
+  if (m) {
+    if (/,0/.test(cmd)) {
+      e.rule = m[1] ?? null;
+      return [OK];
+    }
+    return [`+QMAP: "MPDN_rule",0,${e.rule ?? '0,0,0,0'}`, ...[1, 2, 3].map((n) => `+QMAP: "MPDN_rule",${n},0,0,0,0`), OK];
   }
   return undefined;
 }

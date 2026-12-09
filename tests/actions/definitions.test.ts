@@ -5,8 +5,8 @@ import type { AtResponse } from '../../src/at/engine';
 import { ASR_ACTIONS, ASR_PROFILE_ID } from '../../src/actions/asr';
 import { actionsFor } from '../../src/actions/profiles';
 import { SIM7000_ACTIONS, SIM7000_PROFILE_ID, parseEdrx } from '../../src/actions/sim7000';
-import { RM520N_ACTIONS, RM520N_PROFILE_ID } from '../../src/actions/rm520n';
-import { ACTIONS, SIM_READ, actionById, apnProblem, apnValue, buildWrite, isVerified, valueLabel } from '../../src/actions/ec200a';
+import { RM520N_ACTIONS, RM520N_PROFILE_ID, parseMpdnRule } from '../../src/actions/rm520n';
+import { ACTIONS, SIM_READ, actionById, apnProblem, apnValue, buildWrite, buildWrites, isVerified, valueLabel } from '../../src/actions/ec200a';
 
 const action = (id: string) => actionById(id)!;
 const ok = (...lines: string[]): AtResponse => ({ command: 'x', status: 'ok', lines, durationMs: 1 });
@@ -306,8 +306,8 @@ describe('SIM7000 definitions', () => {
 describe('RM520N-GL definitions', () => {
   const rm = (id: string) => RM520N_ACTIONS.find((a) => a.id === id)!;
 
-  test('only the USB mode and a restart, nothing that moves the AT ports', () => {
-    expect(RM520N_ACTIONS.map((a) => a.id)).toEqual(['usb-mode', 'restart']);
+  test('data path, Ethernet address, the USB modes that keep the AT ports, and a restart', () => {
+    expect(RM520N_ACTIONS.map((a) => a.id)).toEqual(['data-path', 'eth-address', 'usb-mode', 'restart']);
     expect(rm('usb-mode').choices.map((c) => [c.value, c.command])).toEqual([['0', 'AT+QCFG="usbnet",0'], ['1', 'AT+QCFG="usbnet",1']]);
     expect(buildWrite(rm('usb-mode'), '2')).toBeNull();
     expect(buildWrite(rm('usb-mode'), '3')).toBeNull();
@@ -316,6 +316,30 @@ describe('RM520N-GL definitions', () => {
 
   test('nothing is verified yet, so every write takes the second confirmation', () => {
     expect(RM520N_ACTIONS.every((a) => !a.verified && a.choices.every((c) => c.verified !== true))).toBe(true);
+  });
+
+  test('Ethernet: PCIe to the RTL8125 and automatic connection; USB: back the other way', () => {
+    expect(buildWrites(rm('data-path'), '1')).toEqual([
+      'AT+QCFG="data_interface",1,0', 'AT+QCFG="pcie/mode",1', 'AT+QETH="eth_driver","r8125",1', 'AT+QMAPWAC=1',
+    ]);
+    expect(buildWrites(rm('data-path'), '0')).toEqual(['AT+QCFG="data_interface",0,0', 'AT+QCFG="pcie/mode",0']);
+    expect(rm('data-path').read!.parse(ok('+QCFG: "data_interface",0,0'))).toBe('0');
+  });
+
+  test('the Ethernet address: router mode or the carrier address, the latter with the strong warning', () => {
+    expect(buildWrites(rm('eth-address'), 'nat')).toEqual(['AT+QMAP="MPDN_rule",0', 'AT+QMAP="MPDN_rule",0,1,0,0,1']);
+    expect(buildWrites(rm('eth-address'), 'passthrough')).toEqual(['AT+QMAP="MPDN_rule",0', 'AT+QMAP="MPDN_rule",0,1,0,1,1,"FF:FF:FF:FF:FF:FF"']);
+    expect(rm('eth-address').choices.find((c) => c.value === 'passthrough')!.strongWarning).toBe(true);
+    expect(buildWrites(rm('eth-address'), 'nat;+CFUN=0')).toBeNull();
+  });
+
+  test('reads rule 0 of the router', () => {
+    const rules = (first: string) => ok(`+QMAP: "MPDN_rule",0,${first}`, '+QMAP: "MPDN_rule",1,0,0,0,0');
+    expect(parseMpdnRule(rules('0,0,0,0'))).toBe('none');
+    expect(parseMpdnRule(rules('1,0,0,1'))).toBe('nat');
+    expect(parseMpdnRule(rules('1,0,1,1'))).toBe('passthrough');
+    expect(parseMpdnRule(ok('ERROR'))).toBeNull();
+    expect(valueLabel(rm('eth-address'), 'none')).toBe('No rule: no automatic connection');
   });
 
   test('reads the current USB mode', () => {
