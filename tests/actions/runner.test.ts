@@ -307,6 +307,24 @@ describe('a value that sends several commands', () => {
     expect(o.message).toContain('the steps before it were accepted');
   });
 
+  test('an empty rule 0 cannot be cleared: that refusal does not stop the change', async () => {
+    const { send, sent } = scripted({
+      'AT+QMAP="MPDN_rule",0': { status: 'error' },
+      'AT+QMAP="MPDN_rule",0,1,0,0,1': ok(),
+      'AT+QMAP="MPDN_rule"': ok('+QMAP: "MPDN_rule",0,1,0,0,1'),
+    });
+    const o = await runAction(send, rm('eth-address'), 'nat', noWait);
+    expect(sent).toEqual(['AT+QMAP="MPDN_rule",0', 'AT+QMAP="MPDN_rule",0,1,0,0,1', 'AT+QMAP="MPDN_rule"']);
+    expect(o.kind).toBe('confirmed');
+  });
+
+  test('a refused rule itself still stops the change', async () => {
+    const { send } = scripted({ 'AT+QMAP="MPDN_rule",0': ok(), 'AT+QMAP="MPDN_rule",0,1,0,0,1': { status: 'error' } });
+    const o = await runAction(send, rm('eth-address'), 'nat', noWait);
+    expect(o.kind).toBe('refused');
+    expect(o.message).toContain('step 2 of 2');
+  });
+
   test('the Ethernet address replaces rule 0 and reads it back', async () => {
     const { send, sent } = scripted({
       'AT+QMAP="MPDN_rule",0': ok(),

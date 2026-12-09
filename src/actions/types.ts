@@ -10,6 +10,11 @@ export type ActionKind = 'choice' | 'apn' | 'trigger';
 export interface ActionChoice {
   value: string;
   label: string;
+  /**
+   * Sent before `command` to remove an old setting. An ERROR here means there was nothing to remove,
+   * so it does not stop the change.
+   */
+  clearFirst?: string;
   /** The complete command for this value, so that nothing else can be written for it. */
   command: string;
   /** Further fixed commands sent after `command`, in this order. Each must be accepted before the next goes out. */

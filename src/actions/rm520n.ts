@@ -16,7 +16,10 @@ export function parseMpdnRule(r: AtResponse): string | null {
   return null;
 }
 
-/** Deletes rule 0 first: a rule in place is replaced, not edited. */
+/**
+ * Deletes rule 0 first, so that a rule in place is replaced. The module refuses this when rule 0 is empty
+ * (firmware RM520NGLAAR03A01M4G, 2026-12-09), which is why it is a clearing step.
+ */
 const CLEAR_RULE = 'AT+QMAP="MPDN_rule",0';
 
 export const RM520N_PROFILE_ID = 'quectel-rm520n';
@@ -65,15 +68,15 @@ export const RM520N_ACTIONS: ActionDefinition[] = [
       {
         value: 'nat',
         label: 'Router mode',
-        command: CLEAR_RULE,
-        then: ['AT+QMAP="MPDN_rule",0,1,0,0,1'],
+        clearFirst: CLEAR_RULE,
+        command: 'AT+QMAP="MPDN_rule",0,1,0,0,1',
         warning: 'The device on the Ethernet port gets a private address from the modem, which shares its connection like a home router.',
       },
       {
         value: 'passthrough',
         label: 'Carrier address on the device',
-        command: CLEAR_RULE,
-        then: ['AT+QMAP="MPDN_rule",0,1,0,1,1,"FF:FF:FF:FF:FF:FF"'],
+        clearFirst: CLEAR_RULE,
+        command: 'AT+QMAP="MPDN_rule",0,1,0,1,1,"FF:FF:FF:FF:FF:FF"',
         strongWarning: true,
         warning: "The device on the Ethernet port gets the carrier address directly. The modem's own protection is gone, and inbound connections are limited only by the carrier and that device's firewall. Suits a router behind the modem.",
       },

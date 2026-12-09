@@ -228,7 +228,8 @@ export function buildWrite(action: ActionDefinition, value: string): string | nu
 export function buildWrites(action: ActionDefinition, value: string): string[] | null {
   const first = buildWrite(action, value);
   if (first === null) return null;
-  return [first, ...(action.choices.find((c) => c.value === value)?.then ?? [])];
+  const choice = action.choices.find((c) => c.value === value);
+  return [...(choice?.clearFirst ? [choice.clearFirst] : []), first, ...(choice?.then ?? [])];
 }
 
 export function isVerified(action: ActionDefinition, value: string): boolean {

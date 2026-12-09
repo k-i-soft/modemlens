@@ -76,6 +76,7 @@ export async function runAction(
   const command = commands.join('\n');
 
   const answer: string[] = [];
+  const clear = action.choices.find((ch) => ch.value === value)?.clearFirst;
   for (const [i, c] of commands.entries()) {
     const written = await send(c, action.timeoutMs ? { timeoutMs: action.timeoutMs } : {});
     if (commands.length > 1) answer.push(`> ${c}`);
@@ -86,6 +87,8 @@ export async function runAction(
     if (written.status === 'timeout') {
       return { kind: 'no-answer', message: `The modem did not answer in time${step}. The setting may or may not have changed.`, command, answer };
     }
+    // Nothing to remove: the step that clears an old setting may be refused.
+    if (written.status === 'error' && i === 0 && c === clear) continue;
     if (written.status !== 'ok') {
       const detail = written.errorDetail ? `: ${written.errorDetail}` : '';
       return { kind: 'refused', message: `The modem refused this${step}${detail}.`, command, answer };

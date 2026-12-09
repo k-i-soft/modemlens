@@ -240,6 +240,8 @@ function ethAnswer(cmd: string, e: DemoSettings['eth']): string[] | undefined {
   m = /^AT\+QMAP="MPDN_rule"(?:,0(?:,(1,0,[01],1)(?:,"FF:FF:FF:FF:FF:FF")?)?)?$/i.exec(cmd);
   if (m) {
     if (/,0/.test(cmd)) {
+      // As the module: clearing an empty rule is refused.
+      if (m[1] === undefined && e.rule === null) return [ERR];
       e.rule = m[1] ?? null;
       return [OK];
     }
