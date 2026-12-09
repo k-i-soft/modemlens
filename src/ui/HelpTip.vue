@@ -147,6 +147,8 @@ onBeforeUnmount(hide);
   border: 0;
   cursor: pointer;
 }
+/* The chip keeps its own colours; the global button hover would turn its text the accent colour. */
+.help-trigger:hover:not(:disabled) { color: inherit; }
 .help-q {
   position: relative;
   display: inline-grid;

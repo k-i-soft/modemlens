@@ -90,6 +90,8 @@ li.carrier { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--accent); }
   border: 1px solid currentColor;
   border-radius: 50%;
 }
-.active :deep(.help-q) { color: inherit; border-color: currentColor; }
+.active :deep(.help-q),
+.active :deep(.help-q:hover:not(:disabled)) { color: inherit; border-color: currentColor; }
+li.active:hover { filter: brightness(1.08); }
 .about { display: flex; flex-direction: column; gap: 0.5rem; }
 </style>
