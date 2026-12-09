@@ -8,7 +8,7 @@ test.each([['EC200A', 'quectel-ec200a'], ['EG800', 'quectel-eg800'], ['EG800Q-EU
   expect(matchProfile({ model: m })?.id).toBe(id));
 test('unknown', () => expect(matchProfile({ usb: 'dead:beef' })).toBeUndefined());
 // Verified means checked against a real capture: the EC200A, and the SIM7000E on 2026-11-12.
-const VERIFIED = ['quectel-ec200a', 'simcom-sim7000'];
+const VERIFIED = ['quectel-ec200a', 'simcom-sim7000', 'quectel-rm520n'];
 test('the remaining starter profiles are unverified', () =>
   expect(PROFILES.filter(p => !VERIFIED.includes(p.id)).every(p => p.verified === false)).toBe(true));
 
@@ -83,7 +83,7 @@ test('a Quectel RM520N-GL gets its profile by USB id and model, and talks on int
   expect(matchProfile({ usb: '2c7c:0801' })?.id).toBe('quectel-rm520n');
   expect(matchProfile({ model: 'Quectel\nRM520N-GL\nRevision: RM520NGLAAR03A01M4G' })?.id).toBe('quectel-rm520n');
   const p = PROFILES.find((x) => x.id === 'quectel-rm520n')!;
-  expect(p.verified).toBe(false);
+  expect(p.verified).toBe(true);
   expect(p.usb).toEqual({ atInterface: 2, avoidInterfaces: [0, 1, 4] });
   expect(p.commands.filter((e) => e.parser === 'qantenna').map((e) => e.command)).toEqual(['AT+QRSRP', 'AT+QRSRQ', 'AT+QSINR']);
   expect(p.commands.filter((e) => e.parser === 'qnwprefcfg').map((e) => e.command)).toContain('AT+QNWPREFCFG="nr5g_band"');

@@ -1,7 +1,7 @@
 {
   "id": "quectel-rm520n",
   "label": "Quectel RM520N-GL",
-  "verified": false,
+  "verified": true,
   "match": {
     "usb": [
       "2c7c:0801"

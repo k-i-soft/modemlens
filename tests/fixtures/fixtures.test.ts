@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import raw from './quectel-ec200a.json';
 import rawSim7000 from './simcom-sim7000.json';
+import rawRm520n from './quectel-rm520n.json';
 import type { ScanReport } from '../../src/scan/scanner';
 import { buildSummary, parseResponse } from '../../src/parse';
 import { buildDashboard } from '../../src/ui/dashboard';
@@ -143,15 +144,74 @@ describe('simcom-sim7000 fixture', () => {
   });
 });
 
+// A real RM520N-GL scan (RM520NGLAAR03A01M4G, 2026-12-09) on 5G SA, data path on Ethernet, with every
+// identifier, the operator, the cell and the voicemail number replaced. AT+CLIP? is not in it: the profile
+// leaves it out because it drops the serving cell.
+describe('quectel-rm520n fixture', () => {
+  const rm = rawRm520n as unknown as ScanReport;
+  const rmField = (id: string, key: string): string | undefined => {
+    const item = rm.items.find(i => i.id === id);
+    const f = item?.response && item.parser ? parseResponse(item.parser, item.response) : null;
+    return f?.find(x => x.key === key)?.value;
+  };
+
+  test('summary', () => {
+    const s = buildSummary(rm);
+    expect(s.model).toBe('RM520N-GL');
+    expect(s.firmware).toBe('RM520NGLAAR03A01M4G');
+    expect(s.registration).toBe('registered, home');
+    expect(s.operator).toBe('Demo Mobile');
+    expect(s.rat).toBe('TDD NR5G');
+  });
+
+  test('dashboard: 5G SA, the serving cell signal and two carriers', () => {
+    const d = buildDashboard({ ...rm, profile: PROFILES.find(p => p.id === 'quectel-rm520n') });
+    expect(d.identity.profileId).toBe('quectel-rm520n');
+    expect(d.identity.verified).toBe(true);
+    expect(d.generation).toMatchObject({ label: '5G', detail: 'SA' });
+    const sig = (m: string) => d.signal.values.find(v => v.metric === m);
+    expect([sig('rsrp')?.value, sig('rsrq')?.value, sig('sinr')?.value]).toEqual([-87, -10, 32]);
+    expect(d.carriers.map(c => [c.role, c.band, c.bandwidthMhz])).toEqual([['primary', 'n78', 100], ['secondary', 'n8', 15]]);
+    expect(d.carriers[0].rsrp).toBe(-87);
+    expect(d.bands.nr?.find(b => b.active)?.band).toBe(78);
+    expect(d.sim.pinLeft).toBe(3);
+    expect(d.device.temperature).toBe(55);
+  });
+
+  test('field level values', () => {
+    // Four receive paths; the 5G headline signal comes from QENG.
+    expect(rmField('qrsrp', 'nr5g_rx0_rsrp_dbm')).toBe('-87');
+    expect(rmField('qrsrp', 'nr5g_rx2_rsrp_dbm')).toBe('-91');
+    expect(rmField('qsinr', 'nr5g_rx1_sinr_db')).toBe('29');
+    expect(rmField('qendc', 'endc_offered')).toBe('no');
+    expect(rmField('qcfg-usbnet', 'usbnet')).toBe('0');
+    expect(rm.items.some(i => i.command === 'AT+CLIP?')).toBe(false);
+  });
+
+  test('every answered parser item yields fields, except legitimately empty ones', () => {
+    const empty = new Set(['qeng-neighbour', 'clcc-test']);
+    for (const item of rm.items) {
+      if (!item.parser || !item.response || item.response.status !== 'ok' || empty.has(item.id)) continue;
+      expect(parseResponse(item.parser, item.response), item.id).not.toBeNull();
+    }
+  });
+
+  test('the redacted export contains no identifier and no cell', () => {
+    const out = toJson(redactReport(rm)) + toMarkdown(redactReport(rm));
+    for (const v of [FAKE.imei, FAKE.imsi, FAKE.iccid, '98000000000000000091', '+10000000000', '+10000000001', '10.0.0.2', '00ABCDEF0']) expect(out, v).not.toContain(v);
+    expect(out).toContain('RM520NGLAAR03A01M4G');
+  });
+});
+
 test('profile verification status', () => {
-  const verified = ['quectel-ec200a', 'simcom-sim7000'];
+  const verified = ['quectel-ec200a', 'simcom-sim7000', 'quectel-rm520n'];
   for (const id of verified) expect(PROFILES.find(p => p.id === id)?.verified, id).toBe(true);
   for (const p of PROFILES.filter(p => !verified.includes(p.id))) expect(p.verified, p.id).toBe(false);
 });
 
 // Public repository: every capture in this folder may hold only obviously fake values.
 const ALLOWED_DIGIT_RUNS = new Set([FAKE.imei, FAKE.imsi, FAKE.iccid, '98000000000000000091']);
-const ALLOWED_QUOTED = new Set(['Demo Mobile', '00101', 'FDD LTE', 'LTE BAND 7']);
+const ALLOWED_QUOTED = new Set(['Demo Mobile', '00101', 'FDD LTE', 'LTE BAND 7', 'TDD NR5G', 'NR5G BAND 78']);
 const captures = import.meta.glob('./*.json', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
 describe.each(Object.entries(captures))('fixture contains no secrets: %s', (_name, text) => {
@@ -169,7 +229,8 @@ describe.each(Object.entries(captures))('fixture contains no secrets: %s', (_nam
     }
   });
   test('IPv6 addresses', () => {
-    for (const m of text.match(/[0-9A-Fa-f]{0,4}(?::[0-9A-Fa-f]{0,4}){2,}/g) ?? []) {
+    // Band lists such as "1:3:7:78" are colon-separated too.
+    for (const m of text.replace(/band\\",[\d:]+/g, '').match(/[0-9A-Fa-f]{0,4}(?::[0-9A-Fa-f]{0,4}){2,}/g) ?? []) {
       expect(/^\d\d:\d\d:\d\d$/.test(m) || /^[0:]+$/.test(m), m).toBe(true);
     }
   });

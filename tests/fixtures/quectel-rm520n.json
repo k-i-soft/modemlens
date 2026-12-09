@@ -1,0 +1,5690 @@
+{
+  "startedAt": "2026-12-09T16:21:13.649Z",
+  "items": [
+    {
+      "id": "ati",
+      "command": "ATI",
+      "category": "identity",
+      "state": "done",
+      "response": {
+        "command": "ATI",
+        "status": "ok",
+        "lines": [
+          "Quectel",
+          "RM520N-GL",
+          "Revision: RM520NGLAAR03A01M4G"
+        ],
+        "durationMs": 8
+      },
+      "parser": "identity"
+    },
+    {
+      "id": "gmi",
+      "command": "AT+GMI",
+      "category": "identity",
+      "state": "done",
+      "response": {
+        "command": "AT+GMI",
+        "status": "ok",
+        "lines": [
+          "Quectel"
+        ],
+        "durationMs": 10
+      },
+      "parser": "identity"
+    },
+    {
+      "id": "gmm",
+      "command": "AT+GMM",
+      "category": "identity",
+      "state": "done",
+      "response": {
+        "command": "AT+GMM",
+        "status": "ok",
+        "lines": [
+          "RM520N-GL"
+        ],
+        "durationMs": 6
+      },
+      "parser": "identity"
+    },
+    {
+      "id": "gmr",
+      "command": "AT+GMR",
+      "category": "identity",
+      "state": "done",
+      "response": {
+        "command": "AT+GMR",
+        "status": "ok",
+        "lines": [
+          "RM520NGLAAR03A01M4G"
+        ],
+        "durationMs": 1
+      },
+      "parser": "identity"
+    },
+    {
+      "id": "cgmi",
+      "command": "AT+CGMI",
+      "category": "identity",
+      "state": "done",
+      "response": {
+        "command": "AT+CGMI",
+        "status": "ok",
+        "lines": [
+          "Quectel"
+        ],
+        "durationMs": 2
+      },
+      "parser": "identity"
+    },
+    {
+      "id": "cgmm",
+      "command": "AT+CGMM",
+      "category": "identity",
+      "state": "done",
+      "response": {
+        "command": "AT+CGMM",
+        "status": "ok",
+        "lines": [
+          "RM520N-GL"
+        ],
+        "durationMs": 2
+      },
+      "parser": "identity"
+    },
+    {
+      "id": "cgmr",
+      "command": "AT+CGMR",
+      "category": "identity",
+      "state": "done",
+      "response": {
+        "command": "AT+CGMR",
+        "status": "ok",
+        "lines": [
+          "RM520NGLAAR03A01M4G"
+        ],
+        "durationMs": 2
+      },
+      "parser": "identity"
+    },
+    {
+      "id": "cgsn",
+      "command": "AT+CGSN",
+      "category": "identity",
+      "state": "done",
+      "response": {
+        "command": "AT+CGSN",
+        "status": "ok",
+        "lines": [
+          "123456789012345"
+        ],
+        "durationMs": 1
+      },
+      "parser": "cgsn"
+    },
+    {
+      "id": "gsn",
+      "command": "AT+GSN",
+      "category": "identity",
+      "state": "done",
+      "response": {
+        "command": "AT+GSN",
+        "status": "ok",
+        "lines": [
+          "123456789012345"
+        ],
+        "durationMs": 3
+      },
+      "parser": "cgsn"
+    },
+    {
+      "id": "cpin",
+      "command": "AT+CPIN?",
+      "category": "sim",
+      "state": "done",
+      "response": {
+        "command": "AT+CPIN?",
+        "status": "ok",
+        "lines": [
+          "+CPIN: READY"
+        ],
+        "durationMs": 1
+      },
+      "parser": "cpin"
+    },
+    {
+      "id": "cimi",
+      "command": "AT+CIMI",
+      "category": "sim",
+      "state": "done",
+      "response": {
+        "command": "AT+CIMI",
+        "status": "ok",
+        "lines": [
+          "001010123456789"
+        ],
+        "durationMs": 3
+      },
+      "parser": "cimi"
+    },
+    {
+      "id": "crsm-iccid",
+      "command": "AT+CRSM=176,12258,0,0,10",
+      "category": "sim",
+      "state": "done",
+      "response": {
+        "command": "AT+CRSM=176,12258,0,0,10",
+        "status": "ok",
+        "lines": [
+          "+CRSM: 144,0,\"98000000000000000091\""
+        ],
+        "durationMs": 2
+      },
+      "parser": "crsm_iccid"
+    },
+    {
+      "id": "clck-sc",
+      "command": "AT+CLCK=\"SC\",2",
+      "category": "locks",
+      "state": "done",
+      "response": {
+        "command": "AT+CLCK=\"SC\",2",
+        "status": "ok",
+        "lines": [
+          "+CLCK: 0"
+        ],
+        "durationMs": 1
+      },
+      "parser": "clck"
+    },
+    {
+      "id": "clck-pn",
+      "command": "AT+CLCK=\"PN\",2",
+      "category": "locks",
+      "state": "done",
+      "response": {
+        "command": "AT+CLCK=\"PN\",2",
+        "status": "ok",
+        "lines": [
+          "+CLCK: 0"
+        ],
+        "durationMs": 4
+      },
+      "parser": "clck"
+    },
+    {
+      "id": "clck-pu",
+      "command": "AT+CLCK=\"PU\",2",
+      "category": "locks",
+      "state": "done",
+      "response": {
+        "command": "AT+CLCK=\"PU\",2",
+        "status": "ok",
+        "lines": [
+          "+CLCK: 0"
+        ],
+        "durationMs": 4
+      },
+      "parser": "clck"
+    },
+    {
+      "id": "clck-pp",
+      "command": "AT+CLCK=\"PP\",2",
+      "category": "locks",
+      "state": "done",
+      "response": {
+        "command": "AT+CLCK=\"PP\",2",
+        "status": "ok",
+        "lines": [
+          "+CLCK: 0"
+        ],
+        "durationMs": 4
+      },
+      "parser": "clck"
+    },
+    {
+      "id": "clck-ps",
+      "command": "AT+CLCK=\"PS\",2",
+      "category": "locks",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CLCK=\"PS\",2",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      },
+      "parser": "clck"
+    },
+    {
+      "id": "clck-pf",
+      "command": "AT+CLCK=\"PF\",2",
+      "category": "locks",
+      "state": "done",
+      "response": {
+        "command": "AT+CLCK=\"PF\",2",
+        "status": "ok",
+        "lines": [
+          "+CLCK: 0"
+        ],
+        "durationMs": 3
+      },
+      "parser": "clck"
+    },
+    {
+      "id": "cops",
+      "command": "AT+COPS?",
+      "category": "network",
+      "state": "done",
+      "response": {
+        "command": "AT+COPS?",
+        "status": "ok",
+        "lines": [
+          "+COPS: 0,0,\"Demo Mobile\",11"
+        ],
+        "durationMs": 2
+      },
+      "parser": "cops"
+    },
+    {
+      "id": "creg",
+      "command": "AT+CREG?",
+      "category": "network",
+      "state": "done",
+      "response": {
+        "command": "AT+CREG?",
+        "status": "ok",
+        "lines": [
+          "+CREG: 0,0"
+        ],
+        "durationMs": 1
+      },
+      "parser": "creg"
+    },
+    {
+      "id": "cgreg",
+      "command": "AT+CGREG?",
+      "category": "network",
+      "state": "done",
+      "response": {
+        "command": "AT+CGREG?",
+        "status": "ok",
+        "lines": [
+          "+CGREG: 0,0"
+        ],
+        "durationMs": 1
+      },
+      "parser": "creg"
+    },
+    {
+      "id": "cereg",
+      "command": "AT+CEREG?",
+      "category": "network",
+      "state": "done",
+      "response": {
+        "command": "AT+CEREG?",
+        "status": "ok",
+        "lines": [
+          "+CEREG: 0,0"
+        ],
+        "durationMs": 1
+      },
+      "parser": "creg"
+    },
+    {
+      "id": "c5greg",
+      "command": "AT+C5GREG?",
+      "category": "network",
+      "state": "done",
+      "response": {
+        "command": "AT+C5GREG?",
+        "status": "ok",
+        "lines": [
+          "+C5GREG: 0,1"
+        ],
+        "durationMs": 2
+      },
+      "parser": "creg"
+    },
+    {
+      "id": "cpsms",
+      "command": "AT+CPSMS?",
+      "category": "network",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CPSMS?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 5
+      },
+      "parser": "cpsms"
+    },
+    {
+      "id": "cedrxs",
+      "command": "AT+CEDRXS?",
+      "category": "network",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CEDRXS?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      },
+      "parser": "cedrxs"
+    },
+    {
+      "id": "csq",
+      "command": "AT+CSQ",
+      "category": "signal",
+      "state": "done",
+      "response": {
+        "command": "AT+CSQ",
+        "status": "ok",
+        "lines": [
+          "+CSQ: 99,99"
+        ],
+        "durationMs": 1
+      },
+      "parser": "csq"
+    },
+    {
+      "id": "cesq",
+      "command": "AT+CESQ",
+      "category": "signal",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CESQ",
+        "status": "error",
+        "lines": [],
+        "durationMs": 5
+      },
+      "parser": "cesq"
+    },
+    {
+      "id": "cgdcont",
+      "command": "AT+CGDCONT?",
+      "category": "data",
+      "state": "done",
+      "response": {
+        "command": "AT+CGDCONT?",
+        "status": "ok",
+        "lines": [
+          "+CGDCONT: 1,\"IPV4V6\",\"\",\"0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0\",0,0,0,0,,,,,,,,,,\"\",,,,0",
+          "+CGDCONT: 2,\"IPV4V6\",\"ims\",\"0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0\",0,0,0,0,,,,,,,,,,\"\",,,,0",
+          "+CGDCONT: 22,\"IPV4V6\",\"\",\"0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0\",0,0,0,0,,,,,,,,,,\"\",,,,0",
+          "+CGDCONT: 23,\"IPV4V6\",\"\",\"0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0\",0,0,0,0,,,,,,,,,,\"\",,,,0",
+          "+CGDCONT: 24,\"IPV4V6\",\"\",\"0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0\",0,0,0,0,,,,,,,,,,\"\",,,,0",
+          "+CGDCONT: 3,\"IPV4V6\",\"sos\",\"0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0\",0,0,0,1,,,,,,,,,,\"\",,,,0"
+        ],
+        "durationMs": 4
+      },
+      "parser": "cgdcont"
+    },
+    {
+      "id": "cgact",
+      "command": "AT+CGACT?",
+      "category": "data",
+      "state": "done",
+      "response": {
+        "command": "AT+CGACT?",
+        "status": "ok",
+        "lines": [
+          "+CGACT: 1,1",
+          "+CGACT: 2,0",
+          "+CGACT: 22,0",
+          "+CGACT: 23,0",
+          "+CGACT: 24,0",
+          "+CGACT: 3,0"
+        ],
+        "durationMs": 2
+      },
+      "parser": "cgact"
+    },
+    {
+      "id": "cgatt",
+      "command": "AT+CGATT?",
+      "category": "data",
+      "state": "done",
+      "response": {
+        "command": "AT+CGATT?",
+        "status": "ok",
+        "lines": [
+          "+CGATT: 1"
+        ],
+        "durationMs": 1
+      },
+      "parser": "cgatt"
+    },
+    {
+      "id": "cgpaddr",
+      "command": "AT+CGPADDR",
+      "category": "data",
+      "state": "done",
+      "response": {
+        "command": "AT+CGPADDR",
+        "status": "ok",
+        "lines": [
+          "+CGPADDR: 1,\"10.0.0.2\"",
+          "+CGPADDR: 2,\"0.0.0.0\",\"0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0\"",
+          "+CGPADDR: 22,\"0.0.0.0\",\"0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0\"",
+          "+CGPADDR: 23,\"0.0.0.0\",\"0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0\"",
+          "+CGPADDR: 24,\"0.0.0.0\",\"0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0\"",
+          "+CGPADDR: 3,\"0.0.0.0\",\"0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0\""
+        ],
+        "durationMs": 10
+      },
+      "parser": "cgpaddr"
+    },
+    {
+      "id": "clcc-test",
+      "command": "AT+CLCC=?",
+      "category": "voice",
+      "state": "done",
+      "response": {
+        "command": "AT+CLCC=?",
+        "status": "ok",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "clvl",
+      "command": "AT+CLVL?",
+      "category": "voice",
+      "state": "done",
+      "response": {
+        "command": "AT+CLVL?",
+        "status": "ok",
+        "lines": [
+          "+CLVL: 3"
+        ],
+        "durationMs": 6
+      },
+      "parser": "clvl"
+    },
+    {
+      "id": "crsl",
+      "command": "AT+CRSL?",
+      "category": "voice",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CRSL?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "calm",
+      "command": "AT+CALM?",
+      "category": "voice",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CALM?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "cfun",
+      "command": "AT+CFUN?",
+      "category": "other",
+      "state": "done",
+      "response": {
+        "command": "AT+CFUN?",
+        "status": "ok",
+        "lines": [
+          "+CFUN: 1"
+        ],
+        "durationMs": 1
+      },
+      "parser": "cfun"
+    },
+    {
+      "id": "cmee",
+      "command": "AT+CMEE?",
+      "category": "other",
+      "state": "done",
+      "response": {
+        "command": "AT+CMEE?",
+        "status": "ok",
+        "lines": [
+          "+CMEE: 1"
+        ],
+        "durationMs": 7
+      },
+      "parser": "cmee"
+    },
+    {
+      "id": "cscs",
+      "command": "AT+CSCS?",
+      "category": "other",
+      "state": "done",
+      "response": {
+        "command": "AT+CSCS?",
+        "status": "ok",
+        "lines": [
+          "+CSCS: \"GSM\""
+        ],
+        "durationMs": 3
+      },
+      "parser": "cscs"
+    },
+    {
+      "id": "cclk",
+      "command": "AT+CCLK?",
+      "category": "other",
+      "state": "done",
+      "response": {
+        "command": "AT+CCLK?",
+        "status": "ok",
+        "lines": [
+          "+CCLK: \"80/01/06,00:42:37\""
+        ],
+        "durationMs": 1
+      },
+      "parser": "cclk"
+    },
+    {
+      "id": "ctzu",
+      "command": "AT+CTZU?",
+      "category": "other",
+      "state": "done",
+      "response": {
+        "command": "AT+CTZU?",
+        "status": "ok",
+        "lines": [
+          "+CTZU: 0"
+        ],
+        "durationMs": 6
+      },
+      "parser": "ctzu"
+    },
+    {
+      "id": "csca",
+      "command": "AT+CSCA?",
+      "category": "other",
+      "state": "done",
+      "response": {
+        "command": "AT+CSCA?",
+        "status": "ok",
+        "lines": [
+          "+CSCA: \"+10000000000\",145"
+        ],
+        "durationMs": 3
+      },
+      "parser": "csca"
+    },
+    {
+      "id": "qccid",
+      "command": "AT+QCCID",
+      "category": "sim",
+      "state": "done",
+      "response": {
+        "command": "AT+QCCID",
+        "status": "ok",
+        "lines": [
+          "+QCCID: 89000000000000000019"
+        ],
+        "durationMs": 2
+      },
+      "parser": "qccid"
+    },
+    {
+      "id": "qspn",
+      "command": "AT+QSPN",
+      "category": "network",
+      "state": "done",
+      "response": {
+        "command": "AT+QSPN",
+        "status": "ok",
+        "lines": [
+          "+QSPN: \"Demo Mobile\",\"Demo Mobile\",\"Demo Mobile\",0,\"00101\""
+        ],
+        "durationMs": 6
+      },
+      "parser": "qspn"
+    },
+    {
+      "id": "qnwinfo",
+      "command": "AT+QNWINFO",
+      "category": "network",
+      "state": "done",
+      "response": {
+        "command": "AT+QNWINFO",
+        "status": "ok",
+        "lines": [
+          "+QNWINFO: \"TDD NR5G\",\"00101\",\"NR5G BAND 78\",647424"
+        ],
+        "durationMs": 3
+      },
+      "parser": "qnwinfo"
+    },
+    {
+      "id": "qeng-serving",
+      "command": "AT+QENG=\"servingcell\"",
+      "category": "signal",
+      "state": "done",
+      "response": {
+        "command": "AT+QENG=\"servingcell\"",
+        "status": "ok",
+        "lines": [
+          "+QENG: \"servingcell\",\"NOCONN\",\"NR5G-SA\",\"TDD\",001,01,00ABCDEF0,326,FACE,647424,78,12,-87,-10,32,1,-"
+        ],
+        "durationMs": 2
+      },
+      "parser": "qeng_serving"
+    },
+    {
+      "id": "qeng-neighbour",
+      "command": "AT+QENG=\"neighbourcell\"",
+      "category": "signal",
+      "state": "done",
+      "response": {
+        "command": "AT+QENG=\"neighbourcell\"",
+        "status": "ok",
+        "lines": [],
+        "durationMs": 32
+      },
+      "parser": "qeng_neighbour"
+    },
+    {
+      "id": "qcsq",
+      "command": "AT+QCSQ",
+      "category": "signal",
+      "state": "done",
+      "response": {
+        "command": "AT+QCSQ",
+        "status": "ok",
+        "lines": [
+          "+QCSQ: \"NR5G\",-87,31,-10"
+        ],
+        "durationMs": 3
+      },
+      "parser": "qcsq"
+    },
+    {
+      "id": "qrsrp",
+      "command": "AT+QRSRP",
+      "category": "signal",
+      "state": "done",
+      "response": {
+        "command": "AT+QRSRP",
+        "status": "ok",
+        "lines": [
+          "+QRSRP: -87,-87,-91,-90,NR5G"
+        ],
+        "durationMs": 3
+      },
+      "parser": "qantenna"
+    },
+    {
+      "id": "qrsrq",
+      "command": "AT+QRSRQ",
+      "category": "signal",
+      "state": "done",
+      "response": {
+        "command": "AT+QRSRQ",
+        "status": "ok",
+        "lines": [
+          "+QRSRQ: -10,-10,-10,-10,NR5G"
+        ],
+        "durationMs": 2
+      },
+      "parser": "qantenna"
+    },
+    {
+      "id": "qsinr",
+      "command": "AT+QSINR",
+      "category": "signal",
+      "state": "done",
+      "response": {
+        "command": "AT+QSINR",
+        "status": "ok",
+        "lines": [
+          "+QSINR: 31,29,-20,-20,NR5G"
+        ],
+        "durationMs": 2
+      },
+      "parser": "qantenna"
+    },
+    {
+      "id": "qcainfo",
+      "command": "AT+QCAINFO",
+      "category": "signal",
+      "state": "done",
+      "response": {
+        "command": "AT+QCAINFO",
+        "status": "ok",
+        "lines": [
+          "+QCAINFO: \"PCC\",647424,12,\"NR5G BAND 78\",326",
+          "+QCAINFO: \"SCC\",188450,2,\"NR5G BAND 8\",1,95,0,-,-"
+        ],
+        "durationMs": 3
+      },
+      "parser": "qcainfo"
+    },
+    {
+      "id": "qendc",
+      "command": "AT+QENDC",
+      "category": "network",
+      "state": "done",
+      "response": {
+        "command": "AT+QENDC",
+        "status": "ok",
+        "lines": [
+          "+QENDC: 0,0,0,1,0"
+        ],
+        "durationMs": 4
+      },
+      "parser": "qendc"
+    },
+    {
+      "id": "qtemp",
+      "command": "AT+QTEMP",
+      "category": "other",
+      "state": "done",
+      "response": {
+        "command": "AT+QTEMP",
+        "status": "ok",
+        "lines": [
+          "+QTEMP:\"modem-lte-sub6-pa1\",\"50\"",
+          "+QTEMP:\"modem-sdr0-pa0\",\"0\"",
+          "+QTEMP:\"modem-sdr0-pa1\",\"0\"",
+          "+QTEMP:\"modem-sdr0-pa2\",\"0\"",
+          "+QTEMP:\"modem-sdr1-pa0\",\"0\"",
+          "+QTEMP:\"modem-sdr1-pa1\",\"0\"",
+          "+QTEMP:\"modem-sdr1-pa2\",\"0\"",
+          "+QTEMP:\"modem-mmw0\",\"-273\"",
+          "+QTEMP:\"aoss-0-usr\",\"55\"",
+          "+QTEMP:\"cpuss-0-usr\",\"55\"",
+          "+QTEMP:\"mdmq6-0-usr\",\"55\"",
+          "+QTEMP:\"mdmss-0-usr\",\"55\"",
+          "+QTEMP:\"mdmss-1-usr\",\"53\"",
+          "+QTEMP:\"mdmss-2-usr\",\"54\"",
+          "+QTEMP:\"mdmss-3-usr\",\"53\"",
+          "+QTEMP:\"modem-lte-sub6-pa2\",\"50\"",
+          "+QTEMP:\"modem-ambient-usr\",\"53\""
+        ],
+        "durationMs": 21
+      },
+      "parser": "qtemp"
+    },
+    {
+      "id": "qcfg-usbnet",
+      "command": "AT+QCFG=\"usbnet\"",
+      "category": "usbmode",
+      "state": "done",
+      "response": {
+        "command": "AT+QCFG=\"usbnet\"",
+        "status": "ok",
+        "lines": [
+          "+QCFG: \"usbnet\",0"
+        ],
+        "durationMs": 7
+      },
+      "parser": "qcfg"
+    },
+    {
+      "id": "qpref-mode",
+      "command": "AT+QNWPREFCFG=\"mode_pref\"",
+      "category": "bands",
+      "state": "done",
+      "response": {
+        "command": "AT+QNWPREFCFG=\"mode_pref\"",
+        "status": "ok",
+        "lines": [
+          "+QNWPREFCFG: \"mode_pref\",AUTO"
+        ],
+        "durationMs": 2
+      },
+      "parser": "qnwprefcfg"
+    },
+    {
+      "id": "qpref-nr5g-disable",
+      "command": "AT+QNWPREFCFG=\"nr5g_disable_mode\"",
+      "category": "bands",
+      "state": "done",
+      "response": {
+        "command": "AT+QNWPREFCFG=\"nr5g_disable_mode\"",
+        "status": "ok",
+        "lines": [
+          "+QNWPREFCFG: \"nr5g_disable_mode\",0"
+        ],
+        "durationMs": 2
+      },
+      "parser": "qnwprefcfg"
+    },
+    {
+      "id": "qpref-lte-band",
+      "command": "AT+QNWPREFCFG=\"lte_band\"",
+      "category": "bands",
+      "state": "done",
+      "response": {
+        "command": "AT+QNWPREFCFG=\"lte_band\"",
+        "status": "ok",
+        "lines": [
+          "+QNWPREFCFG: \"lte_band\",1:2:3:4:5:7:8:12:13:14:17:18:19:20:25:26:28:29:30:32:34:38:39:40:41:42:43:46:48:66:71"
+        ],
+        "durationMs": 4
+      },
+      "parser": "qnwprefcfg"
+    },
+    {
+      "id": "qpref-nr5g-band",
+      "command": "AT+QNWPREFCFG=\"nr5g_band\"",
+      "category": "bands",
+      "state": "done",
+      "response": {
+        "command": "AT+QNWPREFCFG=\"nr5g_band\"",
+        "status": "ok",
+        "lines": [
+          "+QNWPREFCFG: \"nr5g_band\",1:2:3:5:7:8:12:13:14:18:20:25:26:28:29:30:38:40:41:48:66:70:71:75:76:77:78:79"
+        ],
+        "durationMs": 3
+      },
+      "parser": "qnwprefcfg"
+    },
+    {
+      "id": "qpref-nsa-nr5g-band",
+      "command": "AT+QNWPREFCFG=\"nsa_nr5g_band\"",
+      "category": "bands",
+      "state": "done",
+      "response": {
+        "command": "AT+QNWPREFCFG=\"nsa_nr5g_band\"",
+        "status": "ok",
+        "lines": [
+          "+QNWPREFCFG: \"nsa_nr5g_band\",1:2:3:5:7:8:12:13:14:18:20:25:26:28:29:30:38:40:41:48:66:70:71:75:76:77:78:79"
+        ],
+        "durationMs": 2
+      },
+      "parser": "qnwprefcfg"
+    },
+    {
+      "id": "qpinc",
+      "command": "AT+QPINC?",
+      "category": "locks",
+      "state": "done",
+      "response": {
+        "command": "AT+QPINC?",
+        "status": "ok",
+        "lines": [
+          "+QPINC: \"SC\",3,10",
+          "+QPINC: \"P2\",3,10"
+        ],
+        "durationMs": 4
+      },
+      "parser": "qpinc"
+    },
+    {
+      "id": "qgmr",
+      "command": "AT+QGMR",
+      "category": "identity",
+      "state": "done",
+      "response": {
+        "command": "AT+QGMR",
+        "status": "ok",
+        "lines": [
+          "RM520NGLAAR03A01M4G_A0.300.A0.300"
+        ],
+        "durationMs": 4
+      },
+      "parser": "qgmr"
+    },
+    {
+      "id": "clac",
+      "command": "AT+CLAC",
+      "category": "other",
+      "state": "failed",
+      "response": {
+        "command": "AT+CLAC",
+        "status": "timeout",
+        "lines": [
+          "&C",
+          "&D",
+          "&E",
+          "&F",
+          "&S",
+          "&V",
+          "&W",
+          "E",
+          "I",
+          "L",
+          "M",
+          "Q",
+          "V",
+          "X",
+          "Z",
+          "T",
+          "P",
+          "\\Q",
+          "\\S",
+          "\\V",
+          "%V",
+          "D",
+          "A",
+          "H",
+          "O",
+          "S0",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6",
+          "S7",
+          "S8",
+          "S9",
+          "S10",
+          "S11",
+          "S30",
+          "S103",
+          "S104",
+          "+FCLASS",
+          "+ICF",
+          "+IFC",
+          "+IPR",
+          "+GMI",
+          "+GMM",
+          "+GMR",
+          "+GCAP",
+          "+GSN",
+          "+DR",
+          "+DS",
+          "+CMEE",
+          "+PACSP",
+          "+CLCC",
+          "+CBST",
+          "+CRLP",
+          "+CV120",
+          "+CHSN",
+          "+CSSN",
+          "+CREG",
+          "+CGREG",
+          "+CEREG",
+          "+C5GREG",
+          "+CSCS",
+          "+CSTA",
+          "+CR",
+          "+CEER",
+          "+CRC",
+          "+CGDCONT",
+          "+CGDSCONT",
+          "+CGTFT",
+          "+CGEQREQ",
+          "+CGEQMIN",
+          "+CGEQOS",
+          "+CGCONTRDP",
+          "+CGSCONTRDP",
+          "+CGTFTRDP",
+          "+CGEQOSRDP",
+          "+CGQREQ",
+          "+CGQMIN",
+          "+CGEREP",
+          "+CGPADDR",
+          "+CGDATA",
+          "+CGCLASS",
+          "+CGPIAF",
+          "+C5GNSSAI",
+          "+C5GNSSAIRDP",
+          "+CGSMS",
+          "+CSMS",
+          "+CMGF",
+          "+CSAS",
+          "+CRES",
+          "+CSCA",
+          "+CSMP",
+          "+CSDH",
+          "+CSCB",
+          "+C5GSMS",
+          "+C5GUSMS",
+          "+ES",
+          "+ESA",
+          "+CMOD",
+          "+CEMODE",
+          "+CVHU",
+          "+QCGEQMIN",
+          "+QCGEQOS",
+          "+QCGEQREQ",
+          "+QCGQMIN",
+          "+QCGQREQ",
+          "+QCGTFT",
+          "+CEMBMSCFG",
+          "+CEMBMSSRV",
+          "+CEMBMSDATA",
+          "+CEMBMSCNT",
+          "+CEMBMSSAI",
+          "+WS46",
+          "+CSQ",
+          "+CBC",
+          "+CPAS",
+          "+CPIN",
+          "+CMEC",
+          "+CIND",
+          "+CMER",
+          "+CGATT",
+          "+CGACT",
+          "+CGCMOD",
+          "+CPBS",
+          "+CPBR",
+          "+CPBF",
+          "+CPBW",
+          "+CPMS",
+          "+CNMI",
+          "+CMGL",
+          "+CMGR",
+          "+CMGS",
+          "+CMSS",
+          "+CMGW",
+          "+CMGD",
+          "+CMGC",
+          "+CNMA",
+          "+CMMS",
+          "+CHUP",
+          "+CCFC",
+          "+CCUG",
+          "+COPS",
+          "+CLCK",
+          "+CPWD",
+          "+CUSD",
+          "+CAOC",
+          "+CACM",
+          "+CAMM",
+          "+CPUC",
+          "+CCWA",
+          "+CHLD",
+          "+CIMI",
+          "+CGMI",
+          "+CGMM",
+          "+CGMR",
+          "+CGSN",
+          "+CNUM",
+          "+CSIM",
+          "+CRSM",
+          "+CCLK",
+          "+COPN",
+          "+CPOL",
+          "+CPLS",
+          "+CTZR",
+          "+CTZU",
+          "+CLAC",
+          "+CLIP",
+          "+COLP",
+          "+CDIP",
+          "+CTFR",
+          "+CLIR",
+          "+VTS",
+          "+ICCID",
+          "+CUAD",
+          "+CEAP",
+          "+CERP",
+          "+CSTF",
+          "+CSDF",
+          "+CVMOD",
+          "+CEN",
+          "+CNMPSD",
+          "+CMCCS",
+          "+CCMMD",
+          "+CCFCU",
+          "+CSUPI",
+          "+CFUN",
+          "$QCPWRDN",
+          "+QBLKERASE",
+          "+QFTEST",
+          "+QFOTADL",
+          "+QFOTAPID",
+          "+QSBFOTA",
+          "+QCFG",
+          "+QPCIE",
+          "+QFASTBOOT",
+          "+QPOWD",
+          "+QPRFMOD",
+          "+QPLATCFG",
+          "+QUPGRADE",
+          "+QSCLK",
+          "+QAUDMOD",
+          "+QAUDCFG",
+          "+QDAI",
+          "+QAUDLOOP",
+          "+QLDTMF",
+          "+QLTONE",
+          "+QRXGAIN",
+          "+CLVL",
+          "+QMIC",
+          "+CMUT",
+          "+QSIDET",
+          "+QPSND",
+          "+QAUDRD",
+          "+QAUDPLAY",
+          "+QAUDSTOP",
+          "+QPCMV",
+          "+QTONEDET",
+          "+QIIC",
+          "+QAUDRDY",
+          "+QNAND",
+          "+QGPS",
+          "+QGPSLOC",
+          "+QGPSCFG",
+          "+QGPSGNMEA",
+          "+QGPSDEL",
+          "+QGPSEND",
+          "+QGPSXTRA",
+          "+QGPSXTRATIME",
+          "+QGPSXTRADATA",
+          "+QGPSSUPLURL",
+          "+QGPSSUPLCA",
+          "+QGPSLOCK",
+          "+QFCT",
+          "+QETH",
+          "+QDMZ",
+          "+QMAP",
+          "+QMTPE",
+          "+QCRMTOOL",
+          "+QRNRU",
+          "+QMAPWAC",
+          "+QTEMP",
+          "+QADC",
+          "+QWSETMAC",
+          "+QDMSG",
+          "+QTEST",
+          "+QSLIC",
+          "+QAGPIO",
+          "+CBC",
+          "+QLLM",
+          "+QHWV",
+          "+QFTCMD",
+          "+QESIM",
+          "+QTHERMAL",
+          "+QSECBOOT",
+          "+QMBIM",
+          "+QUPTIME",
+          "+QSLEEPOUT",
+          "+QIP6CFG",
+          "+QLWFOTA",
+          "+QLOG",
+          "+QSECCFG",
+          "$QCSIMSTAT",
+          "$QCPBMPREF",
+          "$CREG",
+          "$CCLK",
+          "$QCCNMI",
+          "*CNTI",
+          "$QCCLR",
+          "$QCDMR",
+          "$QCDNSP",
+          "$QCDNSS",
+          "$QCTER",
+          "$QCSIMAPP",
+          "$QCPINSTAT",
+          "$QCPDPP",
+          "$QCPDPLT",
+          "$QCDGEN",
+          "$QCPDPCFGE",
+          "$QCANTE",
+          "$QCRPW",
+          "$QCSQ",
+          "$CSQ",
+          "$QCSYSMODE",
+          "$QCCTM",
+          "$QCBANDPREF",
+          "^SYSINFO",
+          "^SYSCONFIG",
+          "^CARDMODE",
+          "^DSCI",
+          "$QCVOLT",
+          "$QCHWREV",
+          "$QCBOOTVER",
+          "$QCDEFPROF",
+          "$QCMRUE",
+          "$QCMRUC",
+          "$QCAPNE",
+          "$QCPDPIMSCFGE",
+          "$QCCLAC",
+          "^SPN",
+          "$QCRMCALL",
+          "$QCDRX",
+          "$QCRSRP",
+          "$QCRSRQ",
+          "$QCACQDBC",
+          "$QCATMOD",
+          "$QCCOPS",
+          "^MODE",
+          "$QCSIMT",
+          "$QCNSP",
+          "$QCRCIND",
+          "$QCCSGCOPS",
+          "$QCPDPCFGEXT",
+          "$QCPRFCRT",
+          "$QCPRFMOD",
+          "$QCRSCP",
+          "$QCECNO",
+          "$QCPCOLIST",
+          "$QCMSISDN",
+          "$QCPCOMSISDN",
+          "$QCCALLATTR",
+          "$QCIMSSRV",
+          "$QCCCFC",
+          "$QCTXDIV"
+        ],
+        "durationMs": 5000
+      }
+    },
+    {
+      "id": "deep:+CMUX=?",
+      "command": "AT+CMUX=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CMUX=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 8
+      }
+    },
+    {
+      "id": "deep:+CMER=?",
+      "command": "AT+CMER=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CMER=?",
+        "status": "ok",
+        "lines": [
+          "+CMER: (0-3),(0),(0),(0,1),(0,1)"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CMER?",
+      "command": "AT+CMER?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CMER?",
+        "status": "ok",
+        "lines": [
+          "+CMER: 0,0,0,0,0"
+        ],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:+CPAS=?",
+      "command": "AT+CPAS=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CPAS=?",
+        "status": "ok",
+        "lines": [
+          "+CPAS: (0,3,4)"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CPAS?",
+      "command": "AT+CPAS?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CPAS?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CIND=?",
+      "command": "AT+CIND=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CIND=?",
+        "status": "ok",
+        "lines": [
+          "+CIND: (\"battchg\",(0-5)),(\"signal\",(0-5)),(\"service\",(0-1)),(\"call\",(0-1)),(\"roam\",(0-1)),(\"smsfull\",(0-1)),(\"GPRS coverage\",(0-1)),(\"callsetup\",(0-3))"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CIND?",
+      "command": "AT+CIND?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CIND?",
+        "status": "ok",
+        "lines": [
+          "+CIND: 0,0,1,1,0,0,1,0"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CEER=?",
+      "command": "AT+CEER=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CEER=?",
+        "status": "ok",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CEER?",
+      "command": "AT+CEER?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CEER?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CRC=?",
+      "command": "AT+CRC=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CRC=?",
+        "status": "ok",
+        "lines": [
+          "+CRC: (0,1)"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+CRC?",
+      "command": "AT+CRC?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CRC?",
+        "status": "ok",
+        "lines": [
+          "+CRC: 0"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CR=?",
+      "command": "AT+CR=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CR=?",
+        "status": "ok",
+        "lines": [
+          "+CR: (0,1)"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CR?",
+      "command": "AT+CR?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CR?",
+        "status": "ok",
+        "lines": [
+          "+CR: 0"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CSNS=?",
+      "command": "AT+CSNS=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CSNS=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:+CVHU=?",
+      "command": "AT+CVHU=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CVHU=?",
+        "status": "ok",
+        "lines": [
+          "+CVHU: (0,1)"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CVHU?",
+      "command": "AT+CVHU?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CVHU?",
+        "status": "ok",
+        "lines": [
+          "+CVHU: 0"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CMOD=?",
+      "command": "AT+CMOD=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CMOD=?",
+        "status": "ok",
+        "lines": [
+          "+CMOD: (0)"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+CMOD?",
+      "command": "AT+CMOD?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CMOD?",
+        "status": "ok",
+        "lines": [
+          "+CMOD: 0"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+CBST=?",
+      "command": "AT+CBST=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CBST=?",
+        "status": "ok",
+        "lines": [
+          "+CBST: (0,14,16,17,43,48,51,75,80,81,83,84,116,134),(0,1,4),(0,1)"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CBST?",
+      "command": "AT+CBST?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CBST?",
+        "status": "ok",
+        "lines": [
+          "+CBST: 0,0,1"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CRLP=?",
+      "command": "AT+CRLP=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CRLP=?",
+        "status": "ok",
+        "lines": [
+          "+CRLP: (0-61),(0-61),(38-255),(1-255),0",
+          "+CRLP: (0-61),(0-61),(38-255),(1-255),1",
+          "+CRLP: (0-488),(0-488),(42-255),(1-255),2"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CRLP?",
+      "command": "AT+CRLP?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CRLP?",
+        "status": "ok",
+        "lines": [
+          "+CRLP: 61,61,48,6,0",
+          "+CRLP: 61,61,48,6,1",
+          "+CRLP: 240,240,52,6,2"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+CLAN=?",
+      "command": "AT+CLAN=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CLAN=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CLAE=?",
+      "command": "AT+CLAE=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CLAE=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+GCAP=?",
+      "command": "AT+GCAP=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+GCAP=?",
+        "status": "ok",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+GCAP?",
+      "command": "AT+GCAP?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+GCAP?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+GOI=?",
+      "command": "AT+GOI=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+GOI=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+GCI=?",
+      "command": "AT+GCI=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+GCI=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+IPR=?",
+      "command": "AT+IPR=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+IPR=?",
+        "status": "ok",
+        "lines": [
+          "+IPR: (),(300,600,1200,2400,4800,9600,19200,38400,57600,115200,230400,921600,2000000,2900000,3000000,3200000,3686400,4000000)"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+IPR?",
+      "command": "AT+IPR?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+IPR?",
+        "status": "ok",
+        "lines": [
+          "+IPR: 115200"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+ICF=?",
+      "command": "AT+ICF=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+ICF=?",
+        "status": "ok",
+        "lines": [
+          "+ICF: (3),(0-3)"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+ICF?",
+      "command": "AT+ICF?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+ICF?",
+        "status": "ok",
+        "lines": [
+          "+ICF: 3,3"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+IFC=?",
+      "command": "AT+IFC=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+IFC=?",
+        "status": "ok",
+        "lines": [
+          "+IFC: (0-2),(0-2)"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+IFC?",
+      "command": "AT+IFC?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+IFC?",
+        "status": "ok",
+        "lines": [
+          "+IFC: 0,0"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+WS46=?",
+      "command": "AT+WS46=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+WS46=?",
+        "status": "ok",
+        "lines": [
+          "+WS46: (12,22,25,28,29,30,31)"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+WS46?",
+      "command": "AT+WS46?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+WS46?",
+        "status": "ok",
+        "lines": [
+          "25"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+CCWA=?",
+      "command": "AT+CCWA=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CCWA=?",
+        "status": "ok",
+        "lines": [
+          "+CCWA: (0,1)"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CCWA?",
+      "command": "AT+CCWA?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CCWA?",
+        "status": "ok",
+        "lines": [
+          "+CCWA: 0"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CCFC=?",
+      "command": "AT+CCFC=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CCFC=?",
+        "status": "ok",
+        "lines": [
+          "+CCFC: (0-5)"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CCFC?",
+      "command": "AT+CCFC?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CCFC?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CSSN=?",
+      "command": "AT+CSSN=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CSSN=?",
+        "status": "ok",
+        "lines": [
+          "+CSSN: (0,1),(0,1)"
+        ],
+        "durationMs": 6
+      }
+    },
+    {
+      "id": "deep:+CSSN?",
+      "command": "AT+CSSN?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CSSN?",
+        "status": "ok",
+        "lines": [
+          "+CSSN: 0,0"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CAOC=?",
+      "command": "AT+CAOC=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CAOC=?",
+        "status": "ok",
+        "lines": [
+          "+CAOC: (0-2)"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CAOC?",
+      "command": "AT+CAOC?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CAOC?",
+        "status": "ok",
+        "lines": [
+          "+CAOC: 1"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CACM=?",
+      "command": "AT+CACM=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CACM=?",
+        "status": "ok",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CACM?",
+      "command": "AT+CACM?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CACM?",
+        "status": "cme_error",
+        "lines": [],
+        "durationMs": 1,
+        "errorDetail": "14"
+      }
+    },
+    {
+      "id": "deep:+CAMM=?",
+      "command": "AT+CAMM=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CAMM=?",
+        "status": "ok",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CAMM?",
+      "command": "AT+CAMM?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CAMM?",
+        "status": "cme_error",
+        "lines": [],
+        "durationMs": 2,
+        "errorDetail": "14"
+      }
+    },
+    {
+      "id": "deep:+CPUC=?",
+      "command": "AT+CPUC=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CPUC=?",
+        "status": "ok",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CPUC?",
+      "command": "AT+CPUC?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CPUC?",
+        "status": "cme_error",
+        "lines": [],
+        "durationMs": 4,
+        "errorDetail": "13"
+      }
+    },
+    {
+      "id": "deep:+CCUG=?",
+      "command": "AT+CCUG=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CCUG=?",
+        "status": "ok",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CCUG?",
+      "command": "AT+CCUG?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CCUG?",
+        "status": "ok",
+        "lines": [
+          "+CCUG: 0,0,0"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+CMUT=?",
+      "command": "AT+CMUT=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CMUT=?",
+        "status": "ok",
+        "lines": [
+          "+CMUT: (0,1)"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CMUT?",
+      "command": "AT+CMUT?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CMUT?",
+        "status": "ok",
+        "lines": [
+          "+CMUT: 0"
+        ],
+        "durationMs": 6
+      }
+    },
+    {
+      "id": "deep:+CVMOD=?",
+      "command": "AT+CVMOD=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CVMOD=?",
+        "status": "ok",
+        "lines": [
+          "+CVMOD: (0-3)"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CVMOD?",
+      "command": "AT+CVMOD?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CVMOD?",
+        "status": "ok",
+        "lines": [
+          "+CVMOD: 3"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CSVM=?",
+      "command": "AT+CSVM=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CSVM=?",
+        "status": "ok",
+        "lines": [
+          "+CSVM: (0-1),\"(0-9,+)\",(128-255)"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CSVM?",
+      "command": "AT+CSVM?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CSVM?",
+        "status": "ok",
+        "lines": [
+          "+CSVM: 1,\"+10000000001\",145"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CSTA=?",
+      "command": "AT+CSTA=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CSTA=?",
+        "status": "ok",
+        "lines": [
+          "+CSTA: (129,145)"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CSTA?",
+      "command": "AT+CSTA?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CSTA?",
+        "status": "ok",
+        "lines": [
+          "+CSTA: 129"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+CSDF=?",
+      "command": "AT+CSDF=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CSDF=?",
+        "status": "ok",
+        "lines": [
+          "+CSDF: (1-7),(1-2)"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+CSDF?",
+      "command": "AT+CSDF?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CSDF?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CSTF=?",
+      "command": "AT+CSTF=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CSTF=?",
+        "status": "ok",
+        "lines": [
+          "+CSTF: (1,2)"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+CSTF?",
+      "command": "AT+CSTF?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CSTF?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CSGT=?",
+      "command": "AT+CSGT=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CSGT=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+CEN=?",
+      "command": "AT+CEN=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CEN=?",
+        "status": "ok",
+        "lines": [
+          "+CEN: (0,1)"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+CEN?",
+      "command": "AT+CEN?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CEN?",
+        "status": "ok",
+        "lines": [
+          "+CEN1: 0,001,01",
+          "+CEN2: 0,112",
+          "+CEN2: 0,911"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CHSN=?",
+      "command": "AT+CHSN=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CHSN=?",
+        "status": "ok",
+        "lines": [
+          "+CHSN: (0-2,4,7),(0),(0),(0)"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+CHSN?",
+      "command": "AT+CHSN?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CHSN?",
+        "status": "ok",
+        "lines": [
+          "+CHSN: 0,0,0,0"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CSCON=?",
+      "command": "AT+CSCON=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CSCON=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CTZR=?",
+      "command": "AT+CTZR=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CTZR=?",
+        "status": "ok",
+        "lines": [
+          "+CTZR: (0-2)"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CTZR?",
+      "command": "AT+CTZR?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CTZR?",
+        "status": "ok",
+        "lines": [
+          "+CTZR: 0"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CALA=?",
+      "command": "AT+CALA=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CALA=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+CALD=?",
+      "command": "AT+CALD=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CALD=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CAPD=?",
+      "command": "AT+CAPD=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CAPD=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+CTZDST=?",
+      "command": "AT+CTZDST=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CTZDST=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CEMODE=?",
+      "command": "AT+CEMODE=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CEMODE=?",
+        "status": "ok",
+        "lines": [
+          "+CEMODE: (0-3)"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+CEMODE?",
+      "command": "AT+CEMODE?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CEMODE?",
+        "status": "ok",
+        "lines": [
+          "+CEMODE: 2"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CIPCA=?",
+      "command": "AT+CIPCA=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CIPCA=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+CEDRXRDP=?",
+      "command": "AT+CEDRXRDP=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CEDRXRDP=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+CCIOTOPT=?",
+      "command": "AT+CCIOTOPT=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CCIOTOPT=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CRCES=?",
+      "command": "AT+CRCES=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CRCES=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CNEC=?",
+      "command": "AT+CNEC=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CNEC=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CPNER=?",
+      "command": "AT+CPNER=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CPNER=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CABTSR=?",
+      "command": "AT+CABTSR=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CABTSR=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CABTRDP=?",
+      "command": "AT+CABTRDP=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CABTRDP=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CEUS=?",
+      "command": "AT+CEUS=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CEUS=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CATR=?",
+      "command": "AT+CATR=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CATR=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+CPSMRDP=?",
+      "command": "AT+CPSMRDP=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CPSMRDP=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+CGDSCONT=?",
+      "command": "AT+CGDSCONT=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGDSCONT=?",
+        "status": "ok",
+        "lines": [
+          "+CGDSCONT: (1-42),(1,2,22),\"IP\",(0-3),(0-4)",
+          "+CGDSCONT: (1-42),(1,2,22),\"PPP\",(0-3),(0-4)",
+          "+CGDSCONT: (1-42),(1,2,22),\"IPV6\",(0-3),(0-4)",
+          "+CGDSCONT: (1-42),(1,2,22),\"IPV4V6\",(0-3),(0-4)"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CGDSCONT?",
+      "command": "AT+CGDSCONT?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGDSCONT?",
+        "status": "ok",
+        "lines": [
+          "+CGDSCONT:"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CGTFT=?",
+      "command": "AT+CGTFT=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGTFT=?",
+        "status": "ok",
+        "lines": [
+          "+CGTFT: \"IP\",(1-16),(0-255),,(0-255),(0-65535.0-65535),(0-65535.0-65535),(0-FFFFFFFF),(0-255.0-255),(0-FFFFF)",
+          "+CGTFT: \"PPP\",(1-16),(0-255),,(0-255),(0-65535.0-65535),(0-65535.0-65535),(0-FFFFFFFF),(0-255.0-255),(0-FFFFF)",
+          "+CGTFT: \"IPV6\",(1-16),(0-255),,(0-255),(0-65535.0-65535),(0-65535.0-65535),(0-FFFFFFFF),(0-255.0-255),(0-FFFFF)",
+          "+CGTFT: \"IPV4V6\",(1-16),(0-255),,(0-255),(0-65535.0-65535),(0-65535.0-65535),(0-FFFFFFFF),(0-255.0-255),(0-FFFFF)"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CGTFT?",
+      "command": "AT+CGTFT?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGTFT?",
+        "status": "ok",
+        "lines": [
+          "+CGTFT:"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CGEQREQ=?",
+      "command": "AT+CGEQREQ=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGEQREQ=?",
+        "status": "ok",
+        "lines": [
+          "+CGEQREQ: \"IP\",(0-4),(0-5760),(0-42200),(0-5760),(0-42200),(0-2),(0-1520),(\"0E0\",\"1E1\",\"1E2\",\"7E3\",\"1E3\",\"1E4\",\"1E5\",\"1E6\"),(\"0E0\",\"5E2\",\"1E2\",\"5E3\",\"4E3\",\"1E3\",\"1E4\",\"1E5\",\"1E6\",\"6E8\"),(0-3),(0,100-4000),(0-3),(0-1),(0-1)",
+          "+CGEQREQ: \"PPP\",(0-4),(0-5760),(0-42200),(0-5760),(0-42200),(0-2),(0-1520),(\"0E0\",\"1E1\",\"1E2\",\"7E3\",\"1E3\",\"1E4\",\"1E5\",\"1E6\"),(\"0E0\",\"5E2\",\"1E2\",\"5E3\",\"4E3\",\"1E3\",\"1E4\",\"1E5\",\"1E6\",\"6E8\"),(0-3),(0,100-4000),(0-3),(0-1),(0-1)",
+          "+CGEQREQ: \"IPV6\",(0-4),(0-5760),(0-42200),(0-5760),(0-42200),(0-2),(0-1520),(\"0E0\",\"1E1\",\"1E2\",\"7E3\",\"1E3\",\"1E4\",\"1E5\",\"1E6\"),(\"0E0\",\"5E2\",\"1E2\",\"5E3\",\"4E3\",\"1E3\",\"1E4\",\"1E5\",\"1E6\",\"6E8\"),(0-3),(0,100-4000),(0-3),(0-1),(0-1)",
+          "+CGEQREQ: \"IPV4V6\",(0-4),(0-5760),(0-42200),(0-5760),(0-42200),(0-2),(0-1520),(\"0E0\",\"1E1\",\"1E2\",\"7E3\",\"1E3\",\"1E4\",\"1E5\",\"1E6\"),(\"0E0\",\"5E2\",\"1E2\",\"5E3\",\"4E3\",\"1E3\",\"1E4\",\"1E5\",\"1E6\",\"6E8\"),(0-3),(0,100-4000),(0-3),(0-1),(0-1)"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CGEQREQ?",
+      "command": "AT+CGEQREQ?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGEQREQ?",
+        "status": "ok",
+        "lines": [
+          "+CGEQREQ:"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CGEQMIN=?",
+      "command": "AT+CGEQMIN=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGEQMIN=?",
+        "status": "ok",
+        "lines": [
+          "+CGEQMIN: \"IP\",(0-4),(0-5760),(0-42200),(0-5760),(0-42200),(0-2),(0-1520),(\"0E0\",\"1E1\",\"1E2\",\"7E3\",\"1E3\",\"1E4\",\"1E5\",\"1E6\"),(\"0E0\",\"5E2\",\"1E2\",\"5E3\",\"4E3\",\"1E3\",\"1E4\",\"1E5\",\"1E6\",\"6E8\"),(0-3),(0,100-4000),(0-3),(0,1),(0,1)",
+          "+CGEQMIN: \"PPP\",(0-4),(0-5760),(0-42200),(0-5760),(0-42200),(0-2),(0-1520),(\"0E0\",\"1E1\",\"1E2\",\"7E3\",\"1E3\",\"1E4\",\"1E5\",\"1E6\"),(\"0E0\",\"5E2\",\"1E2\",\"5E3\",\"4E3\",\"1E3\",\"1E4\",\"1E5\",\"1E6\",\"6E8\"),(0-3),(0,100-4000),(0-3),(0,1),(0,1)",
+          "+CGEQMIN: \"IPV6\",(0-4),(0-5760),(0-42200),(0-5760),(0-42200),(0-2),(0-1520),(\"0E0\",\"1E1\",\"1E2\",\"7E3\",\"1E3\",\"1E4\",\"1E5\",\"1E6\"),(\"0E0\",\"5E2\",\"1E2\",\"5E3\",\"4E3\",\"1E3\",\"1E4\",\"1E5\",\"1E6\",\"6E8\"),(0-3),(0,100-4000),(0-3),(0,1),(0,1)",
+          "+CGEQMIN: \"IPV4V6\",(0-4),(0-5760),(0-42200),(0-5760),(0-42200),(0-2),(0-1520),(\"0E0\",\"1E1\",\"1E2\",\"7E3\",\"1E3\",\"1E4\",\"1E5\",\"1E6\"),(\"0E0\",\"5E2\",\"1E2\",\"5E3\",\"4E3\",\"1E3\",\"1E4\",\"1E5\",\"1E6\",\"6E8\"),(0-3),(0,100-4000),(0-3),(0,1),(0,1)"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+CGEQMIN?",
+      "command": "AT+CGEQMIN?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGEQMIN?",
+        "status": "ok",
+        "lines": [
+          "+CGEQMIN:"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CGEQNEG=?",
+      "command": "AT+CGEQNEG=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CGEQNEG=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CGQREQ=?",
+      "command": "AT+CGQREQ=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGQREQ=?",
+        "status": "ok",
+        "lines": [
+          "+CGQREQ: \"IP\",(0-3),(0-4),(0-5),(0-9),(0-18,31)",
+          "+CGQREQ: \"PPP\",(0-3),(0-4),(0-5),(0-9),(0-18,31)",
+          "+CGQREQ: \"IPV6\",(0-3),(0-4),(0-5),(0-9),(0-18,31)",
+          "+CGQREQ: \"IPV4V6\",(0-3),(0-4),(0-5),(0-9),(0-18,31)"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+CGQREQ?",
+      "command": "AT+CGQREQ?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGQREQ?",
+        "status": "ok",
+        "lines": [
+          "+CGQREQ:"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CGQMIN=?",
+      "command": "AT+CGQMIN=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGQMIN=?",
+        "status": "ok",
+        "lines": [
+          "+CGQMIN: \"IP\",(0-3),(0-4),(0-5),(0-9),(0-18,31)",
+          "+CGQMIN: \"PPP\",(0-3),(0-4),(0-5),(0-9),(0-18,31)",
+          "+CGQMIN: \"IPV6\",(0-3),(0-4),(0-5),(0-9),(0-18,31)",
+          "+CGQMIN: \"IPV4V6\",(0-3),(0-4),(0-5),(0-9),(0-18,31)"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+CGQMIN?",
+      "command": "AT+CGQMIN?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGQMIN?",
+        "status": "ok",
+        "lines": [
+          "+CGQMIN:"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CGEREP=?",
+      "command": "AT+CGEREP=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGEREP=?",
+        "status": "ok",
+        "lines": [
+          "+CGEREP: (0-2),(0,1)"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CGEREP?",
+      "command": "AT+CGEREP?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGEREP?",
+        "status": "ok",
+        "lines": [
+          "+CGEREP: 0,0"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CGCLASS=?",
+      "command": "AT+CGCLASS=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGCLASS=?",
+        "status": "ok",
+        "lines": [
+          "+CGCLASS: (\"A\")"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CGCLASS?",
+      "command": "AT+CGCLASS?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGCLASS?",
+        "status": "ok",
+        "lines": [
+          "+CGCLASS: \"A\""
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CGSMS=?",
+      "command": "AT+CGSMS=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGSMS=?",
+        "status": "ok",
+        "lines": [
+          "+CGSMS: (0-3)"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+CGSMS?",
+      "command": "AT+CGSMS?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGSMS?",
+        "status": "ok",
+        "lines": [
+          "+CGSMS: 1"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+CGAUTO=?",
+      "command": "AT+CGAUTO=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CGAUTO=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+CGEQOS=?",
+      "command": "AT+CGEQOS=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGEQOS=?",
+        "status": "ok",
+        "lines": [
+          "+CGEQOS: (1-42),(0-9),(0-150000),(0-50000),(0-150000),(0-50000)"
+        ],
+        "durationMs": 8
+      }
+    },
+    {
+      "id": "deep:+CGEQOS?",
+      "command": "AT+CGEQOS?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGEQOS?",
+        "status": "ok",
+        "lines": [
+          "+CGEQOS:"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CGEQOSRDP=?",
+      "command": "AT+CGEQOSRDP=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGEQOSRDP=?",
+        "status": "ok",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CGEQOSRDP?",
+      "command": "AT+CGEQOSRDP?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CGEQOSRDP?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 6
+      }
+    },
+    {
+      "id": "deep:+CGCONTRDP=?",
+      "command": "AT+CGCONTRDP=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGCONTRDP=?",
+        "status": "ok",
+        "lines": [
+          "+CGCONTRDP: ( 1 )"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CGCONTRDP?",
+      "command": "AT+CGCONTRDP?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CGCONTRDP?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CGSCONTRDP=?",
+      "command": "AT+CGSCONTRDP=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGSCONTRDP=?",
+        "status": "ok",
+        "lines": [],
+        "durationMs": 6
+      }
+    },
+    {
+      "id": "deep:+CGSCONTRDP?",
+      "command": "AT+CGSCONTRDP?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CGSCONTRDP?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CGTFTRDP=?",
+      "command": "AT+CGTFTRDP=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGTFTRDP=?",
+        "status": "ok",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CGTFTRDP?",
+      "command": "AT+CGTFTRDP?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CGTFTRDP?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+CGPIAF=?",
+      "command": "AT+CGPIAF=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGPIAF=?",
+        "status": "ok",
+        "lines": [
+          "+CGPIAF: (0,1),(0,1),(0,1),(0,1)"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CGPIAF?",
+      "command": "AT+CGPIAF?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CGPIAF?",
+        "status": "ok",
+        "lines": [
+          "+CGPIAF: 0,0,0,0"
+        ],
+        "durationMs": 6
+      }
+    },
+    {
+      "id": "deep:+CGAPNRC=?",
+      "command": "AT+CGAPNRC=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CGAPNRC=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+CGMOD=?",
+      "command": "AT+CGMOD=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CGMOD=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CRTDCP=?",
+      "command": "AT+CRTDCP=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CRTDCP=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:+CGDNS=?",
+      "command": "AT+CGDNS=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CGDNS=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CGEVEV=?",
+      "command": "AT+CGEVEV=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CGEVEV=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CSUS=?",
+      "command": "AT+CSUS=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CSUS=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CUSATD=?",
+      "command": "AT+CUSATD=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CUSATD=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CUSATP=?",
+      "command": "AT+CUSATP=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CUSATP=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CUSATS=?",
+      "command": "AT+CUSATS=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CUSATS=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+CUUS1=?",
+      "command": "AT+CUUS1=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CUUS1=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CSMS=?",
+      "command": "AT+CSMS=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CSMS=?",
+        "status": "ok",
+        "lines": [
+          "+CSMS: (0,1)"
+        ],
+        "durationMs": 6
+      }
+    },
+    {
+      "id": "deep:+CSMS?",
+      "command": "AT+CSMS?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CSMS?",
+        "status": "ok",
+        "lines": [
+          "+CSMS: 0,1,1,1"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CPMS=?",
+      "command": "AT+CPMS=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CPMS=?",
+        "status": "ok",
+        "lines": [
+          "+CPMS: (\"ME\",\"MT\",\"SM\",\"SR\"),(\"ME\",\"MT\",\"SM\",\"SR\"),(\"ME\",\"MT\",\"SM\",\"SR\")"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CPMS?",
+      "command": "AT+CPMS?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CPMS?",
+        "status": "ok",
+        "lines": [
+          "+CPMS: \"ME\",0,255,\"ME\",0,255,\"ME\",0,255"
+        ],
+        "durationMs": 7
+      }
+    },
+    {
+      "id": "deep:+CMGF=?",
+      "command": "AT+CMGF=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CMGF=?",
+        "status": "ok",
+        "lines": [
+          "+CMGF: (0,1)"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CMGF?",
+      "command": "AT+CMGF?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CMGF?",
+        "status": "ok",
+        "lines": [
+          "+CMGF: 0"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+CSMP=?",
+      "command": "AT+CSMP=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CSMP=?",
+        "status": "ok",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CSMP?",
+      "command": "AT+CSMP?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CSMP?",
+        "status": "ok",
+        "lines": [
+          "+CSMP: 17,167,0,0"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+CSDH=?",
+      "command": "AT+CSDH=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CSDH=?",
+        "status": "ok",
+        "lines": [
+          "+CSDH: (0,1)"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+CSDH?",
+      "command": "AT+CSDH?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CSDH?",
+        "status": "ok",
+        "lines": [
+          "+CSDH: 0"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+CSCB=?",
+      "command": "AT+CSCB=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CSCB=?",
+        "status": "ok",
+        "lines": [
+          "+CSCB: (0,1)"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CSCB?",
+      "command": "AT+CSCB?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CSCB?",
+        "status": "ok",
+        "lines": [
+          "+CSCB: 0,\"\",\"\""
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+CNMI=?",
+      "command": "AT+CNMI=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CNMI=?",
+        "status": "ok",
+        "lines": [
+          "+CNMI: (0-2),(0-3),(0,2),(0-2),(0,1)"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CNMI?",
+      "command": "AT+CNMI?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CNMI?",
+        "status": "ok",
+        "lines": [
+          "+CNMI: 2,1,0,0,0"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CMMS=?",
+      "command": "AT+CMMS=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CMMS=?",
+        "status": "ok",
+        "lines": [
+          "+CMMS: (0-2)"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CMMS?",
+      "command": "AT+CMMS?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CMMS?",
+        "status": "ok",
+        "lines": [
+          "+CMMS: 0"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CLTS=?",
+      "command": "AT+CLTS=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CLTS=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CNTPCID=?",
+      "command": "AT+CNTPCID=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CNTPCID=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CBC=?",
+      "command": "AT+CBC=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+CBC=?",
+        "status": "ok",
+        "lines": [
+          "+CBC: (0-2),(0-100),<voltage>"
+        ],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:+CBC?",
+      "command": "AT+CBC?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CBC?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CBAND=?",
+      "command": "AT+CBAND=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CBAND=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CPSI=?",
+      "command": "AT+CPSI=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CPSI=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+CNSMOD=?",
+      "command": "AT+CNSMOD=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CNSMOD=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+CNMP=?",
+      "command": "AT+CNMP=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CNMP=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+CNBP=?",
+      "command": "AT+CNBP=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CNBP=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+CRM=?",
+      "command": "AT+CRM=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CRM=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+QINISTAT=?",
+      "command": "AT+QINISTAT=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QINISTAT=?",
+        "status": "ok",
+        "lines": [
+          "+QINISTAT: (0-7)"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+QINISTAT?",
+      "command": "AT+QINISTAT?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QINISTAT?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QSIMSTAT=?",
+      "command": "AT+QSIMSTAT=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QSIMSTAT=?",
+        "status": "ok",
+        "lines": [
+          "+QSIMSTAT: (0,1)"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+QSIMSTAT?",
+      "command": "AT+QSIMSTAT?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QSIMSTAT?",
+        "status": "ok",
+        "lines": [
+          "+QSIMSTAT: 0,1"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+QSIMDET=?",
+      "command": "AT+QSIMDET=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QSIMDET=?",
+        "status": "ok",
+        "lines": [
+          "+QSIMDET: (0,1),(0,1)"
+        ],
+        "durationMs": 6
+      }
+    },
+    {
+      "id": "deep:+QSIMDET?",
+      "command": "AT+QSIMDET?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QSIMDET?",
+        "status": "ok",
+        "lines": [
+          "+QSIMDET: 0,1"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+QSIMVOL=?",
+      "command": "AT+QSIMVOL=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QSIMVOL=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+QNETDEVSTATUS=?",
+      "command": "AT+QNETDEVSTATUS=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QNETDEVSTATUS=?",
+        "status": "ok",
+        "lines": [
+          "+QNETDEVSTATUS:(0,1)"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QNETDEVSTATUS?",
+      "command": "AT+QNETDEVSTATUS?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QNETDEVSTATUS?",
+        "status": "ok",
+        "lines": [
+          "+QNETDEVSTATUS: 0,1,4,1"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+QNETRC=?",
+      "command": "AT+QNETRC=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QNETRC=?",
+        "status": "ok",
+        "lines": [
+          "+QNETRC: \"<cause_mode>\",<reject_cause>"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+QNETRC?",
+      "command": "AT+QNETRC?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QNETRC?",
+        "status": "ok",
+        "lines": [
+          "+QNETRC: \"emm_cause\",0",
+          "+QNETRC: \"esm_cause\",0",
+          "+QNETRC: \"5gmm_cause\",0"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+QURCCFG=?",
+      "command": "AT+QURCCFG=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QURCCFG=?",
+        "status": "ok",
+        "lines": [
+          "+QURCCFG: \"urcport\",(\"usbat\",\"usbmodem\",\"uart1\",\"all\")"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QURCCFG?",
+      "command": "AT+QURCCFG?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QURCCFG?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+QDEVCDC=?",
+      "command": "AT+QDEVCDC=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QDEVCDC=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+QADC=?",
+      "command": "AT+QADC=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QADC=?",
+        "status": "ok",
+        "lines": [
+          "+QADC: (0,1)"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+QADC?",
+      "command": "AT+QADC?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QADC?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+QBLACKCELL=?",
+      "command": "AT+QBLACKCELL=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QBLACKCELL=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+QLTS=?",
+      "command": "AT+QLTS=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QLTS=?",
+        "status": "ok",
+        "lines": [
+          "+QLTS: (0-2)"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+QLTS?",
+      "command": "AT+QLTS?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QLTS?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+QAUDCFG=?",
+      "command": "AT+QAUDCFG=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QAUDCFG=?",
+        "status": "ok",
+        "lines": [
+          "+QAUDCFG: \"slic/AudLoop\",(0,1)",
+          "+QAUDCFG: \"slic/LF_Ring\",(0,1)",
+          "+QAUDCFG: \"slic_IndRep\",(0,1)",
+          "+QAUDCFG: \"slic_cid_cfg\",(0-4)",
+          "+QAUDCFG: \"slic_cid\",<num>",
+          "+QAUDCFG: \"slic_hook_time\",(0-2000),(0-2000),(0-2000),(0-2000),(0-2000),(0-2000),(0-2000),(0-2000)",
+          "+QAUDCFG: \"toneswitch\",(0,1)",
+          "+QAUDCFG: \"qpcmv_cfg\",(8000,16000),(20,64)",
+          "+QAUDCFG: \"qaudrd_cfg\",(8000,16000)",
+          "+QAUDCFG: \"country\",(0-4)"
+        ],
+        "durationMs": 6
+      }
+    },
+    {
+      "id": "deep:+QAUDCFG?",
+      "command": "AT+QAUDCFG?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QAUDCFG?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+QAUDMOD=?",
+      "command": "AT+QAUDMOD=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QAUDMOD=?",
+        "status": "ok",
+        "lines": [
+          "+QAUDMOD: (0-8)"
+        ],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:+QAUDMOD?",
+      "command": "AT+QAUDMOD?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QAUDMOD?",
+        "status": "ok",
+        "lines": [
+          "+QAUDMOD: 1"
+        ],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:+QDAI=?",
+      "command": "AT+QDAI=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QDAI=?",
+        "status": "ok",
+        "lines": [
+          "+QDAI: x,(0,1),(0,1),(0-5),(0),(0,1),(1-2),(1-16),(2-16)"
+        ],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:+QDAI?",
+      "command": "AT+QDAI?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QDAI?",
+        "status": "ok",
+        "lines": [
+          "+QDAI: x,0,0,4,0,0,1,1"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QSIDET=?",
+      "command": "AT+QSIDET=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QSIDET=?",
+        "status": "ok",
+        "lines": [
+          "+QSIDET: (0-65535)"
+        ],
+        "durationMs": 9
+      }
+    },
+    {
+      "id": "deep:+QSIDET?",
+      "command": "AT+QSIDET?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QSIDET?",
+        "status": "ok",
+        "lines": [
+          "+QSIDET: 8192"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+QMIC=?",
+      "command": "AT+QMIC=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QMIC=?",
+        "status": "ok",
+        "lines": [
+          "+QMIC: (0-65535),(0-65535)"
+        ],
+        "durationMs": 8
+      }
+    },
+    {
+      "id": "deep:+QMIC?",
+      "command": "AT+QMIC?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QMIC?",
+        "status": "ok",
+        "lines": [
+          "+QMIC: 8192,8192"
+        ],
+        "durationMs": 8
+      }
+    },
+    {
+      "id": "deep:+QRXGAIN=?",
+      "command": "AT+QRXGAIN=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QRXGAIN=?",
+        "status": "ok",
+        "lines": [
+          "+QRXGAIN: (0-65535)"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QRXGAIN?",
+      "command": "AT+QRXGAIN?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QRXGAIN?",
+        "status": "ok",
+        "lines": [
+          "+QRXGAIN: 8192"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+QTONEDET=?",
+      "command": "AT+QTONEDET=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QTONEDET=?",
+        "status": "ok",
+        "lines": [
+          "+QTONEDET: (0,1)"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+QTONEDET?",
+      "command": "AT+QTONEDET?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QTONEDET?",
+        "status": "ok",
+        "lines": [
+          "+QTONEDET: 0"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QISTATE=?",
+      "command": "AT+QISTATE=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QISTATE=?",
+        "status": "ok",
+        "lines": [],
+        "durationMs": 11
+      }
+    },
+    {
+      "id": "deep:+QISTATE?",
+      "command": "AT+QISTATE?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QISTATE?",
+        "status": "ok",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+QICFG=?",
+      "command": "AT+QICFG=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QICFG=?",
+        "status": "ok",
+        "lines": [
+          "+QICFG: \"transpktsize\",(1-1460)",
+          "+QICFG: \"transwaittm\",(0-20)",
+          "+QICFG: \"dataformat\",(0,1),(0,1)",
+          "+QICFG: \"viewmode\",(0,1)",
+          "+QICFG: \"tcp/retranscfg\",(3-20),(5-1000)",
+          "+QICFG: \"dns/cache\",(0,1)",
+          "+QICFG: \"qisend/timeout\",(0-3600)",
+          "+QICFG: \"passiveclosed\",(0,1)",
+          "+QICFG: \"udp/readmode\",(0,1)",
+          "+QICFG: \"udp/sendmode\",(0,1)",
+          "+QICFG: \"tcp/accept\",(0,1)",
+          "+QICFG: \"recvind\",(0,1)",
+          "+QICFG: \"tcp/keepalive\",(0,1),(1-120),(25-100),(3-10)"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QICFG?",
+      "command": "AT+QICFG?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QICFG?",
+        "status": "ok",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QIDNSCFG=?",
+      "command": "AT+QIDNSCFG=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QIDNSCFG=?",
+        "status": "ok",
+        "lines": [
+          "+QIDNSCFG: (1-16),<pridnsaddr>,<secdnsaddr>"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+QIDNSCFG?",
+      "command": "AT+QIDNSCFG?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QIDNSCFG?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+QIMUX=?",
+      "command": "AT+QIMUX=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QIMUX=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QIGETERROR=?",
+      "command": "AT+QIGETERROR=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QIGETERROR=?",
+        "status": "ok",
+        "lines": [],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:+QIGETERROR?",
+      "command": "AT+QIGETERROR?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QIGETERROR?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QMTCFG=?",
+      "command": "AT+QMTCFG=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QMTCFG=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 6
+      }
+    },
+    {
+      "id": "deep:+QHTTPCFG=?",
+      "command": "AT+QHTTPCFG=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QHTTPCFG=?",
+        "status": "ok",
+        "lines": [
+          "+QHTTPCFG: \"contextid\",(1-16)",
+          "+QHTTPCFG: \"requestheader\",(0,1)",
+          "+QHTTPCFG: \"responseheader\",(0,1)",
+          "+QHTTPCFG: \"sslctxid\",(0-5)",
+          "+QHTTPCFG: \"contenttype\",(0-5)",
+          "+QHTTPCFG: \"rspout/auto\",(0,1)",
+          "+QHTTPCFG: \"closed/ind\",(0,1)",
+          "+QHTTPCFG: \"windowsize\",(1-4294967295)",
+          "+QHTTPCFG: \"closewaittime\",(0-4294967295)"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QHTTPCFG?",
+      "command": "AT+QHTTPCFG?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QHTTPCFG?",
+        "status": "ok",
+        "lines": [
+          "+QHTTPCFG: \"contextid\",1",
+          "+QHTTPCFG: \"requestheader\",0",
+          "+QHTTPCFG: \"responseheader\",0",
+          "+QHTTPCFG: \"sslctxid\",1",
+          "+QHTTPCFG: \"contenttype\",0",
+          "+QHTTPCFG: \"rspout/auto\",0",
+          "+QHTTPCFG: \"closed/ind\",0",
+          "+QHTTPCFG: \"windowsize\",16384",
+          "+QHTTPCFG: \"closewaittime\",5000"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+QFTPCFG=?",
+      "command": "AT+QFTPCFG=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QFTPCFG=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+QSSLCFG=?",
+      "command": "AT+QSSLCFG=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QSSLCFG=?",
+        "status": "ok",
+        "lines": [
+          "+QSSLCFG: \"sslversion\",(0-5),(0-4)",
+          "+QSSLCFG: \"dtls\",(0-5),(0,1)",
+          "+QSSLCFG: \"dtlsversion\",(0-5),(0,1)",
+          "+QSSLCFG: \"ciphersuite\",(0-5),(0X0035,0X002F,0X0005,0X0004,0X000A,0X003D,0XC002,0XC003,0XC004,0XC005, 0XC007,0XC008,0XC009,0XC00A,0XC011,0XC012,0XC013,0XC014,0XC00C,0XC00D,0XC00E,0XC00F,0XC023,0XC024,0XC025,0XC026,0XC027,0XC028,0XC029,0XC02A,0XC02F,0XC030,0XFFFF)",
+          "+QSSLCFG: \"cacert\",(0-5),<cacertpath>",
+          "+QSSLCFG: \"cacertex\",(0-5),<cacertexpath>",
+          "+QSSLCFG: \"clientcert\",(0-5),<client_cert_path>",
+          "+QSSLCFG: \"clientkey\",(0-5),<client_key_path>,<key_pwd>",
+          "+QSSLCFG: \"seclevel\",(0-5),(0-2)",
+          "+QSSLCFG: \"ignorelocaltime\",(0-5),(0,1)",
+          "+QSSLCFG: \"negotiatetime\",(0-5),(10-300)",
+          "+QSSLCFG: \"sni\",(0-5),(0,1)",
+          "+QSSLCFG: \"psk\",(0-5),<identity>,<key>",
+          "+QSSLCFG: \"closetimemode\",(0-5),(0,1)",
+          "+QSSLCFG: \"session_cache\",(0-5),(0,1)",
+          "+QSSLCFG: \"alpn\",(0-5),<protocolname>",
+          "+QSSLCFG: \"renegotiation\",(0-5),(0,1)",
+          "+QSSLCFG: \"ignoremulticertchainverify\",(0-5),(0,1)",
+          "+QSSLCFG: \"ignoreinvalidcertsign\",(0-5),(0,1)"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QSSLCFG?",
+      "command": "AT+QSSLCFG?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QSSLCFG?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 6
+      }
+    },
+    {
+      "id": "deep:+QGPS=?",
+      "command": "AT+QGPS=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QGPS=?",
+        "status": "ok",
+        "lines": [
+          "+QGPS: (1-4),(1-255),(1-3),(1-4)"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QGPS?",
+      "command": "AT+QGPS?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QGPS?",
+        "status": "ok",
+        "lines": [
+          "+QGPS: 0"
+        ],
+        "durationMs": 7
+      }
+    },
+    {
+      "id": "deep:+QGPSCFG=?",
+      "command": "AT+QGPSCFG=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QGPSCFG=?",
+        "status": "ok",
+        "lines": [
+          "+QGPSCFG: \"agpsposmodeext\",<5G_AGPS_posmode>",
+          "+QGPSCFG: \"outport\",(\"none\",\"usbnmea\",\"uartdebug\")",
+          "+QGPSCFG: \"nmeasrc\",(0,1)",
+          "+QGPSCFG: \"gpsnmeatype\",(0-31)",
+          "+QGPSCFG: \"glonassnmeatype\",(0-7)",
+          "+QGPSCFG: \"galileonmeatype\",(0-31)",
+          "+QGPSCFG: \"beidounmeatype\",(0-7)",
+          "+QGPSCFG: \"gnssconfig\",(0-7)",
+          "+QGPSCFG: \"autogps\",(0,1)",
+          "+QGPSCFG: \"dpoenable\",(0-2)",
+          "+QGPSCFG: \"plane\",(0-2)",
+          "+QGPSCFG: \"suplver\",(1-4)",
+          "+QGPSCFG: \"lbsapn\",(1-31),(1-4),<APN>",
+          "+QGPSCFG: \"agpsposmode\",(0-4294967295)",
+          "+QGPSCFG: \"agnssprotocol\",(0-15),(0-1287)",
+          "+QGPSCFG: \"multibandconfig\",(0-7,32-39)"
+        ],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:+QGPSCFG?",
+      "command": "AT+QGPSCFG?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QGPSCFG?",
+        "status": "ok",
+        "lines": [],
+        "durationMs": 6
+      }
+    },
+    {
+      "id": "deep:+QGPSXTRA=?",
+      "command": "AT+QGPSXTRA=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QGPSXTRA=?",
+        "status": "ok",
+        "lines": [
+          "+QGPSXTRA: (0,1)"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QGPSXTRA?",
+      "command": "AT+QGPSXTRA?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QGPSXTRA?",
+        "status": "ok",
+        "lines": [
+          "+QGPSXTRA: 1"
+        ],
+        "durationMs": 6
+      }
+    },
+    {
+      "id": "deep:+QCLCC=?",
+      "command": "AT+QCLCC=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QCLCC=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QSMSCFG=?",
+      "command": "AT+QSMSCFG=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QSMSCFG=?",
+        "status": "ok",
+        "lines": [
+          "+QSMSCFG: \"sms_num\",(0-255)",
+          "+QSMSCFG: \"mms_receive\",(0,1)"
+        ],
+        "durationMs": 7
+      }
+    },
+    {
+      "id": "deep:+QSMSCFG?",
+      "command": "AT+QSMSCFG?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QSMSCFG?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QBAND=?",
+      "command": "AT+QBAND=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QBAND=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+QSCLK=?",
+      "command": "AT+QSCLK=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QSCLK=?",
+        "status": "ok",
+        "lines": [
+          "+QSCLK: (0,1),(0,1)"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+QSCLK?",
+      "command": "AT+QSCLK?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QSCLK?",
+        "status": "ok",
+        "lines": [
+          "+QSCLK: 0,0"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QLEDMODE=?",
+      "command": "AT+QLEDMODE=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QLEDMODE=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 6
+      }
+    },
+    {
+      "id": "deep:+QLEDCFG=?",
+      "command": "AT+QLEDCFG=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QLEDCFG=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QGDCNT=?",
+      "command": "AT+QGDCNT=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QGDCNT=?",
+        "status": "ok",
+        "lines": [
+          "+QGDCNT: (0,1)"
+        ],
+        "durationMs": 7
+      }
+    },
+    {
+      "id": "deep:+QGDCNT?",
+      "command": "AT+QGDCNT?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QGDCNT?",
+        "status": "ok",
+        "lines": [
+          "+QGDCNT: 0,0"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QCTCFG=?",
+      "command": "AT+QCTCFG=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QCTCFG=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 7
+      }
+    },
+    {
+      "id": "deep:+QDSIM=?",
+      "command": "AT+QDSIM=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QDSIM=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QTHERMAL=?",
+      "command": "AT+QTHERMAL=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QTHERMAL=?",
+        "status": "ok",
+        "lines": [
+          "+QTHERMAL: \"thermal_sensor\",<sensor>",
+          "+QTHERMAL: \"thermal_level\"",
+          "+QTHERMAL: \"urc_enable\",(0,1)",
+          "+QTHERMAL: \"pa_trigger\",<level>,<trig>,<clr>",
+          "+QTHERMAL: \"lte_ul_throttle\",<rate>",
+          "+QTHERMAL: \"nr_ul_throttle\",<default_rate>,<rate>,<r_throttle>,<step_timer>",
+          "+QTHERMAL: \"lte_mtpl_backoff\",<p_backoff >,<max_backoff>,<t_on>,<t_off>,<step_timer>",
+          "+QTHERMAL: \"nr_mtpl_backoff\",<p_backoff >,<p_min>,<t_on>,<t_off>,<step_timer>"
+        ],
+        "durationMs": 8
+      }
+    },
+    {
+      "id": "deep:+QTHERMAL?",
+      "command": "AT+QTHERMAL?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QTHERMAL?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QCELLINFO=?",
+      "command": "AT+QCELLINFO=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QCELLINFO=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 6
+      }
+    },
+    {
+      "id": "deep:+QIND=?",
+      "command": "AT+QIND=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QIND=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QUIMSLOT=?",
+      "command": "AT+QUIMSLOT=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QUIMSLOT=?",
+        "status": "ok",
+        "lines": [
+          "+QUIMSLOT: (1,2)"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QUIMSLOT?",
+      "command": "AT+QUIMSLOT?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QUIMSLOT?",
+        "status": "ok",
+        "lines": [
+          "+QUIMSLOT: 1"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QSTK=?",
+      "command": "AT+QSTK=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QSTK=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:+QSTKCFG=?",
+      "command": "AT+QSTKCFG=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QSTKCFG=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QSIMCFG=?",
+      "command": "AT+QSIMCFG=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QSIMCFG=?",
+        "status": "ok",
+        "lines": [
+          "+QSIMCFG: \"eid\",<eid>",
+          "+QSIMCFG: \"pn\",<pn>",
+          "+QSIMCFG: \"os\",<version>",
+          "+QSIMCFG: \"pwrup_delay\",(0-255)",
+          "+QSIMCFG: \"APDU_decrypt\",(0,1)",
+          "+QSIMCFG: \"disable_physim\",(0,1),(0,1)",
+          "+QSIMCFG: \"ext_simlock\",(0,1)",
+          "+QSIMCFG: \"atr\"",
+          "+QSIMCFG: \"sim_state\"",
+          "+QSIMCFG: \"refresh_reg\",(0,1)",
+          "+QSIMCFG: \"dual_slot_status\"",
+          "+QSIMCFG: \"slot_features\",(0,1),(0,1)"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QSIMCFG?",
+      "command": "AT+QSIMCFG?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QSIMCFG?",
+        "status": "ok",
+        "lines": [],
+        "durationMs": 6
+      }
+    },
+    {
+      "id": "deep:+QPRODNO=?",
+      "command": "AT+QPRODNO=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QPRODNO=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QDEVINFO=?",
+      "command": "AT+QDEVINFO=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QDEVINFO=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+QSYSMODE=?",
+      "command": "AT+QSYSMODE=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QSYSMODE=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+QAPN=?",
+      "command": "AT+QAPN=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QAPN=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:+QMAP=?",
+      "command": "AT+QMAP=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT+QMAP=?",
+        "status": "ok",
+        "lines": [
+          "+QMAP: \"WWAN\",(0,1),(1-42),<IP_family>,<IP_address>",
+          "+QMAP: \"DMZ\",(0,1),(4,6),<IP_address>",
+          "+QMAP: \"GRE_Subnet\",(0,1),<Subnet_address1>,<Subnet_address2>",
+          "+QMAP: \"GRE\",(0,1),<Server_address1>,<Server_address2>...",
+          "+QMAP: \"LAN\",<IP_address>",
+          "+QMAP: \"LANIP\",<LAN_IP_start_address>,<LAN_IP_end_address>,<GW_IP_address>,<effect>",
+          "+QMAP: \"VLAN\",(2-255),(\"enable\",\"disable\"),(1-3,11-13)",
+          "+QMAP: \"MPDN_rule\",(0-3),(1-16),(0,2-255),(0-3),(0,1),<IPPT_info>",
+          "+QMAP: \"IPPT_NAT\",(0,1)",
+          "+QMAP: \"connect\",(0-3),(0,1)",
+          "+QMAP: \"auto_connect\",(0-3),(0,1),(1-16)",
+          "+QMAP: \"MPDN_status\"",
+          "+QMAP: \"AP_rule\",(0-3),(0-3)",
+          "+QMAP: \"SFE\",(\"enable\",\"disable\")",
+          "+QMAP: \"domain\",<domain_name>",
+          "+QMAP: \"DHCPV4DNS\",(\"enable\",\"disable\")",
+          "+QMAP: \"DHCPV6DNS\",(\"enable\",\"disable\")",
+          "+QMAP: \"NAT_timeout\",(1-4,6),<timeout>",
+          "+QMAP: \"port_mapping\",(\"add\",\"get\",\"del\"),<0-3>,<private_IP>,<private_port>,<global_port>,<protocol>"
+        ],
+        "durationMs": 10
+      }
+    },
+    {
+      "id": "deep:+QMAP?",
+      "command": "AT+QMAP?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QMAP?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:+QUSBCFG=?",
+      "command": "AT+QUSBCFG=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QUSBCFG=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:+QGDEFCONT=?",
+      "command": "AT+QGDEFCONT=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+QGDEFCONT=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:^SYSINFO=?",
+      "command": "AT^SYSINFO=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT^SYSINFO=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:^SYSINFOEX=?",
+      "command": "AT^SYSINFOEX=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT^SYSINFOEX=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:^SYSCFG=?",
+      "command": "AT^SYSCFG=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT^SYSCFG=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:^SYSCFGEX=?",
+      "command": "AT^SYSCFGEX=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT^SYSCFGEX=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:^CARDMODE=?",
+      "command": "AT^CARDMODE=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT^CARDMODE=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:^HCSQ=?",
+      "command": "AT^HCSQ=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT^HCSQ=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:^RSSI=?",
+      "command": "AT^RSSI=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT^RSSI=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:^MODE=?",
+      "command": "AT^MODE=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT^MODE=?",
+        "status": "ok",
+        "lines": [
+          "^MODE: (0,1)"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:^MODE?",
+      "command": "AT^MODE?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT^MODE?",
+        "status": "ok",
+        "lines": [
+          "^MODE: 0"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:^CURC=?",
+      "command": "AT^CURC=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT^CURC=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:^HWVER=?",
+      "command": "AT^HWVER=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT^HWVER=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:^SIMST=?",
+      "command": "AT^SIMST=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT^SIMST=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:^SRVST=?",
+      "command": "AT^SRVST=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT^SRVST=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:^LTERSRP=?",
+      "command": "AT^LTERSRP=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT^LTERSRP=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:^TIME=?",
+      "command": "AT^TIME=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT^TIME=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:^SPN=?",
+      "command": "AT^SPN=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT^SPN=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:^ICCID=?",
+      "command": "AT^ICCID=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT^ICCID=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:^TEMP=?",
+      "command": "AT^TEMP=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT^TEMP=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:^PREFMODE=?",
+      "command": "AT^PREFMODE=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT^PREFMODE=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:#SERVINFO=?",
+      "command": "AT#SERVINFO=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT#SERVINFO=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 6
+      }
+    },
+    {
+      "id": "deep:#MONI=?",
+      "command": "AT#MONI=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT#MONI=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:#RFSTS=?",
+      "command": "AT#RFSTS=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT#RFSTS=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:#TEMPMON=?",
+      "command": "AT#TEMPMON=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT#TEMPMON=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 7
+      }
+    },
+    {
+      "id": "deep:#GPIO=?",
+      "command": "AT#GPIO=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT#GPIO=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:#ADC=?",
+      "command": "AT#ADC=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT#ADC=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:#NITZ=?",
+      "command": "AT#NITZ=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT#NITZ=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:#SIMDET=?",
+      "command": "AT#SIMDET=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT#SIMDET=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:#BND=?",
+      "command": "AT#BND=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT#BND=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 6
+      }
+    },
+    {
+      "id": "deep:#SELINT=?",
+      "command": "AT#SELINT=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT#SELINT=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:#CPUMODE=?",
+      "command": "AT#CPUMODE=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT#CPUMODE=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 6
+      }
+    },
+    {
+      "id": "deep:#USBCFG=?",
+      "command": "AT#USBCFG=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT#USBCFG=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:#PORTCFG=?",
+      "command": "AT#PORTCFG=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT#PORTCFG=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 11
+      }
+    },
+    {
+      "id": "deep:$QCSIMSTAT=?",
+      "command": "AT$QCSIMSTAT=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT$QCSIMSTAT=?",
+        "status": "ok",
+        "lines": [
+          "$QCSIMSTAT: (0,1)"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:$QCSIMSTAT?",
+      "command": "AT$QCSIMSTAT?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT$QCSIMSTAT?",
+        "status": "ok",
+        "lines": [
+          "$QCSIMSTAT: 0,SIM INIT COMPLETED"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "deep:$QCBANDPREF=?",
+      "command": "AT$QCBANDPREF=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT$QCBANDPREF=?",
+        "status": "ok",
+        "lines": [
+          "$QCBANDPREF: (0-1),",
+          "\"1.BC0_A\"",
+          "\"2.BC0_B\"",
+          "\"3.BC0\"",
+          "\"4.BC1\"",
+          "\"5.BC3\"",
+          "\"6.BC4\"",
+          "\"7.BC5\"",
+          "\"8.GSM_DCS_1800\"",
+          "\"9.GSM_EGSM_900\"",
+          "\"10.GSM_PGSM_900\"",
+          "\"11.BC6\"",
+          "\"12.BC7\"",
+          "\"13.BC8\"",
+          "\"14.BC9\"",
+          "\"15.BC10\"",
+          "\"16.BC11\"",
+          "\"17.BC12\"",
+          "\"18.BC14\"",
+          "\"19.BC15\"",
+          "\"20.BC16\"",
+          "\"21.GSM_450\"",
+          "\"22.GSM_480\"",
+          "\"23.GSM_750\"",
+          "\"24.GSM_850\"",
+          "\"25.GSM_RGSM_900\"",
+          "\"26.GSM_PCS_1900\"",
+          "\"27.WCDMA_I_IMT_2000\"",
+          "\"28.WCDMA_II_PCS_1900\"",
+          "\"29.WCDMA_III_1700 \"",
+          "\"30.WCDMA_IV_1700\"",
+          "\"31.WCDMA_V_850\"",
+          "\"32.WCDMA_VI_800 \"",
+          "\"33.WCDMA_VII_2600\"",
+          "\"34.WCDMA_VIII_900\"",
+          "\"35.WCDMA_IX_1700\"",
+          "\"36.WLAN_US_2400 \"",
+          "\"37.WLAN_JAPAN_2400\"",
+          "\"38.WLAN_EUROPE_2400\"",
+          "\"39.WLAN_SPAIN_2400\"",
+          "\"40.WLAN_FRANCE_2400 \"",
+          "\"41.WLAN_US_5000\"",
+          "\"42.WLAN_JAPAN_5000\"",
+          "\"43.WLAN_EUROPE_5000\"",
+          "\"44.WLAN_SPAIN_5000\"",
+          "\"45.WLAN_FRANCE_5000 \"",
+          "\"46.Any\""
+        ],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:$QCBANDPREF?",
+      "command": "AT$QCBANDPREF?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT$QCBANDPREF?",
+        "status": "ok",
+        "lines": [
+          "$QCBANDPREF:",
+          "\"27.WCDMA_I_IMT_2000\"",
+          "\"28.WCDMA_II_PCS_1900\"",
+          "\"30.WCDMA_IV_1700\"",
+          "\"31.WCDMA_V_850\"",
+          "\"34.WCDMA_VIII_900\"",
+          "\"36.WLAN_US_2400 \"",
+          "\"37.WLAN_JAPAN_2400\"",
+          "\"38.WLAN_EUROPE_2400\"",
+          "\"39.WLAN_SPAIN_2400\"",
+          "\"40.WLAN_FRANCE_2400 \"",
+          "\"41.WLAN_US_5000\"",
+          "\"42.WLAN_JAPAN_5000\"",
+          "\"43.WLAN_EUROPE_5000\"",
+          "\"44.WLAN_SPAIN_5000\"",
+          "\"45.WLAN_FRANCE_5000 \""
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:$QCRSRP=?",
+      "command": "AT$QCRSRP=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT$QCRSRP=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:$QCSYSMODE=?",
+      "command": "AT$QCSYSMODE=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT$QCSYSMODE=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:$QCSLOT=?",
+      "command": "AT$QCSLOT=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT$QCSLOT=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:$QCAPNE=?",
+      "command": "AT$QCAPNE=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT$QCAPNE=?",
+        "status": "ok",
+        "lines": [
+          "$QCAPNE: (1-42),(0-16),,(IPV6 and IPV4V6),",
+          "LTE,(0-1 ),(0-122820)"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:$QCAPNE?",
+      "command": "AT$QCAPNE?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT$QCAPNE?",
+        "status": "ok",
+        "lines": [
+          "$QCAPNE: 1,0,\"\",\"IPV4V6\",\"LTE\",0,0",
+          "$QCAPNE: 2,0,\"ims\",\"IPV4V6\",\"LTE\",0,0",
+          "$QCAPNE: 22,0,\"\",\"IPV4V6\",\"LTE\",0,0",
+          "$QCAPNE: 23,0,\"\",\"IPV4V6\",\"LTE\",0,0",
+          "$QCAPNE: 24,0,\"\",\"IPV4V6\",\"LTE\",0,0",
+          "$QCAPNE: 3,0,\"sos\",\"IPV4V6\",\"LTE\",0,0"
+        ],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:$QCVOLT=?",
+      "command": "AT$QCVOLT=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT$QCVOLT=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:$MYTYPE=?",
+      "command": "AT$MYTYPE=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT$MYTYPE=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:$MYSYSINFO=?",
+      "command": "AT$MYSYSINFO=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT$MYSYSINFO=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:$MYGMR=?",
+      "command": "AT$MYGMR=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT$MYGMR=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:$MYCCID=?",
+      "command": "AT$MYCCID=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT$MYCCID=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:$MYBAND=?",
+      "command": "AT$MYBAND=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT$MYBAND=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:!GSTATUS=?",
+      "command": "AT!GSTATUS=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT!GSTATUS=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:!GCAP=?",
+      "command": "AT!GCAP=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT!GCAP=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:!GMR=?",
+      "command": "AT!GMR=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT!GMR=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:!GBAND=?",
+      "command": "AT!GBAND=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT!GBAND=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:!GVER=?",
+      "command": "AT!GVER=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT!GVER=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:!GDATAD=?",
+      "command": "AT!GDATAD=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT!GDATAD=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:!PCINFO=?",
+      "command": "AT!PCINFO=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT!PCINFO=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:!SELRAT=?",
+      "command": "AT!SELRAT=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT!SELRAT=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:!BAND=?",
+      "command": "AT!BAND=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT!BAND=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:!LTEINFO=?",
+      "command": "AT!LTEINFO=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT!LTEINFO=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:!PCTEMP=?",
+      "command": "AT!PCTEMP=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT!PCTEMP=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 10
+      }
+    },
+    {
+      "id": "deep:!PCVOLT=?",
+      "command": "AT!PCVOLT=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT!PCVOLT=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:!USBSPEED=?",
+      "command": "AT!USBSPEED=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT!USBSPEED=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:!SIMDET=?",
+      "command": "AT!SIMDET=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT!SIMDET=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:!PLMN=?",
+      "command": "AT!PLMN=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT!PLMN=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:!SKU=?",
+      "command": "AT!SKU=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT!SKU=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:*CNTI=?",
+      "command": "AT*CNTI=?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT*CNTI=?",
+        "status": "ok",
+        "lines": [
+          "*CNTI: (0-2)"
+        ],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "deep:*CNTI?",
+      "command": "AT*CNTI?",
+      "category": "discovery",
+      "state": "done",
+      "response": {
+        "command": "AT*CNTI?",
+        "status": "ok",
+        "lines": [
+          "*CNTI: 0,NONE"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:*BAND=?",
+      "command": "AT*BAND=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT*BAND=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "deep:*CSQ=?",
+      "command": "AT*CSQ=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT*CSQ=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:*ENG=?",
+      "command": "AT*ENG=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT*ENG=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:*TEMP=?",
+      "command": "AT*TEMP=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT*TEMP=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "deep:*VER=?",
+      "command": "AT*VER=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT*VER=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "deep:*MODE=?",
+      "command": "AT*MODE=?",
+      "category": "discovery",
+      "state": "unsupported",
+      "response": {
+        "command": "AT*MODE=?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 1
+      }
+    }
+  ],
+  "commandList": [],
+  "usb": "2c7c:0801",
+  "profile": {
+    "id": "quectel-rm520n",
+    "label": "Quectel RM520N-GL",
+    "verified": false,
+    "match": {
+      "usb": [
+        "2c7c:0801"
+      ],
+      "modelPattern": "RM520N"
+    },
+    "usb": {
+      "atInterface": 2,
+      "avoidInterfaces": [
+        0,
+        1,
+        4
+      ]
+    },
+    "commands": [
+      {
+        "id": "qccid",
+        "command": "AT+QCCID",
+        "category": "sim",
+        "phase": "auto",
+        "needsSim": true,
+        "parser": "qccid"
+      },
+      {
+        "id": "qspn",
+        "command": "AT+QSPN",
+        "category": "network",
+        "phase": "auto",
+        "needsSim": true,
+        "parser": "qspn"
+      },
+      {
+        "id": "qnwinfo",
+        "command": "AT+QNWINFO",
+        "category": "network",
+        "phase": "auto",
+        "parser": "qnwinfo"
+      },
+      {
+        "id": "qeng-serving",
+        "command": "AT+QENG=\"servingcell\"",
+        "category": "signal",
+        "phase": "auto",
+        "parser": "qeng_serving"
+      },
+      {
+        "id": "qeng-neighbour",
+        "command": "AT+QENG=\"neighbourcell\"",
+        "category": "signal",
+        "phase": "auto",
+        "parser": "qeng_neighbour"
+      },
+      {
+        "id": "qcsq",
+        "command": "AT+QCSQ",
+        "category": "signal",
+        "phase": "auto",
+        "parser": "qcsq"
+      },
+      {
+        "id": "qrsrp",
+        "command": "AT+QRSRP",
+        "category": "signal",
+        "phase": "auto",
+        "parser": "qantenna"
+      },
+      {
+        "id": "qrsrq",
+        "command": "AT+QRSRQ",
+        "category": "signal",
+        "phase": "auto",
+        "parser": "qantenna"
+      },
+      {
+        "id": "qsinr",
+        "command": "AT+QSINR",
+        "category": "signal",
+        "phase": "auto",
+        "parser": "qantenna"
+      },
+      {
+        "id": "qcainfo",
+        "command": "AT+QCAINFO",
+        "category": "signal",
+        "phase": "auto",
+        "parser": "qcainfo"
+      },
+      {
+        "id": "qendc",
+        "command": "AT+QENDC",
+        "category": "network",
+        "phase": "auto",
+        "parser": "qendc"
+      },
+      {
+        "id": "qtemp",
+        "command": "AT+QTEMP",
+        "category": "other",
+        "phase": "auto",
+        "parser": "qtemp"
+      },
+      {
+        "id": "qcfg-usbnet",
+        "command": "AT+QCFG=\"usbnet\"",
+        "category": "usbmode",
+        "phase": "auto",
+        "parser": "qcfg"
+      },
+      {
+        "id": "qpref-mode",
+        "command": "AT+QNWPREFCFG=\"mode_pref\"",
+        "category": "bands",
+        "phase": "auto",
+        "parser": "qnwprefcfg"
+      },
+      {
+        "id": "qpref-nr5g-disable",
+        "command": "AT+QNWPREFCFG=\"nr5g_disable_mode\"",
+        "category": "bands",
+        "phase": "auto",
+        "parser": "qnwprefcfg"
+      },
+      {
+        "id": "qpref-lte-band",
+        "command": "AT+QNWPREFCFG=\"lte_band\"",
+        "category": "bands",
+        "phase": "auto",
+        "parser": "qnwprefcfg"
+      },
+      {
+        "id": "qpref-nr5g-band",
+        "command": "AT+QNWPREFCFG=\"nr5g_band\"",
+        "category": "bands",
+        "phase": "auto",
+        "parser": "qnwprefcfg"
+      },
+      {
+        "id": "qpref-nsa-nr5g-band",
+        "command": "AT+QNWPREFCFG=\"nsa_nr5g_band\"",
+        "category": "bands",
+        "phase": "auto",
+        "parser": "qnwprefcfg"
+      },
+      {
+        "id": "qpinc",
+        "command": "AT+QPINC?",
+        "category": "locks",
+        "phase": "auto",
+        "needsSim": true,
+        "parser": "qpinc"
+      },
+      {
+        "id": "qgmr",
+        "command": "AT+QGMR",
+        "category": "identity",
+        "phase": "auto",
+        "parser": "qgmr"
+      }
+    ],
+    "denyCommands": [
+      "+CLIP",
+      "+QPRTPARA",
+      "+QNVW",
+      "+QNVFW",
+      "+QCOPS",
+      "+QMGDA",
+      "+QCMGS",
+      "+QCMGR",
+      "+QHUP",
+      "+QIACT",
+      "+QIDEACT"
+    ]
+  },
+  "app": "0.1.0 (73547cd)"
+}
