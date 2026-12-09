@@ -6,27 +6,37 @@ defineProps<{ bands: Dashboard['bands'] }>();
 </script>
 
 <template>
-  <section v-if="bands.items.length || bands.otherActive" class="bands" aria-label="LTE bands">
-    <span class="label">LTE bands<HelpTip term="LTE bands" /></span>
-    <ul>
-      <li v-for="b in bands.items" :key="b.band" class="mono" :class="{ active: b.active }">
-        B{{ b.band }}<span v-if="b.active" class="on">active</span><HelpTip v-if="b.active" term="Active band" />
-      </li>
-      <li v-if="bands.otherActive" class="mono active">{{ bands.otherActive }}<span class="on">active</span><HelpTip term="Active band" /></li>
-    </ul>
+  <section v-if="bands.items.length || bands.nr?.length || bands.otherActive" class="bands" aria-label="Bands">
+    <div v-if="bands.items.length || bands.otherActive" class="row">
+      <span class="label">LTE bands<HelpTip term="LTE bands" /></span>
+      <ul>
+        <li v-for="b in bands.items" :key="b.band" class="mono" :class="{ active: b.active }">
+          B{{ b.band }}<span v-if="b.active" class="on">active</span><HelpTip v-if="b.active" term="Active band" />
+        </li>
+        <li v-if="bands.otherActive" class="mono active">{{ bands.otherActive }}<span class="on">active</span><HelpTip term="Active band" /></li>
+      </ul>
+    </div>
+    <div v-if="bands.nr?.length" class="row">
+      <span class="label">5G bands<HelpTip term="5G bands" /></span>
+      <ul>
+        <li v-for="b in bands.nr" :key="b.band" class="mono" :class="{ active: b.active }">
+          n{{ b.band }}<span v-if="b.active" class="on">active</span><HelpTip v-if="b.active" term="Active band" />
+        </li>
+      </ul>
+    </div>
   </section>
 </template>
 
 <style scoped>
 .bands {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem 1.25rem;
+  flex-direction: column;
+  gap: 0.9rem;
   padding-block: 1rem;
   border-block: 1px solid var(--line);
   animation: panel-in 0.28s ease-out both;
 }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.25rem; }
 ul { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
 li {
   padding: 0.2rem 0.6rem;

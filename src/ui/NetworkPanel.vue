@@ -7,7 +7,7 @@ defineProps<{ rows: Row[] }>();
 
 /** By the dashboard's own row keys, never by anything the modem said. */
 const HELP = new Map<string, GlossaryTerm>([
-  ['plmn', 'PLMN'], ['earfcn', 'EARFCN'], ['cell_id', 'Cell ID'], ['pci', 'PCI'], ['tac', 'TAC'], ['state', 'RRC state'], ['duplex', 'Duplex'],
+  ['plmn', 'PLMN'], ['earfcn', 'EARFCN'], ['cell_id', 'Cell ID'], ['pci', 'PCI'], ['tac', 'TAC'], ['state', 'RRC state'], ['duplex', 'Duplex'], ['arfcn', 'NR-ARFCN'],
 ]);
 </script>
 

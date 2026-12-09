@@ -2,6 +2,7 @@ import { actionById } from '../actions/ec200a';
 import type { ScanReport } from '../scan/scanner';
 import { buildSummary, LIMITED_ACCESS, NO_SIM, parseResponse, WEB_PARSER_NAMES } from '../parse';
 import type { Field } from '../parse';
+import { RX_PATHS } from '../parse/quectel';
 
 export type Metric = 'rsrp' | 'rsrq' | 'sinr' | 'rssi';
 export type Rating = 'excellent' | 'good' | 'fair' | 'poor';
@@ -55,6 +56,9 @@ export interface SignalValue { metric: Metric; label: string; value: number; uni
 export interface Row { key: string; label: string; value: string }
 export interface Neighbour { kind?: string; earfcn?: string; pci?: string; rsrp: number; rsrq?: number; rating: Rating; word: string }
 export interface Operator { name: string; plmn: string; technology?: string; status: string; current: boolean }
+export interface AntennaPort { port: number; name: string; rsrp?: number; rsrq?: number; sinr?: number; rating?: Rating; word?: string }
+/** What each receive path of the modem measures, per technology. A path is not a fixed connector. */
+export interface AntennaSet { tech: string; ports: AntennaPort[] }
 export interface DataContext { cid: number; apn?: string; type?: string; active?: boolean; addresses: string[] }
 
 export interface Dashboard {
@@ -65,8 +69,9 @@ export interface Dashboard {
   network?: { word: string; tone: Tone };
   chips: Chip[];
   signal: { values: SignalValue[]; bars?: number; rating?: Rating; word?: string; basis?: 'rsrp' | 'rssi'; radioOff?: boolean };
-  bands: { items: Array<{ band: number; active: boolean }>; otherActive?: string };
+  bands: { items: Array<{ band: number; active: boolean }>; nr?: Array<{ band: number; active: boolean }>; otherActive?: string };
   cell: Row[];
+  antennas: AntennaSet[];
   neighbours: Neighbour[];
   operators: Operator[];
   sim: { state?: string; lock?: string; pinLeft?: number; pukLeft?: number; iccid?: string; imsi?: string; msisdn?: string };
@@ -119,6 +124,8 @@ const RADIO_OFF_MODES = ['radio off', 'minimum'];
 const USB_MODES: Record<string, string> = { '0': 'RmNet', '1': 'ECM', '2': 'MBIM', '3': 'RNDIS', '5': 'NCM' };
 const UNUSED_ADDRESS = /^[0.:]*$/;
 const NEIGHBOUR_KEY = /^n(\d+)_(kind|earfcn|pci|rsrq_db|rsrp_dbm)$/;
+const ANTENNA_KEY = /^([a-z0-9-]+)_rx(\d+)_(rsrp_dbm|rsrq_db|sinr_db)$/;
+const ANTENNA_PARSER = 'qantenna';
 const CONTEXT_KEY = /^ctx(\d+)_(type|apn|active|addr\d*)$/;
 /** The parser's own text: "name (plmn) technology, status". */
 const OPERATOR_TEXT = /^(.*) \((\d{5,6})\)(?: ([^,]+))?, (.+)$/;
@@ -213,31 +220,82 @@ export function buildDashboard(report: ScanReport, opts: DashboardOptions = {}):
   const bandNumber = (name: string): number => Number(BAND_NAME.exec(name.trim())?.[1]);
   const simcomBands = [find('sim_cbandcfg', 'catm_bands'), find('sim_cbandcfg', 'nbiot_bands')]
     .flatMap((f) => f?.value.split(',').map(bandNumber) ?? []);
-  const enabled = [...(find('qcfg', 'lte_bands')?.value.split(',').map(Number) ?? []), ...simcomBands].filter((n) => Number.isInteger(n));
+  const lteList = (find('qcfg', 'lte_bands') ?? find('qnwprefcfg', 'lte_bands'))?.value;
+  const enabled = [...(lteList?.split(',').map(Number) ?? []), ...simcomBands].filter((n) => Number.isInteger(n));
   const reportedBand = find('qnwinfo', 'band')?.value;
   const lteBand = reportedBand === undefined ? undefined : /^LTE BAND (\d+)$/i.exec(reportedBand.trim())?.[1];
+  // 5G: the band QNWINFO names under SA, or the NR leg of an NSA connection.
+  const nrReported = reportedBand === undefined ? undefined : /^NR5G BAND (\d+)$/i.exec(reportedBand.trim())?.[1];
+  const nrActive = reading(nrReported ?? find('qeng_serving', 'nr_band')?.value);
+  const nrList = (find('qnwprefcfg', 'nr5g_bands') ?? find('qnwprefcfg', 'nsa_nr5g_bands'))?.value;
+  const nrEnabled = (nrList?.split(',').map(Number) ?? []).filter((n) => Number.isInteger(n));
+  const nrNumbers = [...new Set(nrActive === undefined || nrEnabled.length === 0 ? nrEnabled : [...nrEnabled, nrActive])].sort((a, b) => a - b);
   const cpsiBand = find('sim_cpsi', 'band')?.value;
   const servingBand = reading((find('qeng_serving', 'band') ?? webField('band'))?.value)
     ?? (cpsiBand === undefined ? undefined : reading(String(bandNumber(cpsiBand))));
   const active = lteBand !== undefined ? Number(lteBand) : reportedBand === undefined ? servingBand : undefined;
   const bandNumbers = [...new Set(active === undefined ? enabled : [...enabled, active])].sort((a, b) => a - b);
   const bands: Dashboard['bands'] = { items: bandNumbers.map((band) => ({ band, active: band === active })) };
-  if (reportedBand !== undefined && lteBand === undefined) bands.otherActive = reportedBand;
+  if (nrNumbers.length > 0) bands.nr = nrNumbers.map((band) => ({ band, active: band === nrActive }));
+  if (reportedBand !== undefined && lteBand === undefined && !(nrReported !== undefined && nrNumbers.length > 0)) bands.otherActive = reportedBand;
 
   // ---- cell ----
+  const withUnit = (v: string | undefined, unit: string): string | undefined => (v === undefined ? undefined : `${v} ${unit}`);
+  const carriers = (): string | undefined => {
+    const ca = fieldsOf('qcainfo')[0] ?? [];
+    const list = ca.filter((f) => f.key.endsWith('_band')).map((f) => {
+      const role = ca.find((x) => x.key === f.key.replace('_band', '_role'))?.value;
+      return role === 'PCC' ? `${f.value} (primary)` : f.value;
+    });
+    return list.length > 0 ? list.join(', ') : undefined;
+  };
   const mcc = find('qeng_serving', 'mcc')?.value;
   const mnc = find('qeng_serving', 'mnc')?.value;
   const cpsiPlmn = text('sim_cpsi', 'plmn')?.replace('-', '');
   const cellRows: Array<[string, string, string | undefined]> = [
     ['plmn', 'PLMN', text('qnwinfo', 'plmn') ?? text('qspn', 'plmn') ?? (mcc && mnc ? `${mcc}${mnc}` : undefined) ?? cpsiPlmn ?? text('cops', 'plmn') ?? web('plmn')],
-    ['earfcn', 'EARFCN', text('qeng_serving', 'earfcn') ?? text('qnwinfo', 'channel') ?? text('sim_cpsi', 'earfcn') ?? web('earfcn')],
+    // QNWINFO's channel is an NR-ARFCN when it reports a 5G band.
+    ['earfcn', 'EARFCN', text('qeng_serving', 'earfcn') ?? (nrReported === undefined ? text('qnwinfo', 'channel') : undefined) ?? text('sim_cpsi', 'earfcn') ?? web('earfcn')],
+    ['arfcn', 'NR-ARFCN', text('qeng_serving', 'arfcn') ?? text('qeng_serving', 'nr_arfcn') ?? (nrReported === undefined ? undefined : text('qnwinfo', 'channel'))],
     ['cell_id', 'Cell ID', text('qeng_serving', 'cell_id') ?? text('sim_cpsi', 'cell_id') ?? text('creg', 'cell_id') ?? web('cell_id')],
     ['pci', 'PCI', text('qeng_serving', 'pci') ?? text('sim_cpsi', 'pci') ?? web('pci')],
     ['tac', 'TAC', text('qeng_serving', 'tac') ?? text('sim_cpsi', 'tac') ?? text('creg', 'tac') ?? web('tac')],
     ['state', 'State', text('qeng_serving', 'state')],
     ['duplex', 'Duplex', text('qeng_serving', 'duplex')],
+    ['dl_bandwidth', 'Bandwidth', withUnit(text('qeng_serving', 'dl_bandwidth_mhz'), 'MHz')],
+    ['nr_pci', 'NR PCI', text('qeng_serving', 'nr_pci')],
+    ['nr_bandwidth', 'NR bandwidth', withUnit(text('qeng_serving', 'nr_dl_bandwidth_mhz'), 'MHz')],
+    ['carriers', 'Carriers', carriers()],
   ];
   const cell = [...cellRows.flatMap(([key, label, value]) => (value === undefined ? [] : [{ key, label, value }])), ...webRows(WEB_CELL_KEYS)];
+
+  // ---- antennas ----
+  const sets = new Map<string, Map<number, AntennaPort>>();
+  for (const fields of radioOff ? [] : fieldsOf(ANTENNA_PARSER)) {
+    for (const f of fields) {
+      const m = ANTENNA_KEY.exec(f.key);
+      const value = m ? reading(f.value) : undefined;
+      if (!m || value === undefined) continue;
+      const tech = f.label.split(' ')[0];
+      const ports = sets.get(tech) ?? new Map<number, AntennaPort>();
+      sets.set(tech, ports);
+      const port = Number(m[2]);
+      const p = ports.get(port) ?? { port, name: RX_PATHS[port] ?? `RX${port}` };
+      const metric = m[3] === 'rsrp_dbm' ? 'rsrp' : m[3] === 'rsrq_db' ? 'rsrq' : 'sinr';
+      // Newest answer first: an older one never overwrites it.
+      if (p[metric] === undefined) p[metric] = value;
+      ports.set(port, p);
+    }
+  }
+  const antennas: AntennaSet[] = [...sets.entries()].map(([tech, ports]) => ({
+    tech,
+    // Quectel always reports four paths; one without a reading stays in the list, because that is the finding.
+    ports: [...Array(Math.max(4, ...[...ports.keys()].map((k) => k + 1))).keys()].map((port) => ports.get(port) ?? { port, name: RX_PATHS[port] ?? `RX${port}` }).map((p) => {
+      if (p.rsrp === undefined) return p;
+      const rating = rate('rsrp', p.rsrp);
+      return { ...p, rating, word: RATING_WORDS[rating] };
+    }),
+  }));
 
   // ---- neighbours ----
   const byNeighbour = new Map<string, Record<string, Field>>();
@@ -332,6 +390,7 @@ export function buildDashboard(report: ScanReport, opts: DashboardOptions = {}):
     signal,
     bands,
     cell,
+    antennas,
     neighbours,
     operators,
     sim: present({

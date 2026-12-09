@@ -40,6 +40,7 @@ const KNOWN: Record<string, Omit<DeviceClassification, 'usb'>> = {
   '2ecc:3001': { kind: 'transient', label: 'Stick that switches mode by itself' },
   '1286:4e3c': { kind: 'at', label: 'ASR stick' },
   '2c7c:6005': { kind: 'at', label: 'Quectel EC200A' },
+  '2c7c:0801': { kind: 'at', label: 'Quectel RM520N-GL' },
 };
 
 /** Decides from the USB id and the interface classes whether the device has an AT channel. Claims nothing. */

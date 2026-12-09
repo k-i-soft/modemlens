@@ -10,7 +10,9 @@ import { FakeTransport } from '../helpers/fakeTransport';
 const EC200A = PROFILES.find((p) => p.id === 'quectel-ec200a')!;
 const STANDARD = ['AT+CFUN?', 'AT+CPIN?', 'AT+CREG?', 'AT+CGREG?', 'AT+CEREG?', 'AT+C5GREG?', 'AT+COPS?', 'AT+CESQ', 'AT+CSQ', 'AT+CGATT?', 'AT+CGACT?', 'AT+CGPADDR'];
 const FOR_PROFILE = ['AT+QNWINFO', 'AT+QENG="servingcell"', 'AT+QCSQ', 'AT+QNETDEVCTL?'];
-const ALLOWED = new Set([...STANDARD, ...FOR_PROFILE]);
+/** The 5G module adds its per-path signal and carriers, so that moving an antenna shows within seconds. */
+const FOR_5G = ['AT+QRSRP', 'AT+QRSRQ', 'AT+QSINR', 'AT+QCAINFO'];
+const ALLOWED = new Set([...STANDARD, ...FOR_PROFILE, ...FOR_5G]);
 
 describe('refreshEntries', () => {
   test('without a profile: the standard rows', () => {

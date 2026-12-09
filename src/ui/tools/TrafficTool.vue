@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref, shallowRef } from 'vue';
-import { COUNTER_RESET, formatBytes, resetCounter } from '../../tools/traffic';
+import { computed, onMounted, ref, shallowRef } from 'vue';
+import { COUNTER_RESETS, counterDialect, formatBytes, resetCounter } from '../../tools/traffic';
 import type { Counter, ResetOutcome } from '../../tools/traffic';
 import type { ToolOutcome } from '../../tools/types';
 import ToolConfirm from './ToolConfirm.vue';
@@ -13,6 +13,8 @@ const props = defineProps<ToolProps & {
   read: () => Promise<Counter | null>;
 }>();
 
+const dialect = computed(() => counterDialect(props.profileId) ?? 'quectel');
+const sends = computed(() => COUNTER_RESETS[dialect.value].join(', '));
 const totals = shallowRef<Counter | null>(null);
 const confirming = ref(false);
 const resetting = ref(false);
@@ -34,7 +36,7 @@ async function reset(): Promise<void> {
   confirming.value = false;
   resetting.value = true;
   try {
-    const out = (await hold(props, () => resetCounter(props.io))) ?? { tone: 'bad' as const, message: BUSY, answer: [] };
+    const out = (await hold(props, () => resetCounter(props.io, dialect.value))) ?? { tone: 'bad' as const, message: BUSY, answer: [] };
     outcome.value = out;
     if ('counter' in out && out.counter) totals.value = out.counter;
   } finally {
@@ -58,7 +60,7 @@ async function reset(): Promise<void> {
     <ToolConfirm
       v-if="confirming"
       label="Reset the data counter"
-      :sends="COUNTER_RESET"
+      :sends="sends"
       warning="Sets the modem's count of sent and received data to zero, for example at the start of a billing month. Nothing else changes."
       second="The old count cannot be brought back."
       :unverified="unverified"

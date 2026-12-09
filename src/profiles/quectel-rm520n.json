@@ -1,0 +1,169 @@
+{
+  "id": "quectel-rm520n",
+  "label": "Quectel RM520N-GL",
+  "verified": false,
+  "match": {
+    "usb": [
+      "2c7c:0801"
+    ],
+    "modelPattern": "RM520N"
+  },
+  "usb": {
+    "atInterface": 2,
+    "avoidInterfaces": [
+      0,
+      1,
+      4
+    ]
+  },
+  "commands": [
+    {
+      "id": "qccid",
+      "command": "AT+QCCID",
+      "category": "sim",
+      "phase": "auto",
+      "needsSim": true,
+      "parser": "qccid"
+    },
+    {
+      "id": "qspn",
+      "command": "AT+QSPN",
+      "category": "network",
+      "phase": "auto",
+      "needsSim": true,
+      "parser": "qspn"
+    },
+    {
+      "id": "qnwinfo",
+      "command": "AT+QNWINFO",
+      "category": "network",
+      "phase": "auto",
+      "parser": "qnwinfo"
+    },
+    {
+      "id": "qeng-serving",
+      "command": "AT+QENG=\"servingcell\"",
+      "category": "signal",
+      "phase": "auto",
+      "parser": "qeng_serving"
+    },
+    {
+      "id": "qeng-neighbour",
+      "command": "AT+QENG=\"neighbourcell\"",
+      "category": "signal",
+      "phase": "auto",
+      "parser": "qeng_neighbour"
+    },
+    {
+      "id": "qcsq",
+      "command": "AT+QCSQ",
+      "category": "signal",
+      "phase": "auto",
+      "parser": "qcsq"
+    },
+    {
+      "id": "qrsrp",
+      "command": "AT+QRSRP",
+      "category": "signal",
+      "phase": "auto",
+      "parser": "qantenna"
+    },
+    {
+      "id": "qrsrq",
+      "command": "AT+QRSRQ",
+      "category": "signal",
+      "phase": "auto",
+      "parser": "qantenna"
+    },
+    {
+      "id": "qsinr",
+      "command": "AT+QSINR",
+      "category": "signal",
+      "phase": "auto",
+      "parser": "qantenna"
+    },
+    {
+      "id": "qcainfo",
+      "command": "AT+QCAINFO",
+      "category": "signal",
+      "phase": "auto",
+      "parser": "qcainfo"
+    },
+    {
+      "id": "qtemp",
+      "command": "AT+QTEMP",
+      "category": "other",
+      "phase": "auto",
+      "parser": "qtemp"
+    },
+    {
+      "id": "qcfg-usbnet",
+      "command": "AT+QCFG=\"usbnet\"",
+      "category": "usbmode",
+      "phase": "auto",
+      "parser": "qcfg"
+    },
+    {
+      "id": "qpref-mode",
+      "command": "AT+QNWPREFCFG=\"mode_pref\"",
+      "category": "bands",
+      "phase": "auto",
+      "parser": "qnwprefcfg"
+    },
+    {
+      "id": "qpref-nr5g-disable",
+      "command": "AT+QNWPREFCFG=\"nr5g_disable_mode\"",
+      "category": "bands",
+      "phase": "auto",
+      "parser": "qnwprefcfg"
+    },
+    {
+      "id": "qpref-lte-band",
+      "command": "AT+QNWPREFCFG=\"lte_band\"",
+      "category": "bands",
+      "phase": "auto",
+      "parser": "qnwprefcfg"
+    },
+    {
+      "id": "qpref-nr5g-band",
+      "command": "AT+QNWPREFCFG=\"nr5g_band\"",
+      "category": "bands",
+      "phase": "auto",
+      "parser": "qnwprefcfg"
+    },
+    {
+      "id": "qpref-nsa-nr5g-band",
+      "command": "AT+QNWPREFCFG=\"nsa_nr5g_band\"",
+      "category": "bands",
+      "phase": "auto",
+      "parser": "qnwprefcfg"
+    },
+    {
+      "id": "qpinc",
+      "command": "AT+QPINC?",
+      "category": "locks",
+      "phase": "auto",
+      "needsSim": true,
+      "parser": "qpinc"
+    },
+    {
+      "id": "qgmr",
+      "command": "AT+QGMR",
+      "category": "identity",
+      "phase": "auto",
+      "parser": "qgmr"
+    }
+  ],
+  "denyCommands": [
+    "+QPRTPARA",
+    "+QNVW",
+    "+QNVFW",
+    "+QCOPS",
+    "+QMGDA",
+    "+QCMGS",
+    "+QCMGR",
+    "+QHUP",
+    "+QIACT",
+    "+QIDEACT"
+  ]
+}

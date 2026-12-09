@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { COUNTER_READ, COUNTER_RESET, formatBytes, rates, readCounter, resetCounter, routedThroughModem } from '../../src/tools/traffic';
+import { COUNTER_READ, COUNTER_RESET, counterDialect, formatBytes, NR_COUNTER_READ, NR_COUNTER_RESET, rates, readCounter, resetCounter, routedThroughModem } from '../../src/tools/traffic';
 import { fakeIo } from './fakeIo';
 
 describe('modem data counter', () => {
@@ -78,5 +78,37 @@ describe('modem data counter', () => {
   test('a reset that the read-back does not show is a warning, not a success', async () => {
     const out = await resetCounter(fakeIo({ [COUNTER_RESET]: {}, [COUNTER_READ]: { lines: ['+QGDCNT: 366856,5914602'] } }).io);
     expect(out.tone).toBe('warn');
+  });
+});
+
+describe('the 5G counter of the RM520N', () => {
+  test('the RM520N reads both counters, other Quectels one', () => {
+    expect(counterDialect('quectel-rm520n')).toBe('quectel-nr');
+    expect(counterDialect('quectel-ec200a')).toBe('quectel');
+    expect(counterDialect('simcom-sim7000')).toBeUndefined();
+  });
+
+  test('both counters are added up', async () => {
+    const { io } = fakeIo({
+      [COUNTER_READ]: { lines: ['+QGDCNT: 1000,20000'] },
+      [NR_COUNTER_READ]: { lines: ['+QGDNRCNT: 300,4000'] },
+    });
+    expect(await readCounter(io, 'quectel-nr')).toEqual({ sent: 1300, received: 24000 });
+  });
+
+  test('a refused 5G counter adds nothing, a refused first counter means no counter', async () => {
+    expect(await readCounter(fakeIo({ [COUNTER_READ]: { lines: ['+QGDCNT: 1000,20000'] } }).io, 'quectel-nr')).toEqual({ sent: 1000, received: 20000 });
+    expect(await readCounter(fakeIo({ [NR_COUNTER_READ]: { lines: ['+QGDNRCNT: 300,4000'] } }).io, 'quectel-nr')).toBeNull();
+  });
+
+  test('a reset sets both to zero', async () => {
+    const { io, sent } = fakeIo({
+      [COUNTER_RESET]: {}, [NR_COUNTER_RESET]: {},
+      [COUNTER_READ]: { lines: ['+QGDCNT: 0,0'] }, [NR_COUNTER_READ]: { lines: ['+QGDNRCNT: 0,0'] },
+    });
+    const out = await resetCounter(io, 'quectel-nr');
+    expect(out.tone).toBe('ok');
+    expect(out.shown).toBe('AT+QGDCNT=0, AT+QGDNRCNT=0');
+    expect(sent.map((s) => s.command)).toEqual([COUNTER_RESET, NR_COUNTER_RESET, COUNTER_READ, NR_COUNTER_READ]);
   });
 });

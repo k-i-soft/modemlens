@@ -20,7 +20,7 @@ import ActionsPanel from './ui/ActionsPanel.vue';
 import ToolsPanel from './ui/tools/ToolsPanel.vue';
 import { createListener } from './tools/types';
 import type { ToolIo } from './tools/types';
-import { COUNTER_READ, counterDialect, parseCounter } from './tools/traffic';
+import { counterDialect, readCounters } from './tools/traffic';
 import type { Counter } from './tools/traffic';
 import AutoRefresh from './ui/AutoRefresh.vue';
 import HelpNoModem from './ui/HelpNoModem.vue';
@@ -238,8 +238,11 @@ const trafficSamples = traffic.samples;
 const trafficAvailable = traffic.available;
 watch(running, (r) => traffic.setPaused(r), { flush: 'sync' });
 watch(
-  () => connected.value && imported.value === null && counterDialect(reportMeta.value.profile?.id) !== undefined,
-  (go) => (go ? traffic.start() : traffic.stop()),
+  () => (connected.value && imported.value === null ? counterDialect(reportMeta.value.profile?.id) : undefined),
+  (dialect) => {
+    traffic.stop();
+    if (dialect) traffic.start(dialect);
+  },
   { immediate: true },
 );
 const trafficView = computed(() =>
@@ -525,8 +528,10 @@ const toolIo: ToolIo = {
  * and the speed test inside the modem is exactly when its traffic is worth seeing.
  */
 function counterRead(): Promise<Counter | null> {
-  if (!engine || !connected.value || running.value) return Promise.resolve(null);
-  return engine.send(COUNTER_READ).then(parseCounter);
+  const dialect = counterDialect(reportMeta.value.profile?.id);
+  const e = engine;
+  if (!e || !connected.value || running.value || !dialect) return Promise.resolve(null);
+  return readCounters((command) => e.send(command), dialect).then((c) => (c === 'disconnected' ? null : c));
 }
 
 /** The modem is on its way down: the session ends here, and the reconnect buttons take over. */

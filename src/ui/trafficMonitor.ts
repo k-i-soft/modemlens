@@ -1,8 +1,8 @@
 import { ref, shallowRef } from 'vue';
 import type { Ref, ShallowRef } from 'vue';
 import type { AtResponse } from '../at/engine';
-import { COUNTER_READ, parseCounter } from '../tools/traffic';
-import type { Counter, Sample } from '../tools/traffic';
+import { readCounters } from '../tools/traffic';
+import type { Counter, CounterDialect, Sample } from '../tools/traffic';
 
 export const TRAFFIC_INTERVAL_MS = 1000;
 /** The chart shows the last minute. */
@@ -26,11 +26,13 @@ export class TrafficMonitor {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private inFlight = false;
   private run = 0;
+  private dialect: CounterDialect = 'quectel';
 
   constructor(private readonly send: (command: string) => Promise<AtResponse>, private readonly now: () => number = () => performance.now()) {}
 
-  start(): void {
+  start(dialect: CounterDialect = 'quectel'): void {
     if (this.running.value) return;
+    this.dialect = dialect;
     this.running.value = true;
     this.available.value = null;
     this.samples.value = [];
@@ -70,14 +72,14 @@ export class TrafficMonitor {
   private async poll(): Promise<void> {
     const run = this.run;
     this.inFlight = true;
-    const r = await this.send(COUNTER_READ);
+    const read = await readCounters(this.send, this.dialect);
     if (run !== this.run) return;
     this.inFlight = false;
-    if (r.status === 'disconnected') {
+    if (read === 'disconnected') {
       this.stop();
       return;
     }
-    const c = parseCounter(r);
+    const c = read;
     if (!c && this.available.value !== true) {
       // A modem without the counter: once is enough.
       this.available.value = false;

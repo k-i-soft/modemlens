@@ -49,7 +49,7 @@ test('the SIM7000 profile reads cell, mode and bands, and keeps the deep scan of
 
 // same read-only invariant as the standard catalog, plus the Quectel and Huawei read forms
 test('every auto profile command is a read form', () => {
-  const re = /^AT(\+\w+\?|\+\w+=\?|\+Q(CCID|SPN|NWINFO|CSQ|TEMP|GMR)|\+QENG="(servingcell|neighbourcell)"|\+QCFG="(usbnet|band|nat)"|\^(SYSINFO|HWVER|CARDMODE)|\^SYSCFG\?)$/;
+  const re = /^AT(\+\w+\?|\+\w+=\?|\+Q(CCID|SPN|NWINFO|CSQ|TEMP|GMR)|\+Q(RSRP|RSRQ|SINR|CAINFO)|\+QNWPREFCFG="\w+"|\+QENG="(servingcell|neighbourcell)"|\+QCFG="(usbnet|band|nat)"|\^(SYSINFO|HWVER|CARDMODE)|\^SYSCFG\?)$/;
   for (const p of PROFILES)
     for (const e of p.commands.filter(e => e.phase === 'auto')) expect(e.command).toMatch(re);
 });
@@ -70,7 +70,19 @@ test('profile deny lists and parsers', () => {
   for (const p of PROFILES.filter(p => p.id.startsWith('quectel-'))) {
     expect(p.denyCommands).toEqual(['+QPRTPARA', '+QNVW', '+QNVFW', '+QCOPS', '+QMGDA', '+QCMGS', '+QCMGR', '+QHUP', '+QIACT', '+QIDEACT']);
     const par = (id: string) => p.commands.find(e => e.id === id)?.parser;
-    expect(par('qeng-serving')).toBe('qeng_serving'); expect(par('qcfg-band')).toBe('qcfg'); expect(par('qccid')).toBe('qccid');
+    expect(par('qeng-serving')).toBe('qeng_serving'); expect(par('qccid')).toBe('qccid');
+    // The 5G modules set their bands with AT+QNWPREFCFG instead.
+    if (p.id !== 'quectel-rm520n') expect(par('qcfg-band')).toBe('qcfg');
     expect(par('qeng-neighbour')).toBe('qeng_neighbour'); expect(par('qpinc')).toBe('qpinc'); expect(par('qgmr')).toBe('qgmr');
   }
+});
+
+test('a Quectel RM520N-GL gets its profile by USB id and model, and talks on interface 2', () => {
+  expect(matchProfile({ usb: '2c7c:0801' })?.id).toBe('quectel-rm520n');
+  expect(matchProfile({ model: 'Quectel\nRM520N-GL\nRevision: RM520NGLAAR03A01M4G' })?.id).toBe('quectel-rm520n');
+  const p = PROFILES.find((x) => x.id === 'quectel-rm520n')!;
+  expect(p.verified).toBe(false);
+  expect(p.usb).toEqual({ atInterface: 2, avoidInterfaces: [0, 1, 4] });
+  expect(p.commands.filter((e) => e.parser === 'qantenna').map((e) => e.command)).toEqual(['AT+QRSRP', 'AT+QRSRQ', 'AT+QSINR']);
+  expect(p.commands.filter((e) => e.parser === 'qnwprefcfg').map((e) => e.command)).toContain('AT+QNWPREFCFG="nr5g_band"');
 });

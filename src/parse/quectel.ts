@@ -62,46 +62,171 @@ const qcsq: Parser = (r) => {
     addRssi(1);
     add(2, 'rscp_dbm', 'RSCP (dBm)');
     add(3, 'ecio_db', 'Ec/Io (dB)');
+  } else if (m === 'NR5G') {
+    // "NR5G",rsrp,sinr,rsrq on the RM520N.
+    add(1, 'rsrp_dbm', 'RSRP (dBm)');
+    add(3, 'rsrq_db', 'RSRQ (dB)');
   }
   return out;
 };
 
+/** NR downlink bandwidth codes of Quectel's 5G modules, in MHz. */
+const NR_BANDWIDTH_MHZ = ['5', '10', '15', '20', '25', '30', '40', '50', '60', '70', '80', '90', '100', '200', '400'];
+/** NR subcarrier spacing codes, in kHz. */
+const NR_SCS_KHZ = ['15', '30', '60', '120', '240'];
+
+const num = (v: string | undefined): string | undefined => (v !== undefined && /^-?\d+$/.test(v) ? v : undefined);
+
+/** Adds a field when the value is there. Measured values go through `num` first. */
+function adder(out: Field[]) {
+  return (v: string | undefined, key: string, label: string, s: Field['sensitive'] = 'none'): void => {
+    if (v !== undefined && v !== '') out.push(field(key, label, v, s));
+  };
+}
+
 /**
- * Serving cell varies a lot between firmwares; only the LTE layout is decoded:
- * "servingcell",state,"LTE",is_tdd,mcc,mnc,cellid,pcid,earfcn,band,ul_bw,dl_bw,tac,rsrp,rsrq,rssi,sinr,...
- * Everything else yields only state and technology.
+ * LTE from "is_tdd" on: is_tdd,mcc,mnc,cellid,pcid,earfcn,band,ul_bw,dl_bw,tac,rsrp,rsrq,rssi,sinr,...
+ * `a` starts at is_tdd: index 3 of a "servingcell" line, index 1 of the LTE line of an NSA answer.
+ */
+function decodeLte(a: string[], out: Field[]): void {
+  const add = adder(out);
+  add(a[0], 'duplex', 'Duplex');
+  add(a[1], 'mcc', 'MCC');
+  add(a[2], 'mnc', 'MNC');
+  add(a[3], 'cell_id', 'Cell ID', 'location');
+  add(a[4], 'pci', 'PCI', 'location');
+  add(a[5], 'earfcn', 'EARFCN');
+  add(a[6], 'band', 'Band');
+  add(a[9], 'tac', 'TAC', 'location');
+  add(num(a[10]), 'rsrp_dbm', 'RSRP (dBm)');
+  add(num(a[11]), 'rsrq_db', 'RSRQ (dB)');
+  add(num(a[12]), 'rssi_dbm', 'RSSI (dBm)');
+  add(num(a[13]), 'sinr_db', 'SINR (dB)');
+}
+
+/**
+ * Serving cell, in the three layouts Quectel uses:
+ * - "servingcell",state,"LTE",is_tdd,mcc,mnc,cellid,pcid,earfcn,band,ul_bw,dl_bw,tac,rsrp,rsrq,rssi,sinr,...
+ * - "servingcell",state,"NR5G-SA",duplex,mcc,mnc,cellid,pcid,tac,arfcn,band,dl_bw,rsrp,rsrq,sinr,scs,srxlev
+ *   (RM520N-GL, firmware R03A01, 2026-12-09)
+ * - NSA: "servingcell",state on its own line, then an "LTE" line from is_tdd on, then
+ *   "NR5G-NSA",mcc,mnc,pcid,rsrp,sinr,rsrq,arfcn,band,dl_bw,scs. The NR values get an nr_ prefix.
+ * Any other technology yields only state and technology.
  */
 const qengServing: Parser = (r) => {
-  for (const a of prefixed(r.lines, 'QENG')) {
-    const args = splitArgs(a);
-    if (args[0]?.toLowerCase() !== 'servingcell') continue;
-    const out: Field[] = [];
-    const state = args[1];
-    if (state) out.push(field('state', 'State', state));
-    const rat = args[2];
-    if (rat) out.push(field('rat', 'Access technology', rat));
-    if (rat?.toUpperCase() === 'LTE' && args.length >= 14) {
-      const num = (i: number): string | undefined => (/^-?\d+$/.test(args[i] ?? '') ? args[i] : undefined);
-      const add = (i: number, key: string, label: string, s: Field['sensitive'] = 'none'): void => {
-        const v = args[i];
-        if (v !== undefined && v !== '') out.push(field(key, label, v, s));
-      };
-      if (args[3]) out.push(field('duplex', 'Duplex', args[3]));
-      add(4, 'mcc', 'MCC');
-      add(5, 'mnc', 'MNC');
-      add(6, 'cell_id', 'Cell ID', 'location');
-      add(7, 'pci', 'PCI', 'location');
-      add(8, 'earfcn', 'EARFCN');
-      add(9, 'band', 'Band');
-      add(12, 'tac', 'TAC', 'location');
-      for (const [i, key, label] of [[13, 'rsrp_dbm', 'RSRP (dBm)'], [14, 'rsrq_db', 'RSRQ (dB)'], [15, 'rssi_dbm', 'RSSI (dBm)'], [16, 'sinr_db', 'SINR (dB)']] as const) {
-        const v = num(i);
-        if (v !== undefined) out.push(field(key, label, v));
+  const out: Field[] = [];
+  const add = adder(out);
+  let seen = false;
+  for (const line of prefixed(r.lines, 'QENG')) {
+    const args = splitArgs(line);
+    const head = args[0]?.toUpperCase();
+    if (head === 'SERVINGCELL') {
+      seen = true;
+      add(args[1], 'state', 'State');
+      const rat = args[2];
+      if (!rat) continue;
+      out.push(field('rat', 'Access technology', rat));
+      if (rat.toUpperCase() === 'LTE' && args.length >= 14) decodeLte(args.slice(3), out);
+      if (rat.toUpperCase() === 'NR5G-SA' && args.length >= 15) {
+        add(args[3], 'duplex', 'Duplex');
+        add(args[4], 'mcc', 'MCC');
+        add(args[5], 'mnc', 'MNC');
+        add(args[6], 'cell_id', 'Cell ID', 'location');
+        add(args[7], 'pci', 'PCI', 'location');
+        add(args[8], 'tac', 'TAC', 'location');
+        add(num(args[9]), 'arfcn', 'NR-ARFCN');
+        add(num(args[10]), 'band', 'Band');
+        add(NR_BANDWIDTH_MHZ[Number(num(args[11]) ?? -1)], 'dl_bandwidth_mhz', 'DL bandwidth (MHz)');
+        add(num(args[12]), 'rsrp_dbm', 'RSRP (dBm)');
+        add(num(args[13]), 'rsrq_db', 'RSRQ (dB)');
+        add(num(args[14]), 'sinr_db', 'SINR (dB)');
+        add(NR_SCS_KHZ[Number(num(args[15]) ?? -1)], 'scs_khz', 'Subcarrier spacing (kHz)');
       }
+    } else if (seen && head === 'LTE' && args.length >= 12) {
+      if (!out.some((f) => f.key === 'rat')) out.push(field('rat', 'Access technology', 'LTE'));
+      decodeLte(args.slice(1), out);
+    } else if (seen && head === 'NR5G-NSA' && args.length >= 9) {
+      const rat = out.find((f) => f.key === 'rat');
+      if (rat) rat.value = 'NR5G-NSA';
+      else out.push(field('rat', 'Access technology', 'NR5G-NSA'));
+      add(args[3], 'nr_pci', 'NR PCI', 'location');
+      add(num(args[4]), 'nr_rsrp_dbm', 'NR RSRP (dBm)');
+      add(num(args[5]), 'nr_sinr_db', 'NR SINR (dB)');
+      add(num(args[6]), 'nr_rsrq_db', 'NR RSRQ (dB)');
+      add(num(args[7]), 'nr_arfcn', 'NR-ARFCN');
+      add(num(args[8]), 'nr_band', 'NR band');
+      add(NR_BANDWIDTH_MHZ[Number(num(args[9]) ?? -1)], 'nr_dl_bandwidth_mhz', 'NR DL bandwidth (MHz)');
     }
-    return out;
   }
-  return [];
+  return out;
+};
+
+/** What the per-path commands report for a receive path that measures nothing. */
+const NO_PATH_VALUE = '-32768';
+/** Receive paths in the order Quectel reports them. Which connector each one uses depends on the band. */
+export const RX_PATHS = ['PRX', 'DRX', 'RX2', 'RX3'];
+const PATH_METRICS: Record<string, [string, string]> = {
+  QRSRP: ['rsrp_dbm', 'RSRP (dBm)'],
+  QRSRQ: ['rsrq_db', 'RSRQ (dB)'],
+  QSINR: ['sinr_db', 'SINR (dB)'],
+};
+
+/**
+ * Per receive path: "+QRSRP: prx,drx,rx2,rx3,<sysmode>", likewise +QRSRQ and +QSINR. One line per
+ * technology under NSA. Keys are "<tech>_rx<n>_<metric>"; paths that measure nothing are left out.
+ * On an RM520N-GL on n78 with a single antenna on ANT0, DRX had the antenna and PRX only leakage (2026-12-09).
+ */
+const qantenna: Parser = (r) => {
+  const out: Field[] = [];
+  for (const l of r.lines) {
+    const m = /^\+(QRSRP|QRSRQ|QSINR):\s*(.*)$/i.exec(l.trim());
+    if (!m) continue;
+    const [key, label] = PATH_METRICS[m[1].toUpperCase()];
+    const args = splitArgs(m[2]);
+    const tech = args.at(-1) ?? '';
+    if (!/^[A-Za-z][A-Za-z0-9-]*$/.test(tech)) continue;
+    const t = slug(tech);
+    args.slice(0, -1).forEach((v, i) => {
+      if (num(v) === undefined || v === NO_PATH_VALUE) return;
+      out.push(field(`${t}_rx${i}_${key}`, `${tech} ${RX_PATHS[i] ?? `RX${i}`} ${label}`, v));
+    });
+  }
+  return out;
+};
+
+/** Carrier aggregation: "PCC"|"SCC",arfcn,bw,"<band>",... The band text says the technology too. */
+const qcainfo: Parser = (r) => {
+  const out: Field[] = [];
+  let n = 0;
+  for (const a of prefixed(r.lines, 'QCAINFO')) {
+    const args = splitArgs(a);
+    const role = args[0]?.toUpperCase();
+    if (role !== 'PCC' && role !== 'SCC') continue;
+    const band = args.find((v) => /BAND\s*\d+/i.test(v));
+    if (!band) continue;
+    n++;
+    out.push(field(`ca${n}_role`, `Carrier ${n} role`, role), field(`ca${n}_band`, `Carrier ${n} band`, band));
+  }
+  return out;
+};
+
+const PREF_BAND_KEYS: Record<string, [string, string]> = {
+  lte_band: ['lte_bands', 'LTE bands (decoded)'],
+  nr5g_band: ['nr5g_bands', '5G SA bands (decoded)'],
+  nsa_nr5g_band: ['nsa_nr5g_bands', '5G NSA bands (decoded)'],
+};
+
+/** "+QNWPREFCFG: "nr5g_band",1:3:78": settings by name, band lists also as plain comma lists. */
+const qnwprefcfg: Parser = (r) => {
+  const out: Field[] = [];
+  for (const a of prefixed(r.lines, 'QNWPREFCFG')) {
+    const fields = genericKv([`+QNWPREFCFG: ${a}`], 'pref', 'Setting');
+    out.push(...fields);
+    const args = splitArgs(a);
+    const decoded = PREF_BAND_KEYS[args[0]?.toLowerCase() ?? ''];
+    if (decoded && /^\d+(:\d+)*$/.test(args[1] ?? '')) out.push(field(decoded[0], decoded[1], args[1].split(':').join(',')));
+  }
+  return out;
 };
 
 /** Generic key/value reader: "+X: "name",v1,v2" gives name=v1,v2; "+X: v1,v2" gives <prefix>_n. */
@@ -144,7 +269,8 @@ const qtemp: Parser = (r) => {
       if (/^-?\d+$/.test(v) && v !== '255') out.push(field(`temp_${sensor}`, `Temperature ${sensor} (°C)`, String(Number(v))));
     }
   }
-  return [...genericKv(named, 'temp', 'Temperature'), ...out];
+  // Named sensors that are not there say -273 (absolute zero) on the RM520N.
+  return [...genericKv(named, 'temp', 'Temperature').filter((f) => f.value !== '-273'), ...out];
 };
 
 /** Bit n of the mask is LTE band n+1. Undefined when the text is not a usable hexadecimal mask. */
@@ -233,4 +359,5 @@ const qengNeighbour: Parser = (r) => {
 
 export const QUECTEL_PARSERS: Record<string, Parser> = {
   qccid, qspn, qnwinfo, qeng_serving: qengServing, qcsq, qtemp, qcfg, qpinc, qgmr, qeng_neighbour: qengNeighbour, qnetdevctl,
+  qantenna, qcainfo, qnwprefcfg,
 };

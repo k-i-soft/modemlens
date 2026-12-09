@@ -10,6 +10,7 @@ import SimPanel from './SimPanel.vue';
 import DataPanel from './DataPanel.vue';
 import DevicePanel from './DevicePanel.vue';
 import NeighbourBars from './NeighbourBars.vue';
+import AntennaPanel from './AntennaPanel.vue';
 import OperatorList from './OperatorList.vue';
 import TrafficPanel from './TrafficPanel.vue';
 import type { Counter, Sample } from '../tools/traffic';
@@ -53,6 +54,7 @@ const hasDevice = computed(() => Object.keys(props.dashboard.device).length > 0)
       <div class="column wide">
         <TrafficPanel v-if="traffic" v-bind="traffic" />
         <NetworkPanel v-if="dashboard.cell.length" :rows="dashboard.cell" />
+        <AntennaPanel v-if="dashboard.antennas.length" :antennas="dashboard.antennas" />
         <DataPanel v-if="dashboard.data.length || dashboard.hostConnection !== undefined" :contexts="dashboard.data" :host-connection="dashboard.hostConnection" />
         <NeighbourBars v-if="dashboard.neighbours.length" :neighbours="dashboard.neighbours" />
       </div>

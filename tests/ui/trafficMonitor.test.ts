@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { AtResponse, AtStatus } from '../../src/at/engine';
-import { COUNTER_READ } from '../../src/tools/traffic';
+import { COUNTER_READ, NR_COUNTER_READ } from '../../src/tools/traffic';
 import { TRAFFIC_INTERVAL_MS, TRAFFIC_WINDOW_MS, TrafficMonitor } from '../../src/ui/trafficMonitor';
 
 beforeEach(() => vi.useFakeTimers());
@@ -91,6 +91,19 @@ describe('TrafficMonitor', () => {
     monitor.start();
     await vi.advanceTimersByTimeAsync(0);
     expect(monitor.samples.value).toHaveLength(1);
+    monitor.stop();
+  });
+
+  test('on a 5G module it reads both counters each second and shows their sum', async () => {
+    const send = vi.fn((command: string): Promise<AtResponse> => Promise.resolve({
+      command, status: 'ok', durationMs: 1,
+      lines: [command === NR_COUNTER_READ ? '+QGDNRCNT: 200,3000' : '+QGDCNT: 100,1000'],
+    }));
+    const monitor = new TrafficMonitor(send);
+    monitor.start('quectel-nr');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(send.mock.calls.map((c) => c[0])).toEqual([COUNTER_READ, NR_COUNTER_READ]);
+    expect(monitor.totals.value).toEqual({ sent: 300, received: 4000 });
     monitor.stop();
   });
 });
