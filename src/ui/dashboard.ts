@@ -74,12 +74,17 @@ export interface Carrier {
   /** "B7" for LTE, "n78" for 5G. */
   band: string;
   bandwidthMhz?: number;
+  /** EARFCN or NR-ARFCN. */
+  channel?: number;
   rsrp?: number;
   rsrq?: number;
   sinr?: number;
   rating?: Rating;
   word?: string;
 }
+/** A band the modem may use; `carrier` when a secondary carrier is on it besides the active band. */
+export interface BandItem { band: number; active: boolean; carrier?: boolean }
+export interface BandLive { role: 'primary' | 'secondary'; channel?: number; bandwidthMhz?: number }
 export interface DataContext { cid: number; apn?: string; type?: string; active?: boolean; addresses: string[] }
 
 export interface Dashboard {
@@ -92,7 +97,13 @@ export interface Dashboard {
   generation?: Generation;
   chips: Chip[];
   signal: { values: SignalValue[]; bars?: number; rating?: Rating; word?: string; basis?: 'rsrp' | 'rssi'; radioOff?: boolean };
-  bands: { items: Array<{ band: number; active: boolean }>; nr?: Array<{ band: number; active: boolean }>; otherActive?: string };
+  bands: {
+    items: BandItem[];
+    nr?: BandItem[];
+    otherActive?: string;
+    /** What this connection uses on a band, keyed "B20" or "n78". */
+    live?: Record<string, BandLive>;
+  };
   cell: Row[];
   antennas: AntennaSet[];
   carriers: Carrier[];
@@ -123,6 +134,12 @@ function reading(value: string | undefined): number | undefined {
   if (value === undefined || value.trim() === '') return undefined;
   const n = Number(value);
   return Number.isFinite(n) && Math.abs(n) < MAX_PLAUSIBLE_MAGNITUDE ? n : undefined;
+}
+
+/** A channel number (EARFCN up to 262143, NR-ARFCN up to 3279165): larger than any reading. */
+function channelNumber(value: string | undefined): number | undefined {
+  const n = Number(value?.trim() || NaN);
+  return Number.isInteger(n) && n >= 0 && n <= 3279165 ? n : undefined;
 }
 
 /** What a temperature sensor reports when it is not there; named sensors reach us unfiltered. */
@@ -375,12 +392,31 @@ export function buildDashboard(report: ScanReport, opts: DashboardOptions = {}):
       tech: nr ? '5G' as const : '4G' as const,
       band: `${nr ? 'n' : 'B'}${band[2]}`,
       bandwidthMhz: width,
+      channel: channelNumber(caValue(m[1], 'channel')),
       rsrp: reading(caValue(m[1], 'rsrp_dbm')),
       rsrq: reading(caValue(m[1], 'rsrq_db')),
       sinr: reading(caValue(m[1], 'sinr_db')),
     });
     return [c];
   });
+
+  // ---- what each band carries now ----
+  const live: Record<string, BandLive> = {};
+  for (const c of carriers) {
+    if (!live[c.band]) live[c.band] = present<BandLive>({ role: c.role, channel: c.channel, bandwidthMhz: c.bandwidthMhz });
+  }
+  const servingChannel = (key: string): number | undefined => channelNumber(cell.find((r) => r.key === key)?.value);
+  if (active !== undefined && !live[`B${active}`]) live[`B${active}`] = present<BandLive>({ role: 'primary', channel: servingChannel('earfcn') });
+  if (nrActive !== undefined && !live[`n${nrActive}`]) live[`n${nrActive}`] = present<BandLive>({ role: 'primary', channel: servingChannel('arfcn') });
+  // A secondary carrier's band is in use too, even if the band list leaves it out.
+  for (const c of carriers.filter((x) => x.role === 'secondary')) {
+    const n = Number(c.band.slice(1));
+    const list = c.tech === '5G' ? (bands.nr ??= []) : bands.items;
+    const item = list.find((b) => b.band === n);
+    if (item) { if (!item.active) item.carrier = true; } else list.push({ band: n, active: false, carrier: true });
+    list.sort((a, b) => a.band - b.band);
+  }
+  if (Object.keys(live).length > 0) bands.live = live;
 
   // ---- neighbours ----
   const byNeighbour = new Map<string, Record<string, Field>>();

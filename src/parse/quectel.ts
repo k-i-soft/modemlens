@@ -228,6 +228,9 @@ const qcainfo: Parser = (r) => {
     const band = args[at];
     n++;
     out.push(field(`ca${n}_role`, `Carrier ${n} role`, role), field(`ca${n}_band`, `Carrier ${n} band`, band));
+    // The channel number (EARFCN or NR-ARFCN) sits right after the role.
+    const channel = at === 3 ? num(args[1]) : undefined;
+    if (channel !== undefined) out.push(field(`ca${n}_channel`, `Carrier ${n} channel`, channel));
     const width = at === 3 ? carrierWidthMhz(band, args[2]) : undefined;
     if (width !== undefined) out.push(field(`ca${n}_bandwidth_mhz`, `Carrier ${n} bandwidth (MHz)`, String(width)));
     if (/LTE/i.test(band)) {

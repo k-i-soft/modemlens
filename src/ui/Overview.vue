@@ -63,18 +63,25 @@ const hasDevice = computed(() => Object.keys(props.dashboard.device).length > 0)
 
     <BandStrip :bands="dashboard.bands" />
 
-    <div class="columns">
-      <div class="column wide">
-        <TrafficPanel v-if="traffic" v-bind="traffic" />
+    <!-- Related panels side by side; a panel without its partner takes the full width. -->
+    <div class="pairs">
+      <div class="pair" aria-label="Cell">
         <NetworkPanel v-if="dashboard.cell.length" :rows="dashboard.cell" />
         <CarrierPanel v-if="dashboard.carriers.length" :carriers="dashboard.carriers" />
+      </div>
+      <div class="pair" aria-label="Signal detail">
         <AntennaPanel v-if="dashboard.antennas.length" :antennas="dashboard.antennas" />
-        <DataPanel v-if="dashboard.data.length || dashboard.hostConnection !== undefined" :contexts="dashboard.data" :host-connection="dashboard.hostConnection" />
         <NeighbourBars v-if="dashboard.neighbours.length" :neighbours="dashboard.neighbours" />
       </div>
-      <div class="column">
+      <div class="pair" aria-label="Data">
+        <TrafficPanel v-if="traffic" v-bind="traffic" />
+        <DataPanel v-if="dashboard.data.length || dashboard.hostConnection !== undefined" :contexts="dashboard.data" :host-connection="dashboard.hostConnection" />
+      </div>
+      <div class="pair" aria-label="SIM and device">
         <SimPanel v-if="hasSim" :sim="dashboard.sim" />
         <DevicePanel v-if="hasDevice" :device="dashboard.device" />
+      </div>
+      <div class="pair">
         <OperatorList v-if="dashboard.operators.length" :operators="dashboard.operators" />
       </div>
     </div>
@@ -91,9 +98,11 @@ const hasDevice = computed(() => Object.keys(props.dashboard.device).length > 0)
   gap: clamp(1.5rem, 4vw, 3.5rem);
   padding-block: clamp(0.75rem, 2vw, 1.5rem) 0;
 }
-.columns { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1rem; align-items: start; }
-.column { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pairs { display: flex; flex-direction: column; gap: 1rem; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+.pair:empty { display: none; }
+.pair > :only-child { grid-column: 1 / -1; }
 @media (max-width: 860px) {
-  .hero, .columns { grid-template-columns: minmax(0, 1fr); }
+  .hero, .pair { grid-template-columns: minmax(0, 1fr); }
 }
 </style>

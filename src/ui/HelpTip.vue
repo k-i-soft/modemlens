@@ -9,7 +9,13 @@ import { nextTick, onBeforeUnmount, ref } from 'vue';
 import { GLOSSARY } from './glossary';
 import type { GlossaryTerm } from './glossary';
 
-const props = defineProps<{ term: GlossaryTerm }>();
+/**
+ * `term` shows its glossary text. Content in the default slot replaces that text, for a longer explanation;
+ * a `trigger` slot replaces the "?" icon, so that a chip itself can open the bubble.
+ */
+const props = defineProps<{ term?: GlossaryTerm; label?: string; wide?: boolean }>();
+const slots = defineSlots<{ default?: () => unknown; trigger?: () => unknown }>();
+const ariaLabel = props.label ?? (props.term ? `What does ${props.term} mean?` : 'More about this');
 
 const OPEN_DELAY_MS = 120;
 const CLOSE_DELAY_MS = 400;
@@ -108,25 +114,39 @@ onBeforeUnmount(hide);
 
 <template>
   <span ref="root" class="help" @mouseenter="pointerIn" @mouseleave="pointerOut">
-    <button ref="button" type="button" class="help-q" :aria-label="`What does ${props.term} mean?`" :aria-describedby="id" @click.stop="onClick">?</button>
+    <button v-if="slots.trigger" ref="button" type="button" class="help-trigger" :aria-label="ariaLabel" :aria-describedby="id" :aria-expanded="open" @click.stop="onClick"><slot name="trigger" /></button>
+    <button v-else ref="button" type="button" class="help-q" :aria-label="ariaLabel" :aria-describedby="id" @click.stop="onClick">?</button>
     <Teleport to="body">
-      <span
+      <div
         v-show="open"
         :id="id"
         ref="bubble"
         role="tooltip"
         class="help-bubble"
+        :class="{ wide }"
         :data-placement="placement"
         :style="position"
         @mouseenter="pointerIn"
         @mouseleave="pointerOut"
-      >{{ GLOSSARY[props.term] }}</span>
+      ><slot>{{ props.term ? GLOSSARY[props.term] : '' }}</slot></div>
     </Teleport>
   </span>
 </template>
 
 <style scoped>
 .help { display: inline-flex; vertical-align: 0.08em; margin-left: 0.3em; }
+.help:has(.help-trigger) { margin-left: 0; vertical-align: baseline; }
+.help-trigger {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
 .help-q {
   position: relative;
   display: inline-grid;
@@ -161,4 +181,5 @@ onBeforeUnmount(hide);
   border-radius: var(--radius-s);
   box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
 }
+.help-bubble.wide { max-width: min(26rem, calc(100vw - 16px)); }
 </style>

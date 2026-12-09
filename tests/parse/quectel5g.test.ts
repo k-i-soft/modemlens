@@ -53,8 +53,8 @@ describe('5G answers of Quectel modules', () => {
   test('a secondary carrier in its longer layout', () => {
     expect(parse('qcainfo', ['+QCAINFO: "PCC",647424,12,"NR5G BAND 78",101', '+QCAINFO: "SCC",188450,2,"NR5G BAND 8",102,95,0,-,-']))
       .toEqual({
-        ca1_role: 'PCC', ca1_band: 'NR5G BAND 78', ca1_bandwidth_mhz: '100',
-        ca2_role: 'SCC', ca2_band: 'NR5G BAND 8', ca2_bandwidth_mhz: '15',
+        ca1_role: 'PCC', ca1_band: 'NR5G BAND 78', ca1_channel: '647424', ca1_bandwidth_mhz: '100',
+        ca2_role: 'SCC', ca2_band: 'NR5G BAND 8', ca2_channel: '188450', ca2_bandwidth_mhz: '15',
       });
   });
 
@@ -74,14 +74,14 @@ describe('5G answers of Quectel modules', () => {
   test('carriers in use', () => {
     expect(parse('qcainfo', ['+QCAINFO: "PCC",647424,12,"NR5G BAND 78",101', '+QCAINFO: "SCC",1300,3,"LTE BAND 3",1,321,-90,-10,-60,12']))
       .toEqual({
-        ca1_role: 'PCC', ca1_band: 'NR5G BAND 78', ca1_bandwidth_mhz: '100',
-        ca2_role: 'SCC', ca2_band: 'LTE BAND 3', ca2_bandwidth_mhz: '10', ca2_rsrp_dbm: '-90', ca2_rsrq_db: '-10', ca2_sinr_db: '12',
+        ca1_role: 'PCC', ca1_band: 'NR5G BAND 78', ca1_channel: '647424', ca1_bandwidth_mhz: '100',
+        ca2_role: 'SCC', ca2_band: 'LTE BAND 3', ca2_channel: '1300', ca2_bandwidth_mhz: '10', ca2_rsrp_dbm: '-90', ca2_rsrq_db: '-10', ca2_sinr_db: '12',
       });
   });
 
   test('an LTE carrier gives its width in resource blocks and its own signal', () => {
     expect(parse('qcainfo', ['+QCAINFO: "PCC",3300,100,"LTE BAND 7",1,321,-87,-8,-58,14'])).toEqual({
-      ca1_role: 'PCC', ca1_band: 'LTE BAND 7', ca1_bandwidth_mhz: '20', ca1_rsrp_dbm: '-87', ca1_rsrq_db: '-8', ca1_sinr_db: '14',
+      ca1_role: 'PCC', ca1_band: 'LTE BAND 7', ca1_channel: '3300', ca1_bandwidth_mhz: '20', ca1_rsrp_dbm: '-87', ca1_rsrq_db: '-8', ca1_sinr_db: '14',
     });
   });
 
@@ -136,7 +136,7 @@ describe('Overview of a 5G SA connection', () => {
 
   test('the 5G primary carrier takes the serving cell signal, since it reports none of its own', () => {
     expect(sa().carriers).toEqual([
-      { role: 'primary', tech: '5G', band: 'n78', bandwidthMhz: 100, rsrp: -103, rsrq: -13, sinr: 1, rating: 'poor', word: 'Poor' },
+      { role: 'primary', tech: '5G', band: 'n78', bandwidthMhz: 100, channel: 647424, rsrp: -103, rsrq: -13, sinr: 1, rating: 'poor', word: 'Poor' },
     ]);
   });
 
