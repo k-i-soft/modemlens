@@ -41,6 +41,7 @@ import { AntennaTester, browserStore, recordingsCsv, sampleEntries } from './ui/
 import type { AntennaTestEvent } from './ui/AntennaTest.vue';
 import { TrafficMonitor } from './ui/trafficMonitor';
 import { StatusRefresher, mergeOverlay, refreshEntries } from './ui/statusRefresh';
+import { browserWakeLock } from './ui/wakeLock';
 import type { Overlay, RefreshState } from './ui/statusRefresh';
 
 const appVersion = __APP_VERSION__;
@@ -348,6 +349,10 @@ function reloadForUpdate(): void {
   window.location.reload();
 }
 
+// The screen stays on while a modem is connected: a sleeping tablet or phone would drop the USB connection.
+const wakeLock = browserWakeLock();
+watch([connected, pageHidden], ([on, hidden]) => void wakeLock.set(on && !hidden));
+
 function onVisibilityChange(): void {
   pageHidden.value = document.visibilityState === 'hidden';
   if (!pageHidden.value) checkForUpdate();
@@ -640,6 +645,7 @@ function exportFull(kind: 'json' | 'md'): void {
 
 onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', onVisibilityChange);
+  void wakeLock.set(false);
   serviceWorker()?.removeEventListener('controllerchange', onControllerChange);
   clearInterval(clockTimer);
   clearTimeout(progressHoldTimer);
