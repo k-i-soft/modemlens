@@ -31,10 +31,10 @@ const props = defineProps<{
   liveCommand?: string;
   /** The modem's data counter, while the modem answers it. */
   traffic?: { totals: Counter | null; samples: Array<Sample | null>; running: boolean; paused: boolean };
-  /** Pointing mode and saved recordings, for a modem that reports signal per receive path. */
+  /** Pointing mode and saved recordings, for a modem whose profile reads the serving cell. */
   antennaTest?: {
     enabled: boolean; paused: boolean; samples: RadioSample[]; best: Best; recording: ActiveRecording | null;
-    recordings: Recording[]; recordError: string | null; blocked?: string;
+    recordings: Recording[]; recordError: string | null; blocked?: string; sound: boolean; hideIdentifiers: boolean;
   };
 }>();
 defineEmits<{ (e: 'live', on: boolean): void; (e: 'antenna', event: AntennaTestEvent): void }>();

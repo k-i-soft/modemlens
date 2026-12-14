@@ -42,6 +42,7 @@ import type { AntennaTestEvent } from './ui/AntennaTest.vue';
 import { TrafficMonitor } from './ui/trafficMonitor';
 import { StatusRefresher, mergeOverlay, refreshEntries } from './ui/statusRefresh';
 import { browserWakeLock } from './ui/wakeLock';
+import { PointingSound, webAudioTone } from './ui/pointingSound';
 import type { Overlay, RefreshState } from './ui/statusRefresh';
 
 const appVersion = __APP_VERSION__;
@@ -252,15 +253,27 @@ const antennaTestView = computed(() => {
   const blocked = imported.value
     ? 'This report was imported from a file, so there is no modem to measure.'
     : !connected.value ? 'Needs a connected modem.'
-      : testerEntries.value.length === 0 ? 'This modem does not report its signal per receive path.' : undefined;
+      : testerEntries.value.length === 0 ? "ModemLens cannot read this modem's serving cell once a second." : undefined;
   return {
     enabled: testerEnabled.value, paused: testerPaused.value, samples: testerSamples.value, best: testerBest.value,
     recording: testerRecording.value, recordings: testerRecordings.value, recordError: testerError.value,
+    sound: soundOn.value, hideIdentifiers: hideIdentifiers.value,
     ...(blocked ? { blocked } : {}),
   };
 });
+// Sound for pointing: off until the switch is tapped (browsers need the tap), never kept across reloads.
+const pointingSound = new PointingSound(webAudioTone);
+const soundOn = ref(false);
+watch(testerSamples, (samples) => {
+  if (!testerEnabled.value || pageHidden.value || samples.length === 0) return;
+  pointingSound.play(samples.at(-2), samples.at(-1)!);
+});
+
 function onAntennaTest(e: AntennaTestEvent): void {
-  if (e.kind === 'toggle') {
+  if (e.kind === 'sound') {
+    pointingSound.setOn(e.on);
+    soundOn.value = e.on;
+  } else if (e.kind === 'toggle') {
     if (e.on && connected.value) tester.start(testerEntries.value);
     else tester.stop();
   } else if (e.kind === 'record') {
@@ -646,6 +659,7 @@ function exportFull(kind: 'json' | 'md'): void {
 onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', onVisibilityChange);
   void wakeLock.set(false);
+  pointingSound.setOn(false);
   serviceWorker()?.removeEventListener('controllerchange', onControllerChange);
   clearInterval(clockTimer);
   clearTimeout(progressHoldTimer);

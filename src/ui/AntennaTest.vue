@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { formatNumber, METRICS, RATING_WORDS, rate } from './dashboard';
-import { POINT_MAX_SAMPLES, RECORD_SECONDS } from './antennaTest';
+import { formatNumber, MASK, METRICS, RATING_WORDS, rate } from './dashboard';
+import { POINT_MAX_SAMPLES, RECORD_SECONDS, cellChanged } from './antennaTest';
 import type { ActiveRecording, Best, RadioSample, Recording, Stat } from './antennaTest';
 import ToggleSwitch from './ToggleSwitch.vue';
 import HelpTip from './HelpTip.vue';
@@ -13,7 +13,8 @@ export type AntennaTestEvent =
   | { kind: 'reset-best' }
   | { kind: 'remove'; id: string }
   | { kind: 'clear' }
-  | { kind: 'download' };
+  | { kind: 'download' }
+  | { kind: 'sound'; on: boolean };
 
 const props = defineProps<{
   enabled: boolean;
@@ -25,16 +26,21 @@ const props = defineProps<{
   recordError: string | null;
   /** Undefined while pointing can run; otherwise why it cannot. */
   blocked?: string;
+  /** Whether each reading beeps. */
+  sound: boolean;
+  /** Masks the cell (PCI), like the rest of the page. */
+  hideIdentifiers: boolean;
 }>();
 const emit = defineEmits<{ (e: 'action', event: AntennaTestEvent): void }>();
 
 const latest = computed(() => props.samples.at(-1));
+const pci = (cell: string | undefined) => (cell === undefined ? '' : `PCI ${props.hideIdentifiers ? MASK : cell}`);
 const rated = (metric: 'rsrp' | 'sinr', v: number | undefined) => (v === undefined ? undefined : rate(metric, v));
 
 const status = computed(() => {
   if (props.blocked) return props.blocked;
   if (props.paused) return 'Paused while a scan or an action runs.';
-  return 'Reads the serving cell, every receive path and the carriers once a second. Never part of a report.';
+  return 'Reads the serving cell once a second, and each receive path where the modem reports it. Never part of a report.';
 });
 
 // ---- SINR trace ----
@@ -63,6 +69,13 @@ const trace = computed(() => {
     pen = 'L';
   });
   return parts.join(' ');
+});
+
+/** Where the modem moved to another cell, at the same x as the trace. */
+const cellChanges = computed(() => {
+  const slots = Math.max(30, Math.min(POINT_MAX_SAMPLES, props.samples.length));
+  const n = props.samples.length;
+  return props.samples.flatMap((s, i) => (cellChanged(props.samples[i - 1], s) ? [W - (n - 1 - i) * (W / (slots - 1))] : []));
 });
 
 // ---- per path ----
@@ -110,6 +123,12 @@ const confirmClear = ref(false);
         :disabled="!enabled && (blocked !== undefined || paused)"
         @update:model-value="emit('action', { kind: 'toggle', on: $event })"
       />
+      <ToggleSwitch
+        label="Sound"
+        :model-value="sound"
+        :disabled="blocked !== undefined"
+        @update:model-value="emit('action', { kind: 'sound', on: $event })"
+      />
       <span class="status">{{ status }}</span>
     </div>
 
@@ -119,21 +138,22 @@ const confirmClear = ref(false);
           <span class="name">SINR</span>
           <span class="value"><span class="num">{{ latest?.sinr === undefined ? '–' : formatNumber(latest.sinr) }}</span><span class="unit">dB</span></span>
           <span v-if="latest?.sinr !== undefined" class="word">{{ RATING_WORDS[rated('sinr', latest.sinr)!] }}</span>
-          <span class="best mono">best {{ best.sinr === undefined ? '–' : `${formatNumber(best.sinr)} dB` }}</span>
+          <span class="best mono">best {{ best.sinr === undefined ? '–' : `${formatNumber(best.sinr)} dB` }}<template v-if="best.sinr !== undefined && best.sinrCell">, {{ pci(best.sinrCell) }}</template></span>
         </div>
         <div class="metric" :data-rating="rated('rsrp', latest?.rsrp)">
           <span class="name">RSRP</span>
           <span class="value"><span class="num">{{ latest?.rsrp === undefined ? '–' : formatNumber(latest.rsrp) }}</span><span class="unit">dBm</span></span>
           <span v-if="latest?.rsrp !== undefined" class="word">{{ RATING_WORDS[rated('rsrp', latest.rsrp)!] }}</span>
-          <span class="best mono">best {{ best.rsrp === undefined ? '–' : `${formatNumber(best.rsrp)} dBm` }}</span>
+          <span class="best mono">best {{ best.rsrp === undefined ? '–' : `${formatNumber(best.rsrp)} dBm` }}<template v-if="best.rsrp !== undefined && best.rsrpCell">, {{ pci(best.rsrpCell) }}</template></span>
         </div>
         <button type="button" class="reset" @click="emit('action', { kind: 'reset-best' })">Reset best</button>
       </div>
       <p v-if="latest" class="context mono">
-        {{ latest.generation ?? 'Network type unknown' }}<template v-if="latest.bands.length"> · {{ latest.bands.join(' + ') }}</template>
+        {{ latest.generation ?? 'Network type unknown' }}<template v-if="latest.bands.length"> · {{ latest.bands.join(' + ') }}</template><template v-if="latest.cell"> · {{ pci(latest.cell) }}</template>
       </p>
       <div class="trace" role="img" :aria-label="latest?.sinr === undefined ? 'SINR over time, no reading yet' : `SINR over time, now ${latest.sinr} dB`">
         <svg :viewBox="`0 0 ${W} ${H}`" preserveAspectRatio="none" aria-hidden="true">
+          <line v-for="x in cellChanges" :key="x" class="cell-change" :x1="x" :x2="x" y1="0" :y2="H" vector-effect="non-scaling-stroke" />
           <path :d="trace" class="line" vector-effect="non-scaling-stroke" />
         </svg>
       </div>
@@ -194,6 +214,7 @@ const confirmClear = ref(false);
               <td>
                 <span>{{ r.network ?? '–' }}</span>
                 <span class="sub mono">{{ [r.generation, r.bands.join('+')].filter(Boolean).join(' · ') }}</span>
+                <span v-if="r.cells?.length" class="sub mono">PCI {{ hideIdentifiers ? MASK : r.cells.join(', ') }}</span>
               </td>
               <td class="n" :data-rating="r.sinr ? rate('sinr', r.sinr.mean) : undefined">
                 <template v-if="r.sinr">
@@ -250,6 +271,7 @@ const confirmClear = ref(false);
 .trace { height: 64px; margin-top: 0.6rem; }
 svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.cell-change { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 3; }
 .paths { display: grid; gap: 0.45rem; margin: 0.9rem 0 0; padding: 0; list-style: none; }
 .paths li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; }
 .who { font-size: 0.8rem; }
