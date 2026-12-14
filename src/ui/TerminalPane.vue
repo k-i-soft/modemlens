@@ -60,7 +60,7 @@ async function submit(): Promise<void> {
       or export.
     </p>
     <p v-if="disabledReason" class="reason" role="status">{{ disabledReason }}</p>
-    <form @submit.prevent="submit">
+    <form aria-label="Send AT command" @submit.prevent="submit">
       <div class="prompt">
         <span aria-hidden="true">&gt;</span>
         <input v-model="command" type="text" placeholder="AT+CSQ" autocomplete="off" spellcheck="false" aria-label="AT command" :class="{ masked: hideIdentifiers }" :disabled="disabled" @input="warnFor = null" />

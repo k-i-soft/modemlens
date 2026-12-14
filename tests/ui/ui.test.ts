@@ -439,7 +439,7 @@ describe('App', () => {
     const w = await scanned();
     await w.findAll('nav button')[2].trigger('click');
     await w.find('input[aria-label="AT command"]').setValue(marker);
-    await w.find('form').trigger('submit');
+    await w.find('form[aria-label="Send AT command"]').trigger('submit');
     await until(() => {
       const log = w.find('.terminal .log').text();
       return log.includes(marker) && log.includes('[error]');
@@ -864,7 +864,7 @@ describe('App session lifecycle', () => {
     const before = send.mock.calls.length;
     expect(w.find('input[aria-label="AT command"]').attributes('disabled')).toBeDefined();
     expect(w.find('.terminal').text()).toContain('while a scan is running');
-    await w.find('form').trigger('submit');
+    await w.find('form[aria-label="Send AT command"]').trigger('submit');
     await flushPromises();
     expect(send.mock.calls.length).toBe(before);
   });
@@ -875,7 +875,7 @@ describe('App session lifecycle', () => {
     expect(send.mock.calls.some((c) => c[1]?.cancelPromptOnTimeout)).toBe(false);
     await w.findAll('nav button')[2].trigger('click');
     await w.find('input[aria-label="AT command"]').setValue('AT+CSQ');
-    await w.find('form').trigger('submit');
+    await w.find('form[aria-label="Send AT command"]').trigger('submit');
     await flushPromises();
     expect(send.mock.calls.at(-1)).toEqual(['AT+CSQ', { timeoutMs: 15000, cancelPromptOnTimeout: true, body: undefined }]);
   });
@@ -1031,7 +1031,7 @@ describe('the instrument panel', () => {
     test('the terminal output is withheld and comes back', async () => {
       const w = await scanned();
       await w.find('input[aria-label="AT command"]').setValue('AT+CGSN');
-      await w.find('form').trigger('submit');
+      await w.find('form[aria-label="Send AT command"]').trigger('submit');
       await until(() => w.find('.terminal .log').text().includes('123456789012345'));
       await toggle(w).setValue(true);
       expect(w.find('.terminal .log').text()).not.toContain('123456789012345');
@@ -1046,11 +1046,11 @@ describe('the instrument panel', () => {
       expect(command.classes()).toContain('masked');
       expect(body.classes()).toContain('masked');
       await command.setValue(`AT+CMGS="${number}"`);
-      await w.find('form').trigger('submit');
+      await w.find('form[aria-label="Send AT command"]').trigger('submit');
       const alert = w.find('.terminal [role="alert"]');
       expect(alert.text()).toContain('AT+CMGS does not look like');
       expect(alert.text()).not.toContain(number);
-      await w.find('form').trigger('submit');
+      await w.find('form[aria-label="Send AT command"]').trigger('submit');
       await until(() => w.find('.terminal .log').text().includes('AT+CMGS'));
       expect(w.findAll('.terminal .log code').at(-1)!.text()).toBe('> AT+CMGS');
       expect(w.text()).not.toContain(number);
@@ -1064,11 +1064,11 @@ describe('the instrument panel', () => {
       const w = await scanned();
       await toggle(w).setValue(true);
       await w.find('input[aria-label="AT command"]').setValue(typed);
-      await w.find('form').trigger('submit');
+      await w.find('form[aria-label="Send AT command"]').trigger('submit');
       const alert = w.find('.terminal [role="alert"]');
       expect(alert.text()).toContain('ATD does not look like');
       expect(alert.text()).not.toContain('41000000000');
-      await w.find('form').trigger('submit');
+      await w.find('form[aria-label="Send AT command"]').trigger('submit');
       await until(() => w.find('.terminal .log code').exists());
       expect(w.find('.terminal .log code').text()).toBe('> ATD');
       expect(w.text()).not.toContain('41000000000');
@@ -1080,7 +1080,7 @@ describe('the instrument panel', () => {
       const w = await scanned();
       await toggle(w).setValue(true);
       await w.find('input[aria-label="AT command"]').setValue('AT+CSQ?');
-      await w.find('form').trigger('submit');
+      await w.find('form[aria-label="Send AT command"]').trigger('submit');
       await until(() => w.find('.terminal .log code').exists());
       expect(w.find('.terminal .log code').text()).toBe('> AT+CSQ');
     });
@@ -1346,7 +1346,7 @@ describe('TerminalPane', () => {
     const w = mount(TerminalPane, { props: { send, disabled: true, disabledReason: 'Busy right now.' } });
     expect(w.text()).toContain('Busy right now.');
     await w.find('input[aria-label="AT command"]').setValue('AT+CSQ');
-    await w.find('form').trigger('submit');
+    await w.find('form[aria-label="Send AT command"]').trigger('submit');
     await flushPromises();
     expect(send).not.toHaveBeenCalled();
   });
@@ -1355,11 +1355,11 @@ describe('TerminalPane', () => {
     const send = vi.fn().mockResolvedValue({ command: 'AT+CFUN=0', status: 'ok', lines: [], durationMs: 1 });
     const w = mount(TerminalPane, { props: { send } });
     await w.find('input[aria-label="AT command"]').setValue('AT+CFUN=0');
-    await w.find('form').trigger('submit');
+    await w.find('form[aria-label="Send AT command"]').trigger('submit');
     expect(send).not.toHaveBeenCalled();
     expect(w.text()).toContain('does not look like a read-only query');
     expect(w.find('button[type=submit]').text()).toBe('Send anyway');
-    await w.find('form').trigger('submit');
+    await w.find('form[aria-label="Send AT command"]').trigger('submit');
     await flushPromises();
     expect(send).toHaveBeenCalledWith('AT+CFUN=0', undefined);
   });
@@ -1369,7 +1369,7 @@ describe('TerminalPane', () => {
     const w = mount(TerminalPane, { props: { send } });
     await w.find('input[aria-label="AT command"]').setValue('AT+CSQ');
     await w.find('input[aria-label="Body for the prompt"]').setValue('hello');
-    await w.find('form').trigger('submit');
+    await w.find('form[aria-label="Send AT command"]').trigger('submit');
     await flushPromises();
     expect(send).toHaveBeenCalledWith('AT+CSQ', 'hello');
     expect(w.text()).toContain('+CSQ: 1,1');

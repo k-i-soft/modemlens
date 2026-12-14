@@ -244,7 +244,7 @@ describe('Overview stays current', () => {
       const w = await scanned();
       await w.findAll('nav button')[2].trigger('click');
       await w.find('input[aria-label="AT command"]').setValue('AT+QTERMTEST?');
-      await w.find('form').trigger('submit');
+      await w.find('form[aria-label="Send AT command"]').trigger('submit');
       await flushPromises();
       await pausesWhile(w, h.release);
     });
