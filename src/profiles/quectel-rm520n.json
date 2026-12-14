@@ -26,6 +26,20 @@
       "parser": "qccid"
     },
     {
+      "id": "qesim-test",
+      "command": "AT+QESIM=?",
+      "category": "sim",
+      "phase": "auto",
+      "parser": "qesim"
+    },
+    {
+      "id": "qesim-eid",
+      "command": "AT+QESIM=\"eid\"",
+      "category": "sim",
+      "phase": "auto",
+      "parser": "qesim"
+    },
+    {
       "id": "qspn",
       "command": "AT+QSPN",
       "category": "network",

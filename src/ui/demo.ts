@@ -100,6 +100,8 @@ const ANSWERS_5G: Record<string, string[]> = {
   'AT+QNWPREFCFG="NR5G_BAND"': ['+QNWPREFCFG: "nr5g_band",1:3:7:28:78', OK],
   'AT+QNWPREFCFG="NSA_NR5G_BAND"': ['+QNWPREFCFG: "nsa_nr5g_band",1:3:7:28:78', OK],
   'AT+QTEMP': ['+QTEMP:"modem-ambient-usr","36"', '+QTEMP:"cpuss-0-usr","41"', OK],
+  'AT+QESIM=?': ['+QESIM: "lpa_enable",(0-1)', '+QESIM: "profile_brief"', '+QESIM: "eid"', '+QESIM: "enable_profile",(1-8)', OK],
+  'AT+QESIM="EID"': ['+QESIM: "eid",89000000000000000000000000000017', OK],
 };
 
 /** Four receive paths that drift apart, with one path weaker, so that pointing and recording have something to show. */

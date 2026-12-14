@@ -109,7 +109,7 @@ export interface Dashboard {
   carriers: Carrier[];
   neighbours: Neighbour[];
   operators: Operator[];
-  sim: { state?: string; lock?: string; pinLeft?: number; pukLeft?: number; iccid?: string; imsi?: string; msisdn?: string };
+  sim: { state?: string; lock?: string; pinLeft?: number; pukLeft?: number; iccid?: string; imsi?: string; msisdn?: string; eid?: string };
   data: DataContext[];
   /** Whether the modem's data connection to the computer is up. */
   hostConnection?: boolean;
@@ -522,6 +522,7 @@ export function buildDashboard(report: ScanReport, opts: DashboardOptions = {}):
       pinLeft: reading(find('qpinc', 'sc_pin_left')?.value),
       pukLeft: reading(find('qpinc', 'sc_puk_left')?.value),
       iccid: text('qccid', 'iccid') ?? text('crsm_iccid', 'iccid') ?? web('iccid'),
+      eid: text('qesim', 'esim_eid'),
       imsi: text('cimi', 'imsi') ?? web('imsi'),
       msisdn: web('msisdn'),
     }),

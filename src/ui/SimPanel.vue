@@ -39,10 +39,11 @@ const pinLock = computed(() => {
         <span class="count">{{ a.left }} left</span>
       </li>
     </ul>
-    <dl v-if="sim.iccid || sim.imsi || sim.msisdn">
+    <dl v-if="sim.iccid || sim.imsi || sim.msisdn || sim.eid">
       <template v-if="sim.iccid"><dt>ICCID<HelpTip term="ICCID" /></dt><dd class="mono">{{ sim.iccid }}</dd></template>
       <template v-if="sim.imsi"><dt>IMSI<HelpTip term="IMSI" /></dt><dd class="mono">{{ sim.imsi }}</dd></template>
       <template v-if="sim.msisdn"><dt>Number</dt><dd class="mono">{{ sim.msisdn }}</dd></template>
+      <template v-if="sim.eid"><dt>eSIM EID<HelpTip term="EID" /></dt><dd class="mono">{{ sim.eid }}</dd></template>
     </dl>
   </section>
 </template>

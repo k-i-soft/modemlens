@@ -25,6 +25,7 @@ export const GLOSSARY = {
   IMEI: 'The serial number of the modem hardware. It stays the same whichever SIM is inserted.',
   IMSI: 'The subscriber number stored on the SIM. It identifies your subscription to the network.',
   ICCID: 'The serial number of the SIM card itself, usually the long number printed on it.',
+  EID: 'The number of the eSIM chip built into the modem, 32 digits. An eSIM provider asks for it to send you a profile. Only a module with the chip has one.',
   'SMS centre': 'The number of the operator service that forwards text messages. It normally comes with the SIM.',
   'PIN attempts': 'How many wrong PIN entries are left. After the last one the SIM is blocked until its PUK is entered.',
   'PUK attempts': 'How many wrong PUK entries are left. After the last one the SIM is permanently blocked and has to be replaced.',

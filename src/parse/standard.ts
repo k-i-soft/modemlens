@@ -1,7 +1,7 @@
 import type { AtResponse } from '../at/engine';
 import { operatorName } from './operators';
 
-export type Sensitivity = 'none' | 'imei' | 'serial' | 'imsi' | 'iccid' | 'msisdn' | 'ip' | 'smsc' | 'location' | 'credential';
+export type Sensitivity = 'none' | 'imei' | 'serial' | 'imsi' | 'iccid' | 'msisdn' | 'ip' | 'smsc' | 'location' | 'credential' | 'eid';
 
 export interface Field {
   key: string;

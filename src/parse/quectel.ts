@@ -216,6 +216,24 @@ function carrierWidthMhz(band: string, value: string | undefined): number | unde
  * The carriers in use, primary first. After the band: LTE gives state, PCI, RSRP, RSRQ, RSSI and SINR;
  * a 5G primary in SA only its PCI; a 5G secondary in SA state, PCI and its uplink, but no signal.
  */
+/**
+ * The built-in eSIM. `AT+QESIM=?` lists the eSIM commands the firmware knows, which it does on a module without
+ * the eSIM chip too; `AT+QESIM="eid"` gives the chip's EID (32 digits), which only a module with the chip has.
+ */
+const qesim: Parser = (r) => {
+  const out: Field[] = [];
+  const commands: string[] = [];
+  for (const a of prefixed(r.lines, 'QESIM')) {
+    const args = splitArgs(a);
+    const name = args[0]?.toLowerCase();
+    const eid = args.slice(1).map((v) => v.replace(/\s/g, '')).find((v) => /^\d{32}$/.test(v));
+    if (name === 'eid' && eid) out.push(field('esim_eid', 'eSIM EID', eid, 'eid'));
+    else if (name && /^[a-z_]+$/.test(name)) commands.push(name);
+  }
+  if (commands.length > 0) out.push(field('esim_commands', 'eSIM commands', commands.join(', ')));
+  return out;
+};
+
 const qcainfo: Parser = (r) => {
   const out: Field[] = [];
   let n = 0;
@@ -409,6 +427,6 @@ const qengNeighbour: Parser = (r) => {
 };
 
 export const QUECTEL_PARSERS: Record<string, Parser> = {
-  qccid, qspn, qnwinfo, qeng_serving: qengServing, qcsq, qtemp, qcfg, qpinc, qgmr, qeng_neighbour: qengNeighbour, qnetdevctl,
+  qccid, qesim, qspn, qnwinfo, qeng_serving: qengServing, qcsq, qtemp, qcfg, qpinc, qgmr, qeng_neighbour: qengNeighbour, qnetdevctl,
   qantenna, qcainfo, qendc, qnwprefcfg,
 };
