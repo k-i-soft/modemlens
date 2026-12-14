@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { AtResponse } from '../../src/at/engine';
 import { PROFILES } from '../../src/profiles';
 import {
-  AntennaTester, POINT_INTERVAL_MS, RECORDINGS_KEY, browserStore, cellChanged, recordingsCsv, sampleEntries, stat, summarise, toSample,
+  AntennaTester, POINT_INTERVAL_MS, RECORDINGS_KEY, browserStore, cellChanged, previousWithCell, recordingsCsv, sampleEntries, stat, summarise, toSample,
 } from '../../src/ui/antennaTest';
 import type { RadioSample, Recording, RecordingStore } from '../../src/ui/antennaTest';
 import type { ScanItem } from '../../src/scan/scanner';
@@ -40,7 +40,7 @@ describe('what one sample reads', () => {
     const e = sampleEntries(getProfile('quectel-ec200a'))[0];
     const items: ScanItem[] = [{ id: e.id, command: e.command, category: e.category, state: 'done', parser: e.parser,
       response: { command: e.command, status: 'ok', lines: [EC200A_SERVING], durationMs: 1 } }];
-    expect(toSample(items, 7)).toEqual({ at: 7, rsrp: -94, sinr: 15, generation: '4G', bands: ['B7'], cell: '123', paths: [] });
+    expect(toSample(items, 7)).toEqual({ at: 7, rsrp: -94, sinr: 15, generation: '4G', bands: ['B7'], cell: '123', channel: '2850', paths: [] });
   });
 
   test('a cell change needs a cell on both sides', () => {
@@ -52,6 +52,22 @@ describe('what one sample reads', () => {
     expect(cellChanged(s('101'), s())).toBe(false);
   });
 
+  test('the same PCI on another channel is another cell', () => {
+    const s = (cell: string, channel?: string): RadioSample => ({ at: 0, paths: [], bands: [], cell, ...(channel ? { channel } : {}) });
+    expect(cellChanged(s('123', '6300'), s('123', '1300'))).toBe(true);
+    expect(cellChanged(s('123', '6300'), s('123', '6300'))).toBe(false);
+    expect(cellChanged(s('123'), s('123', '1300'))).toBe(false);
+  });
+
+  test('a round without a cell does not hide the change around it', () => {
+    const s = (cell?: string): RadioSample => ({ at: 0, paths: [], bands: [], ...(cell ? { cell } : {}) });
+    const list = [s('123'), s(), s('124')];
+    expect(previousWithCell(list, 2)).toBe(list[0]);
+    expect(cellChanged(previousWithCell(list, 2), list[2])).toBe(true);
+    expect(previousWithCell(list, 1)).toBe(list[0]);
+    expect(previousWithCell(list, 0)).toBeUndefined();
+  });
+
   test('one round of answers becomes one sample', () => {
     const items: ScanItem[] = sampleEntries(rm520n()).map((e) => ({ id: e.id, command: e.command, category: e.category, state: 'done', parser: e.parser, response: ok(e.command) }));
     expect(toSample(items, 5)).toEqual({
@@ -61,6 +77,7 @@ describe('what one sample reads', () => {
       generation: '5G SA',
       bands: ['n78', 'n8'],
       cell: '101',
+      channel: '647424',
       paths: [
         { name: 'PRX', rsrp: -101, sinr: 13 },
         { name: 'DRX', rsrp: -108, sinr: 8 },

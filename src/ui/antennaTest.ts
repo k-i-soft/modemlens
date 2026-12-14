@@ -38,11 +38,21 @@ export interface RadioSample {
   bands: string[];
   /** The PCI of the serving cell: a change means the modem moved to another cell. */
   cell?: string;
+  /** The serving cell's channel (EARFCN or NR-ARFCN): the same PCI on another channel is another cell. */
+  channel?: string;
 }
 
-/** True when both samples name their cell and it is not the same one. */
+/** True when both samples name their cell and it is not the same one: another PCI, or the same on another channel. */
 export function cellChanged(prev: RadioSample | undefined, next: RadioSample): boolean {
-  return prev?.cell !== undefined && next.cell !== undefined && prev.cell !== next.cell;
+  if (prev?.cell === undefined || next.cell === undefined) return false;
+  if (prev.cell !== next.cell) return true;
+  return prev.channel !== undefined && next.channel !== undefined && prev.channel !== next.channel;
+}
+
+/** The last sample before `index` that names its cell: a round without one must not hide a change around it. */
+export function previousWithCell(samples: RadioSample[], index: number): RadioSample | undefined {
+  for (let i = index - 1; i >= 0; i--) if (samples[i].cell !== undefined) return samples[i];
+  return undefined;
 }
 
 function activeBands(d: Dashboard): string[] {
@@ -60,7 +70,9 @@ export function toSample(items: ScanItem[], at: number): RadioSample {
   const d = buildDashboard({ startedAt: '', items, commandList: [] });
   const set = d.antennas.find((s) => /NR5G/i.test(s.tech)) ?? d.antennas[0];
   const g = d.generation;
-  const cell = d.cell.find((r) => r.key === 'pci')?.value;
+  const row = (key: string) => d.cell.find((r) => r.key === key)?.value;
+  const cell = row('pci');
+  const channel = row('earfcn') ?? row('arfcn');
   return {
     at,
     ...(valueOf(d, 'rsrp') === undefined ? {} : { rsrp: valueOf(d, 'rsrp') }),
@@ -73,6 +85,7 @@ export function toSample(items: ScanItem[], at: number): RadioSample {
     ...(g ? { generation: g.detail ? `${g.label} ${g.detail}` : g.label } : {}),
     bands: activeBands(d),
     ...(cell === undefined ? {} : { cell }),
+    ...(channel === undefined ? {} : { channel }),
   };
 }
 

@@ -33,6 +33,8 @@ export function webAudioTone(): Tone | undefined {
   void ctx.resume().catch(() => {});
   return {
     beep(hz, ms, delayMs = 0) {
+      // The system may suspend the sound (a call, the tab in the background); the earlier tap still lets it resume.
+      if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
       const start = ctx.currentTime + delayMs / 1000;
       const end = start + ms / 1000;
       const osc = ctx.createOscillator();

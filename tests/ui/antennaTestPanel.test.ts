@@ -33,6 +33,8 @@ describe('antenna test panel on a 4G modem', () => {
   test('a change of cell is marked on the trace', () => {
     expect(panel().findAll('.trace .cell-change')).toHaveLength(1);
     expect(panel({ samples: [sample(0, '123'), sample(1000, '123')] }).findAll('.trace .cell-change')).toHaveLength(0);
+    const gap: RadioSample = { at: 1000, bands: [], paths: [] };
+    expect(panel({ samples: [sample(0, '123'), gap, sample(2000, '124')] }).findAll('.trace .cell-change')).toHaveLength(1);
   });
 
   test('a separate Sound switch', async () => {

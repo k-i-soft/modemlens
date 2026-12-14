@@ -1,6 +1,6 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { RadioSample } from '../../src/ui/antennaTest';
-import { PointingSound, sinrToHz } from '../../src/ui/pointingSound';
+import { PointingSound, sinrToHz, webAudioTone } from '../../src/ui/pointingSound';
 
 function fakeTone() {
   const calls: Array<[number, number, number]> = [];
@@ -57,5 +57,32 @@ describe('pointing sound', () => {
     const snd = new PointingSound(() => undefined);
     snd.setOn(true);
     expect(() => snd.play(undefined, s(10))).not.toThrow();
+  });
+});
+
+describe('the browser sound', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  test('a context the system suspended is woken before the next beep', () => {
+    const resume = vi.fn(async () => {});
+    const param = { value: 0, setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() };
+    class FakeContext {
+      state = 'running';
+      currentTime = 0;
+      destination = {};
+      resume = resume;
+      close = vi.fn(async () => {});
+      createOscillator() { return { type: '', frequency: { value: 0 }, connect: (n: unknown) => n, start: vi.fn(), stop: vi.fn() }; }
+      createGain() { return { gain: param, connect: (n: unknown) => n }; }
+    }
+    let ctx: FakeContext | undefined;
+    vi.stubGlobal('AudioContext', class extends FakeContext { constructor() { super(); ctx = this; } });
+    const tone = webAudioTone()!;
+    resume.mockClear();
+    tone.beep(900, 120);
+    expect(resume).not.toHaveBeenCalled();
+    ctx!.state = 'suspended';
+    tone.beep(900, 120);
+    expect(resume).toHaveBeenCalledTimes(1);
   });
 });

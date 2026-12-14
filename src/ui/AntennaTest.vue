@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { formatNumber, MASK, METRICS, RATING_WORDS, rate } from './dashboard';
-import { POINT_MAX_SAMPLES, RECORD_SECONDS, cellChanged } from './antennaTest';
+import { POINT_MAX_SAMPLES, RECORD_SECONDS, cellChanged, previousWithCell } from './antennaTest';
 import type { ActiveRecording, Best, RadioSample, Recording, Stat } from './antennaTest';
 import ToggleSwitch from './ToggleSwitch.vue';
 import HelpTip from './HelpTip.vue';
@@ -75,7 +75,7 @@ const trace = computed(() => {
 const cellChanges = computed(() => {
   const slots = Math.max(30, Math.min(POINT_MAX_SAMPLES, props.samples.length));
   const n = props.samples.length;
-  return props.samples.flatMap((s, i) => (cellChanged(props.samples[i - 1], s) ? [W - (n - 1 - i) * (W / (slots - 1))] : []));
+  return props.samples.flatMap((s, i) => (cellChanged(previousWithCell(props.samples, i), s) ? [W - (n - 1 - i) * (W / (slots - 1))] : []));
 });
 
 // ---- per path ----

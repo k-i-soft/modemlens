@@ -37,7 +37,7 @@ import { downloadText } from './ui/download';
 import { buildDashboard } from './ui/dashboard';
 import { COMPANY_IMPRINT_URL, COMPANY_PRIVACY_URL, COMPANY_URL, DONATE_URL } from './config';
 import { LiveSignal, liveReadFor } from './ui/liveSignal';
-import { AntennaTester, browserStore, recordingsCsv, sampleEntries } from './ui/antennaTest';
+import { AntennaTester, browserStore, previousWithCell, recordingsCsv, sampleEntries } from './ui/antennaTest';
 import type { AntennaTestEvent } from './ui/AntennaTest.vue';
 import { TrafficMonitor } from './ui/trafficMonitor';
 import { StatusRefresher, mergeOverlay, refreshEntries } from './ui/statusRefresh';
@@ -266,7 +266,7 @@ const pointingSound = new PointingSound(webAudioTone);
 const soundOn = ref(false);
 watch(testerSamples, (samples) => {
   if (!testerEnabled.value || pageHidden.value || samples.length === 0) return;
-  pointingSound.play(samples.at(-2), samples.at(-1)!);
+  pointingSound.play(previousWithCell(samples, samples.length - 1), samples.at(-1)!);
 });
 
 function onAntennaTest(e: AntennaTestEvent): void {
