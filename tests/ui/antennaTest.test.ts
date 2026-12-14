@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { AtResponse } from '../../src/at/engine';
 import { PROFILES } from '../../src/profiles';
 import {
-  AntennaTester, POINT_INTERVAL_MS, RECORDINGS_KEY, browserStore, recordingsCsv, sampleEntries, stat, summarise, toSample,
+  AntennaTester, POINT_INTERVAL_MS, RECORDINGS_KEY, browserStore, cellChanged, recordingsCsv, sampleEntries, stat, summarise, toSample,
 } from '../../src/ui/antennaTest';
 import type { RadioSample, Recording, RecordingStore } from '../../src/ui/antennaTest';
 import type { ScanItem } from '../../src/scan/scanner';
@@ -14,6 +14,7 @@ const ANSWERS: Record<string, string[]> = {
   'AT+QSINR': ['+QSINR: 13,8,17,19,NR5G'],
   'AT+QCAINFO': ['+QCAINFO: "PCC",647424,12,"NR5G BAND 78",101', '+QCAINFO: "SCC",188450,2,"NR5G BAND 8",1,95,0,-,-'],
 };
+const EC200A_SERVING = '+QENG: "servingcell","NOCONN","LTE","FDD",001,01,0ABCDE,123,2850,7,5,5,FACE,-94,-7,-67,15,33';
 const ok = (command: string): AtResponse => ({ command, status: 'ok', lines: ANSWERS[command] ?? [], durationMs: 1 });
 const getProfile = (id: string) => PROFILES.find((p) => p.id === id);
 const rm520n = () => getProfile('quectel-rm520n')!;
@@ -29,9 +30,26 @@ describe('what one sample reads', () => {
     expect(sampleEntries(rm520n()).map((e) => e.command)).toEqual(['AT+QENG="servingcell"', 'AT+QRSRP', 'AT+QSINR', 'AT+QCAINFO']);
   });
 
-  test('a modem without per-path reads has no antenna test', () => {
-    expect(sampleEntries(getProfile('quectel-ec200a'))).toEqual([]);
+  test('a 4G modem with only the serving cell reads that alone', () => {
+    expect(sampleEntries(getProfile('quectel-ec200a')).map((e) => e.command)).toEqual(['AT+QENG="servingcell"']);
+    expect(sampleEntries(getProfile('simcom-sim7000'))).toEqual([]);
     expect(sampleEntries(undefined)).toEqual([]);
+  });
+
+  test('a 4G sample has the active band and the cell, and no paths', () => {
+    const e = sampleEntries(getProfile('quectel-ec200a'))[0];
+    const items: ScanItem[] = [{ id: e.id, command: e.command, category: e.category, state: 'done', parser: e.parser,
+      response: { command: e.command, status: 'ok', lines: [EC200A_SERVING], durationMs: 1 } }];
+    expect(toSample(items, 7)).toEqual({ at: 7, rsrp: -94, sinr: 15, generation: '4G', bands: ['B7'], cell: '123', paths: [] });
+  });
+
+  test('a cell change needs a cell on both sides', () => {
+    const s = (cell?: string): RadioSample => ({ at: 0, paths: [], bands: [], ...(cell ? { cell } : {}) });
+    expect(cellChanged(s('101'), s('102'))).toBe(true);
+    expect(cellChanged(s('101'), s('101'))).toBe(false);
+    expect(cellChanged(undefined, s('101'))).toBe(false);
+    expect(cellChanged(s(), s('101'))).toBe(false);
+    expect(cellChanged(s('101'), s())).toBe(false);
   });
 
   test('one round of answers becomes one sample', () => {
@@ -42,6 +60,7 @@ describe('what one sample reads', () => {
       sinr: 19,
       generation: '5G SA',
       bands: ['n78', 'n8'],
+      cell: '101',
       paths: [
         { name: 'PRX', rsrp: -101, sinr: 13 },
         { name: 'DRX', rsrp: -108, sinr: 8 },
@@ -59,20 +78,23 @@ describe('summary of a recording', () => {
   });
 
   test('per path, the most common network type and every band seen', () => {
-    const s = (at: number, sinr: number, generation: string, bands: string[]): RadioSample =>
-      ({ at, rsrp: -100, sinr, generation, bands, paths: [{ name: 'PRX', rsrp: -101, sinr }, { name: 'DRX' }] });
-    const r = summarise('Roof', [s(0, 10, '5G SA', ['n78']), s(1000, 20, '5G SA', ['n78', 'n8']), s(2000, 30, '4G', ['B3'])], 0, { modem: 'RM520N-GL', network: 'Test net' }, 'a');
+    const s = (at: number, sinr: number, generation: string, bands: string[], cell: string): RadioSample =>
+      ({ at, rsrp: -100, sinr, generation, bands, cell, paths: [{ name: 'PRX', rsrp: -101, sinr }, { name: 'DRX' }] });
+    const r = summarise('Roof', [s(0, 10, '5G SA', ['n78'], '101'), s(1000, 20, '5G SA', ['n78', 'n8'], '101'), s(2000, 30, '4G', ['B3'], '102')], 0, { modem: 'RM520N-GL', network: 'Test net' }, 'a');
     expect(r).toMatchObject({
       id: 'a', name: 'Roof', at: '1970-01-01T00:00:00.000Z', seconds: 2, samples: 3, modem: 'RM520N-GL', network: 'Test net',
-      generation: '5G SA', bands: ['n78', 'n8', 'B3'], sinr: { mean: 20, min: 10, max: 30 },
+      generation: '5G SA', bands: ['n78', 'n8', 'B3'], cells: ['101', '102'], sinr: { mean: 20, min: 10, max: 30 },
       paths: [{ name: 'PRX', sinr: { mean: 20 } }, { name: 'DRX' }],
     });
     expect(r.paths[1]).toEqual({ name: 'DRX' });
   });
 
   test('the CSV has one row per recording and a column pair per path, and quotes what needs it', () => {
-    const r = summarise('Window, east', [{ at: 0, rsrp: -100, sinr: 5, bands: ['n78'], paths: [{ name: 'PRX', rsrp: -101, sinr: 4 }] }], 0, {}, 'a');
+    const r = summarise('Window, east', [{ at: 0, rsrp: -100, sinr: 5, bands: ['n78'], cell: '777', paths: [{ name: 'PRX', rsrp: -101, sinr: 4 }] }], 0, {}, 'a');
     const [head, row] = recordingsCsv([r]).trim().split('\n');
+    // The cell is a location detail: the shared CSV leaves it out.
+    expect(head).not.toMatch(/cell|pci/i);
+    expect(row).not.toContain('777');
     expect(head.split(',').slice(-2)).toEqual(['PRX_rsrp_mean_dbm', 'PRX_sinr_mean_db']);
     expect(row.startsWith('"Window, east",1970-01-01T00:00:00.000Z,,,,n78,0,1,-100,')).toBe(true);
     expect(row.endsWith(',-101,4')).toBe(true);
@@ -85,12 +107,14 @@ describe('the browser store', () => {
     const storage = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => data.set(k, v) } as unknown as Storage;
     const store = browserStore(storage);
     expect(store.load()).toEqual([]);
-    store.save([{ id: 'a', name: 'x', at: '', seconds: 1, samples: 1, bands: [], paths: [] }]);
+    store.save([{ id: 'a', name: 'x', at: '', seconds: 1, samples: 1, bands: [], cells: [], paths: [] }]);
     expect(JSON.parse(data.get(RECORDINGS_KEY)!)[0].name).toBe('x');
     data.set(RECORDINGS_KEY, '{nonsense');
     expect(store.load()).toEqual([]);
     data.set(RECORDINGS_KEY, '[{"id":1},{"id":"b","name":"ok"}]');
     expect(store.load().map((r) => r.id)).toEqual(['b']);
+    // Saved before recordings kept their cells.
+    expect(store.load()[0].cells).toEqual([]);
   });
 });
 
@@ -117,7 +141,7 @@ describe('pointing mode and recording', () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(send.mock.calls.map((c) => c[0])).toEqual(['AT+QENG="servingcell"', 'AT+QRSRP', 'AT+QSINR', 'AT+QCAINFO']);
     expect(t.samples.value).toHaveLength(1);
-    expect(t.best.value).toEqual({ rsrp: -100, sinr: 19 });
+    expect(t.best.value).toEqual({ rsrp: -100, sinr: 19, rsrpCell: '101', sinrCell: '101' });
     await tick(POINT_INTERVAL_MS);
     expect(t.samples.value).toHaveLength(2);
     t.stop();
@@ -159,7 +183,7 @@ describe('pointing mode and recording', () => {
   });
 
   test('recordings can be removed one by one or all at once', () => {
-    const r = (id: string): Recording => ({ id, name: id, at: '', seconds: 1, samples: 1, bands: [], paths: [] });
+    const r = (id: string): Recording => ({ id, name: id, at: '', seconds: 1, samples: 1, bands: [], cells: [], paths: [] });
     const { t, store } = tester(undefined, memoryStore([r('a'), r('b')]));
     t.remove('a');
     expect(t.recordings.value.map((x) => x.id)).toEqual(['b']);

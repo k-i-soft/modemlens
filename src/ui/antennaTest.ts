@@ -15,7 +15,7 @@ export const MAX_RECORDINGS = 40;
 
 /**
  * The reads of one sample, in this order: the serving cell for the headline values, the receive paths,
- * and the carriers. Only profile rows: a modem without them has no antenna test.
+ * and the carriers. Only profile rows. A 4G modem with only the serving cell still has the test, without paths.
  */
 const SAMPLE_IDS = ['qeng-serving', 'qrsrp', 'qsinr', 'qcainfo'];
 const PATH_IDS = ['qrsrp', 'qsinr'];
@@ -23,7 +23,7 @@ const PATH_IDS = ['qrsrp', 'qsinr'];
 export function sampleEntries(profile?: Profile): CatalogEntry[] {
   const rows = profile?.commands ?? [];
   const entries = SAMPLE_IDS.flatMap((id) => rows.filter((e) => e.id === id && e.phase === 'auto'));
-  return entries.some((e) => PATH_IDS.includes(e.id)) ? entries : [];
+  return entries.some((e) => e.id === 'qeng-serving' || PATH_IDS.includes(e.id)) ? entries : [];
 }
 
 export interface PathReading { name: string; rsrp?: number; sinr?: number }
@@ -34,8 +34,23 @@ export interface RadioSample {
   paths: PathReading[];
   /** "5G SA", "4G" and so on. */
   generation?: string;
-  /** "n78", "B7": every carrier in use. */
+  /** "n78", "B7": every carrier in use, or the active band where the modem names no carriers. */
   bands: string[];
+  /** The PCI of the serving cell: a change means the modem moved to another cell. */
+  cell?: string;
+}
+
+/** True when both samples name their cell and it is not the same one. */
+export function cellChanged(prev: RadioSample | undefined, next: RadioSample): boolean {
+  return prev?.cell !== undefined && next.cell !== undefined && prev.cell !== next.cell;
+}
+
+function activeBands(d: Dashboard): string[] {
+  if (d.carriers.length > 0) return d.carriers.map((c) => c.band);
+  return [
+    ...d.bands.items.filter((b) => b.active).map((b) => `B${b.band}`),
+    ...(d.bands.nr ?? []).filter((b) => b.active).map((b) => `n${b.band}`),
+  ];
 }
 
 const valueOf = (d: Dashboard, metric: 'rsrp' | 'sinr'): number | undefined => d.signal.values.find((v) => v.metric === metric)?.value;
@@ -45,6 +60,7 @@ export function toSample(items: ScanItem[], at: number): RadioSample {
   const d = buildDashboard({ startedAt: '', items, commandList: [] });
   const set = d.antennas.find((s) => /NR5G/i.test(s.tech)) ?? d.antennas[0];
   const g = d.generation;
+  const cell = d.cell.find((r) => r.key === 'pci')?.value;
   return {
     at,
     ...(valueOf(d, 'rsrp') === undefined ? {} : { rsrp: valueOf(d, 'rsrp') }),
@@ -55,7 +71,8 @@ export function toSample(items: ScanItem[], at: number): RadioSample {
       ...(p.sinr === undefined ? {} : { sinr: p.sinr }),
     })),
     ...(g ? { generation: g.detail ? `${g.label} ${g.detail}` : g.label } : {}),
-    bands: d.carriers.map((c) => c.band),
+    bands: activeBands(d),
+    ...(cell === undefined ? {} : { cell }),
   };
 }
 
@@ -82,6 +99,8 @@ export interface Recording {
   network?: string;
   generation?: string;
   bands: string[];
+  /** Every cell (PCI) seen, in order; on screen only, never in the CSV. */
+  cells: string[];
   rsrp?: Stat;
   sinr?: Stat;
   paths: Array<{ name: string; rsrp?: Stat; sinr?: Stat }>;
@@ -104,6 +123,7 @@ export function summarise(name: string, samples: RadioSample[], startedAt: numbe
     seconds: Math.round(((samples.at(-1)?.at ?? startedAt) - startedAt) / 1000),
     samples: samples.length,
     bands: [...new Set(samples.flatMap((s) => s.bands))],
+    cells: [...new Set(samples.flatMap((s) => (s.cell === undefined ? [] : [s.cell])))],
     paths: names.map((n) => {
       const of = (m: 'rsrp' | 'sinr') => stat(samples.map((s) => s.paths.find((p) => p.name === n)?.[m]));
       const rsrp = of('rsrp');
@@ -124,6 +144,17 @@ export function summarise(name: string, samples: RadioSample[], startedAt: numbe
   };
 }
 
+/** The best value of one metric and its cell, after this sample: a value only beats a strictly lower one. */
+function better(best: Best, sample: RadioSample, m: 'rsrp' | 'sinr'): Best {
+  const cellKey = m === 'rsrp' ? 'rsrpCell' : 'sinrCell';
+  const value = sample[m];
+  const old = best[m];
+  const wins = value !== undefined && (old === undefined || value > old);
+  const v = wins ? value : old;
+  const c = wins ? sample.cell : best[cellKey];
+  return { ...(v === undefined ? {} : { [m]: v }), ...(c === undefined ? {} : { [cellKey]: c }) };
+}
+
 /** Where recordings are kept: the browser's own storage, so that two tabs with two modems share one list. */
 export interface RecordingStore { load(): Recording[]; save(list: Recording[]): void }
 
@@ -132,7 +163,10 @@ export function browserStore(storage: Storage | undefined = globalThis.localStor
     load() {
       try {
         const list = JSON.parse(storage?.getItem(RECORDINGS_KEY) ?? '[]');
-        return Array.isArray(list) ? list.filter((r) => r && typeof r.id === 'string' && typeof r.name === 'string') : [];
+        return Array.isArray(list)
+          ? list.filter((r) => r && typeof r.id === 'string' && typeof r.name === 'string')
+            .map((r) => (Array.isArray(r.cells) ? r : { ...r, cells: [] }))
+          : [];
       } catch {
         return [];
       }
@@ -171,7 +205,8 @@ export function recordingsCsv(list: Recording[]): string {
   return [head, ...rows].map((row) => row.map(csvCell).join(',')).join('\n') + '\n';
 }
 
-export interface Best { rsrp?: number; sinr?: number }
+/** The best values so far, each with the cell it came from. */
+export interface Best { rsrp?: number; sinr?: number; rsrpCell?: string; sinrCell?: string }
 export interface ActiveRecording { name: string; seconds: number; startedAt: number; samples: RadioSample[] }
 
 type Send = (command: string) => Promise<AtResponse>;
@@ -292,10 +327,7 @@ export class AntennaTester {
     this.inFlight = false;
     const sample = toSample(items, this.now());
     this.samples.value = [...this.samples.value, sample].slice(-POINT_MAX_SAMPLES);
-    this.best.value = {
-      rsrp: sample.rsrp === undefined ? this.best.value.rsrp : Math.max(sample.rsrp, this.best.value.rsrp ?? -Infinity),
-      sinr: sample.sinr === undefined ? this.best.value.sinr : Math.max(sample.sinr, this.best.value.sinr ?? -Infinity),
-    };
+    this.best.value = { ...better(this.best.value, sample, 'rsrp'), ...better(this.best.value, sample, 'sinr') };
     this.collect(sample);
     if (!this.paused.value) this.timer = setTimeout(() => void this.poll(), Math.max(0, POINT_INTERVAL_MS - (this.now() - began)));
   }
