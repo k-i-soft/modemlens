@@ -102,6 +102,8 @@ export interface Dashboard {
     items: BandItem[];
     nr?: BandItem[];
     otherActive?: string;
+    /** The one 4G band the modem is set to use, when it is set to exactly one. */
+    locked?: number;
     /** What this connection uses on a band, keyed "B20" or "n78". */
     live?: Record<string, BandLive>;
   };
@@ -338,6 +340,8 @@ export function buildDashboard(report: ScanReport, opts: DashboardOptions = {}):
   const bandNumbers = [...new Set(active === undefined ? enabled : [...enabled, active])].sort((a, b) => a - b);
   const bands: Dashboard['bands'] = { items: bandNumbers.map((band) => ({ band, active: band === active })) };
   if (nrNumbers.length > 0) bands.nr = nrNumbers.map((band) => ({ band, active: band === nrActive }));
+  const lteSet = lteList?.split(',').map(Number).filter((n) => Number.isInteger(n)) ?? [];
+  if (lteSet.length === 1) bands.locked = lteSet[0];
   if (reportedBand !== undefined && lteBand === undefined && !(nrReported !== undefined && nrNumbers.length > 0)) bands.otherActive = reportedBand;
 
   // ---- cell ----

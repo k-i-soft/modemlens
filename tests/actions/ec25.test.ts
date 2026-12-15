@@ -1,0 +1,58 @@
+import { describe, expect, test } from 'vitest';
+import type { AtResponse } from '../../src/at/engine';
+import { EC25_ACTIONS, EC25_PROFILE_ID, lteMaskOf, lockedBandOf } from '../../src/actions/ec25';
+import { buildWrite, isVerified } from '../../src/actions/ec200a';
+import { actionsFor } from '../../src/actions/profiles';
+import { availability } from '../../src/actions/rules';
+import type { ActionsState } from '../../src/actions/rules';
+
+const ok = (...lines: string[]): AtResponse => ({ command: 'x', status: 'ok', lines, durationMs: 1 });
+const band = EC25_ACTIONS.find((a) => a.id === 'lte-band')!;
+const ready: ActionsState = {
+  connected: true, imported: false, profileId: EC25_PROFILE_ID, firmware: 'EC25EUXGAR08A07M1G', scanning: false, busy: false,
+  sim: 'READY', radio: '1', usbMode: '0',
+};
+
+describe('EC25 LTE band lock', () => {
+  test('the EC25 offers the band lock and nothing else', () => {
+    expect(actionsFor(EC25_PROFILE_ID)).toBe(EC25_ACTIONS);
+    expect(EC25_ACTIONS.map((a) => a.id)).toEqual(['lte-band']);
+  });
+
+  test('all bands, or one band of the EC25-EUX, keeping 3G and acting at once', () => {
+    expect(band.choices.map((c) => c.label)).toEqual(['All bands', 'B1 only', 'B3 only', 'B7 only', 'B8 only', 'B20 only', 'B28 only', 'B38 only', 'B40 only', 'B41 only']);
+    expect(buildWrite(band, '0x1a0080800c5')).toBe('AT+QCFG="band",0x93,0x1a0080800c5,0x0,1');
+    expect(buildWrite(band, '0x4')).toBe('AT+QCFG="band",0x93,0x4,0x0,1');
+    expect(buildWrite(band, '0x40')).toBe('AT+QCFG="band",0x93,0x40,0x0,1');
+    expect(buildWrite(band, '0x10000000000')).toBe('AT+QCFG="band",0x93,0x10000000000,0x0,1');
+    expect(buildWrite(band, '0x2')).toBeNull();
+    expect(buildWrite(band, '0x4,0x0,1;+CFUN=0')).toBeNull();
+  });
+
+  test('not tested on the modem yet, so every write takes the second confirmation', () => {
+    expect(band.choices.every((c) => !isVerified(band, c.value))).toBe(true);
+    expect(band.needsRestart).toBe(false);
+  });
+
+  test('reads the LTE mask, in the form the choices use', () => {
+    expect(band.read!.parse(ok('+QCFG: "band",0x93,0x1a0080800c5,0x0'))).toBe('0x1a0080800c5');
+    expect(band.read!.parse(ok('+QCFG: "band",0x93,0x0000004,0x0'))).toBe('0x4');
+    expect(band.read!.parse(ok('+QCFG: "band",0x93,0X40,0x0'))).toBe('0x40');
+    expect(band.read!.parse({ ...ok(), status: 'error' })).toBeNull();
+  });
+
+  test('a mask with one band is a lock on that band', () => {
+    expect(lteMaskOf(3)).toBe('0x4');
+    expect(lockedBandOf('0x4')).toBe(3);
+    expect(lockedBandOf('0x1a0080800c5')).toBeUndefined();
+    expect(lockedBandOf(undefined)).toBeUndefined();
+  });
+
+  test('offered for the EC25-EUX only: other variants have other bands', () => {
+    expect(availability(band, ready, 'MacIntel')).toEqual({ enabled: true, hidden: false });
+    const other = availability(band, { ...ready, firmware: 'EC25AFAR05A04M4G' }, 'MacIntel');
+    expect(other.hidden).toBe(true);
+    expect(other.reason).toContain('EC25-EUX');
+    expect(availability(band, { ...ready, firmware: undefined }, 'MacIntel').enabled).toBe(false);
+  });
+});

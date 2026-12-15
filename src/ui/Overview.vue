@@ -32,12 +32,14 @@ const props = defineProps<{
   /** The modem's data counter, while the modem answers it. */
   traffic?: { totals: Counter | null; samples: Array<Sample | null>; running: boolean; paused: boolean };
   /** Pointing mode and saved recordings, for a modem whose profile reads the serving cell. */
+  /** The modem has a band lock that can be used now. */
+  bandLockable?: boolean;
   antennaTest?: {
     enabled: boolean; paused: boolean; samples: RadioSample[]; best: Best; recording: ActiveRecording | null;
     recordings: Recording[]; recordError: string | null; blocked?: string; sound: boolean; hideIdentifiers: boolean;
   };
 }>();
-defineEmits<{ (e: 'live', on: boolean): void; (e: 'antenna', event: AntennaTestEvent): void }>();
+defineEmits<{ (e: 'live', on: boolean): void; (e: 'antenna', event: AntennaTestEvent): void; (e: 'lock', band: number): void; (e: 'unlock'): void }>();
 
 const hasSim = computed(() => Object.keys(props.dashboard.sim).length > 0);
 const hasDevice = computed(() => Object.keys(props.dashboard.device).length > 0);
@@ -61,7 +63,7 @@ const hasDevice = computed(() => Object.keys(props.dashboard.device).length > 0)
       />
     </div>
 
-    <BandStrip :bands="dashboard.bands" />
+    <BandStrip :bands="dashboard.bands" :lockable="bandLockable" @lock="$emit('lock', $event)" @unlock="$emit('unlock')" />
 
     <!-- Related panels side by side; a panel without its partner takes the full width. -->
     <div class="pairs">

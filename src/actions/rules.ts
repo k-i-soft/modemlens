@@ -14,6 +14,8 @@ export interface ActionsState {
   sim: string | null;
   radio: string | null;
   usbMode: string | null;
+  /** The firmware the scan read, for actions that fit one variant. */
+  firmware?: string;
 }
 
 export interface Availability {
@@ -45,6 +47,10 @@ export function sessionBlock(state: ActionsState): string | undefined {
 export function availability(action: ActionDefinition, state: ActionsState, platform: string, value?: string): Availability {
   const block = sessionBlock(state);
   if (block) return blocked(block);
+  if (action.firmware) {
+    if (state.firmware === undefined) return blocked('The firmware could not be read, so this stays off.');
+    if (!state.firmware.toUpperCase().startsWith(action.firmware.prefix)) return hidden(`Only for the ${action.firmware.variant}: other variants need other values.`);
+  }
   if (action.id === 'usb-mode' && value === RNDIS_USB_MODE && /mac/i.test(platform)) return hidden(RNDIS_ON_MAC);
   if (action.needsNetworkUsbMode) {
     if (state.usbMode === null) return blocked('The USB mode could not be read, so this stays off.');

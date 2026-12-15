@@ -2,7 +2,7 @@ import type { AtResponse } from '../at/engine';
 
 export type ActionId =
   | 'apn' | 'data' | 'data-context' | 'app-data' | 'radio' | 'usb-mode' | 'nat' | 'network-mode' | 'lte-mode'
-  | 'psm' | 'edrx' | 'roaming' | 'time-zone' | 'restart' | 'data-path' | 'eth-address';
+  | 'psm' | 'edrx' | 'roaming' | 'time-zone' | 'restart' | 'data-path' | 'eth-address' | 'lte-band';
 
 /** How an action is operated: pick from fixed values, type an APN, or just trigger it. */
 export type ActionKind = 'choice' | 'apn' | 'trigger';
@@ -61,6 +61,8 @@ export interface ActionDefinition {
   needsNetworkUsbMode?: boolean;
   /** Said after a confirmed change, when there is a next step to take. */
   afterSuccess?: string;
+  /** Only for the firmware that starts so: the choices fit that variant alone. */
+  firmware?: { prefix: string; variant: string };
   /** Names for read values that are not one of the choices. */
   valueLabels?: Record<string, string>;
 }

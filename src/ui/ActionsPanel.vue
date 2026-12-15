@@ -25,7 +25,11 @@ const props = withDefaults(defineProps<{
   begin: () => boolean;
   end: () => void;
   platform?: string;
-}>(), { profileId: undefined, modemKey: undefined, hideIdentifiers: false, platform: () => navigator.platform });
+  /** The firmware the scan read, for settings that fit one variant. */
+  firmware?: string;
+  /** A setting picked elsewhere (the lock in the Bands row): opens its confirm step, sends nothing. */
+  request?: { id: ActionId; value: string; seq: number };
+}>(), { profileId: undefined, modemKey: undefined, hideIdentifiers: false, platform: () => navigator.platform, firmware: undefined, request: undefined });
 
 const emit = defineEmits<{
   (e: 'restarted'): void;
@@ -45,7 +49,7 @@ interface Pending {
 const ACTION_HELP: Record<ActionId, GlossaryTerm> = {
   apn: 'APN', data: 'Host connection', 'data-context': 'Data connection', 'app-data': 'Modem data', radio: 'Radio', 'usb-mode': 'USB mode', nat: 'NAT',
   'network-mode': 'Network mode', 'lte-mode': 'LTE mode', psm: 'PSM', edrx: 'eDRX', roaming: 'Roaming', 'time-zone': 'Automatic time zone', restart: 'Restart',
-  'data-path': 'Data path', 'eth-address': 'Ethernet address',
+  'data-path': 'Data path', 'eth-address': 'Ethernet address', 'lte-band': 'LTE band lock',
 };
 /** Allowed values that have an explanation of their own, by the action definitions' labels. */
 const CHOICE_HELP = new Map<string, GlossaryTerm>([
@@ -71,6 +75,7 @@ const state = computed<ActionsState>(() => ({
   connected: props.connected,
   imported: props.imported,
   profileId: props.profileId,
+  firmware: props.firmware,
   scanning: props.scanning,
   busy: reading.value || acting.value,
   sim: readings.value.sim,
@@ -162,6 +167,18 @@ function pick(action: ActionDefinition, value: string, restoring = false): void 
   last.value = null;
   pending.value = { action, value, stage: 'confirm', armedAt: 0, restoring };
 }
+
+// A request waits until the setting can be used (the current values are being read at first).
+let handledRequest = 0;
+watch([() => props.request?.seq, state], () => {
+  const r = props.request;
+  if (!r || r.seq === handledRequest) return;
+  const action = actionsFor(props.profileId).find((a) => a.id === r.id);
+  if (!action || !action.choices.some((c) => c.value === r.value)) { handledRequest = r.seq; return; }
+  if (!availability(action, state.value, props.platform, r.value).enabled) return;
+  handledRequest = r.seq;
+  pick(action, r.value);
+}, { immediate: true });
 
 function pickApn(action: ActionDefinition): void {
   const problem = apnProblem(apnText.value);

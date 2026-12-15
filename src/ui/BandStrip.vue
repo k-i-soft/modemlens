@@ -5,7 +5,12 @@ import BandDetails from './BandDetails.vue';
 import { bandSummary } from './bands';
 import type { BandTech } from './bands';
 
-const props = defineProps<{ bands: Dashboard['bands'] }>();
+const props = defineProps<{
+  bands: Dashboard['bands'];
+  /** The modem has a band lock that can be used now. */
+  lockable?: boolean;
+}>();
+const emit = defineEmits<{ (e: 'lock', band: number): void; (e: 'unlock'): void }>();
 
 const name = (tech: BandTech, b: BandItem): string => `${tech === 'lte' ? 'B' : 'n'}${b.band}`;
 const liveOf = (tech: BandTech, b: BandItem) => props.bands.live?.[name(tech, b)];
@@ -29,6 +34,26 @@ const liveOf = (tech: BandTech, b: BandItem) => props.bands.live?.[name(tech, b)
             </template>
             <BandDetails tech="lte" :band="b.band" :active="b.active" :live="liveOf('lte', b)" />
           </HelpTip>
+          <button
+            v-if="lockable && bands.locked === b.band"
+            type="button"
+            class="lock locked"
+            :aria-label="`B${b.band} is locked: let the modem use all bands`"
+            :title="`B${b.band} is locked. Click to let the modem use all bands again.`"
+            @click="emit('unlock')"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>
+          </button>
+          <button
+            v-else-if="lockable && bands.locked === undefined"
+            type="button"
+            class="lock"
+            :aria-label="`Keep the modem on B${b.band}`"
+            :title="`Keep the modem on B${b.band}, also after a restart`"
+            @click="emit('lock', b.band)"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 4.9-.7" /></svg>
+          </button>
         </li>
         <li v-if="bands.otherActive" class="mono active"><span class="chip">{{ bands.otherActive }}<span class="on">active</span><HelpTip term="Active band" /></span></li>
       </ul>
@@ -74,6 +99,25 @@ li {
   border-radius: 6px;
 }
 li:hover { box-shadow: inset 0 0 0 1px var(--ink-3); }
+li { display: inline-flex; align-items: center; }
+.lock {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 0.2rem;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  opacity: 0.45;
+  cursor: pointer;
+}
+.lock:hover, .lock:focus-visible { opacity: 1; }
+.lock.locked { opacity: 1; }
+.lock svg { width: 0.85rem; height: 0.85rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.lock.locked svg rect { fill: currentColor; }
 .chip { display: inline-flex; align-items: center; padding: 0.2rem 0.6rem; }
 li.active { color: var(--accent-ink); background: var(--accent); box-shadow: none; font-weight: 600; }
 li.carrier { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--accent); }

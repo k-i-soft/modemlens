@@ -6,6 +6,7 @@ import { ASR_ACTIONS, ASR_PROFILE_ID } from '../../src/actions/asr';
 import { actionsFor } from '../../src/actions/profiles';
 import { SIM7000_ACTIONS, SIM7000_PROFILE_ID, parseEdrx } from '../../src/actions/sim7000';
 import { RM520N_ACTIONS, RM520N_PROFILE_ID, parseMpdnRule } from '../../src/actions/rm520n';
+import { EC25_ACTIONS, EC25_PROFILE_ID } from '../../src/actions/ec25';
 import { ACTIONS, SIM_READ, actionById, apnProblem, apnValue, buildWrite, buildWrites, isVerified, valueLabel } from '../../src/actions/ec200a';
 
 const action = (id: string) => actionById(id)!;
@@ -166,7 +167,8 @@ describe('actions per profile', () => {
   test('the ASR stick has its own', () => expect(actionsFor(ASR_PROFILE_ID)).toBe(ASR_ACTIONS));
   test('the SIM7000 has its own', () => expect(actionsFor(SIM7000_PROFILE_ID)).toBe(SIM7000_ACTIONS));
   test('the RM520N-GL has its own', () => expect(actionsFor(RM520N_PROFILE_ID)).toBe(RM520N_ACTIONS));
-  test.each(['quectel-ec25', 'quectel-eg800', 'nothing', undefined])('%s has none', (id) => {
+  test('the EC25 has its band lock', () => expect(actionsFor(EC25_PROFILE_ID)).toBe(EC25_ACTIONS));
+  test.each(['quectel-eg800', 'nothing', undefined])('%s has none', (id) => {
     expect(actionsFor(id)).toEqual([]);
   });
 });
@@ -351,7 +353,10 @@ describe('RM520N-GL definitions', () => {
 
 describe('never exposed', () => {
   const FORBIDDEN = ['band', 'usbid', 'usbmanufacturer', 'usbnetmac', 'imeilock', 'fota', 'poweroffdefault', 'qnwlock', 'prtpara', 'mbncfg', 'cbandcfg'];
-  const sources = ['src/actions', 'src/tools'].flatMap((dir) => readdirSync(dir).map((f) => readFileSync(join(dir, f), 'utf8')));
+  // The EC25 band lock is the one place a band may be written: Istvan asked for it on 2026-12-15.
+  const BAND_LOCK_SOURCE = 'src/actions/ec25.ts';
+  const sources = ['src/actions', 'src/tools'].flatMap((dir) => readdirSync(dir).map((f) => join(dir, f)))
+    .filter((f) => f !== BAND_LOCK_SOURCE).map((f) => readFileSync(f, 'utf8').replaceAll("'lte-band'", "''"));
   const texts = [
     ...[...ACTIONS, ...ASR_ACTIONS, ...SIM7000_ACTIONS, ...RM520N_ACTIONS].flatMap((a) => [a.label, a.summary, a.warning, a.read?.command ?? '', ...a.choices.flatMap((c) => [c.label, c.command, c.warning ?? ''])]),
     ...sources,
@@ -360,5 +365,12 @@ describe('never exposed', () => {
   test.each(FORBIDDEN)('%s appears nowhere in the definitions or their source', (word) => {
     expect(sources.length).toBeGreaterThan(0);
     for (const t of texts) expect(t).not.toContain(word);
+  });
+
+  test('the band lock writes only the band setting, and nothing else forbidden', () => {
+    const lock = EC25_ACTIONS.find((a) => a.id === 'lte-band')!;
+    for (const c of lock.choices) expect(c.command).toMatch(/^AT\+QCFG="band",0x93,0x[0-9a-f]+,0x0,1$/);
+    const own = [...EC25_ACTIONS.flatMap((a) => [a.label, a.summary, a.warning, ...a.choices.map((c) => c.command)]), readFileSync(BAND_LOCK_SOURCE, 'utf8')].map((t) => t.toLowerCase());
+    for (const word of FORBIDDEN.filter((w) => w !== 'band')) for (const t of own) expect(t, word).not.toContain(word);
   });
 });

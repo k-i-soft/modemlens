@@ -36,6 +36,10 @@ import { importWebCapture } from './web/importReport';
 import { downloadText } from './ui/download';
 import { buildDashboard } from './ui/dashboard';
 import { loadNetworkNames } from './ui/networkNames';
+import { actionsFor } from './actions/profiles';
+import { availability } from './actions/rules';
+import { lteMaskOf } from './actions/ec25';
+import type { ActionId } from './actions/types';
 import { COMPANY_IMPRINT_URL, COMPANY_PRIVACY_URL, COMPANY_URL, DONATE_URL } from './config';
 import { LiveSignal, liveReadFor } from './ui/liveSignal';
 import { AntennaTester, browserStore, previousWithCell, recordingsCsv, sampleEntries } from './ui/antennaTest';
@@ -187,6 +191,25 @@ function syncMeta(): void {
 const dashboard = computed(() =>
   buildDashboard(mergeOverlay({ ...reportMeta.value, items: items.value }, overlay.value), { hideIdentifiers: hideIdentifiers.value }),
 );
+// The lock in the Bands row only opens the band lock's confirm step in the Actions tab: writes go out from there alone.
+const bandLockAction = computed(() => actionsFor(reportMeta.value.profile?.id).find((a) => a.id === 'lte-band'));
+const bandLockable = computed(() => {
+  const action = bandLockAction.value;
+  if (!action) return false;
+  return availability(action, {
+    connected: connected.value, imported: imported.value !== null, profileId: reportMeta.value.profile?.id,
+    firmware: dashboard.value.identity.firmware, scanning: running.value, busy: false, sim: null, radio: null, usbMode: null,
+  }, navigator.platform).enabled;
+});
+const actionRequest = ref<{ id: ActionId; value: string; seq: number } | undefined>();
+function requestBandLock(value: string | undefined): void {
+  if (value === undefined) return;
+  actionRequest.value = { id: 'lte-band', value, seq: (actionRequest.value?.seq ?? 0) + 1 };
+  tab.value = 'actions';
+}
+const onBandLock = (band: number): void => requestBandLock(lteMaskOf(band));
+const onBandUnlock = (): void => requestBandLock(bandLockAction.value?.choices.find((c) => c.label === 'All bands')?.value);
+
 // The network names load once a network code is known, not with the first page.
 watch(() => dashboard.value.cell.some((r) => r.key === 'plmn'), (known) => { if (known) void loadNetworkNames(); }, { immediate: true });
 const hasResults = computed(() => items.value.length > 0);
@@ -792,8 +815,11 @@ onBeforeUnmount(() => {
         :live-command="liveRead.command"
         :traffic="trafficView"
         :antenna-test="antennaTestView"
+        :band-lockable="bandLockable"
         @live="toggleLive"
         @antenna="onAntennaTest"
+        @lock="onBandLock"
+        @unlock="onBandUnlock"
       />
       <Diagnostics
         v-show="tab === 'diagnostics'"
@@ -831,6 +857,8 @@ onBeforeUnmount(() => {
         :send="actionSend"
         :begin="beginAction"
         :end="endAction"
+        :firmware="dashboard.identity.firmware"
+        :request="actionRequest"
         @restarted="onRestarted"
         @confirmed="refreshAfterAction"
       />

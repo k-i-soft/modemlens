@@ -19,7 +19,7 @@ describe('rule 1: only the EC200A on a live connection', () => {
     expect(check(id)).toEqual({ enabled: true, hidden: false });
   });
   test.each(ALL)('%s is off for another modem', (id) => {
-    const a = check(id, { profileId: 'quectel-ec25' });
+    const a = check(id, { profileId: 'quectel-eg800' });
     expect(a.enabled).toBe(false);
     expect(a.reason).toBe('Settings are not available for this modem model. The tools below work on any modem that knows their commands.');
   });

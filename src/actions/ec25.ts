@@ -1,0 +1,50 @@
+import { capture } from './ec200a';
+import type { ActionChoice, ActionDefinition } from './types';
+
+export const EC25_PROFILE_ID = 'quectel-ec25';
+
+/** The EC25-EUX as it ships: GSM/WCDMA mask, LTE mask (B1 3 7 8 20 28 38 40 41), TD-SCDMA mask. Read from a real module. */
+const EUX = { gw: '0x93', lte: '0x1a0080800c5', tds: '0x0', bands: [1, 3, 7, 8, 20, 28, 38, 40, 41] };
+
+/** Bit n-1 of the LTE mask is band n. */
+export function lteMaskOf(band: number): string {
+  return `0x${(1n << BigInt(band - 1)).toString(16)}`;
+}
+
+/** The band a mask allows when it allows exactly one, else undefined. */
+export function lockedBandOf(mask: string | undefined): number | undefined {
+  if (mask === undefined || !/^0x[0-9a-f]+$/i.test(mask)) return undefined;
+  const bits = BigInt(mask);
+  if (bits === 0n || (bits & (bits - 1n)) !== 0n) return undefined;
+  return bits.toString(2).length;
+}
+
+/** The LTE mask of AT+QCFG="band", without leading zeros, as the choices write it. */
+function parseLteMask(r: Parameters<NonNullable<ActionDefinition['read']>['parse']>[0]): string | null {
+  const hex = capture(r, /^\+QCFG:\s*"?band"?\s*,\s*0x[0-9a-f]+\s*,\s*0x([0-9a-f]+)/i);
+  return hex === null ? null : `0x${BigInt(`0x${hex}`).toString(16)}`;
+}
+
+// 3G stays allowed in every choice, so a band that disappears leaves the modem on 3G, not without service.
+const write = (lte: string): string => `AT+QCFG="band",${EUX.gw},${lte},${EUX.tds},1`;
+
+const choices: ActionChoice[] = [
+  { value: EUX.lte, label: 'All bands', command: write(EUX.lte), warning: 'The modem may use every 4G band again, as delivered.' },
+  ...EUX.bands.map((band): ActionChoice => ({ value: lteMaskOf(band), label: `B${band} only`, command: write(lteMaskOf(band)) })),
+];
+
+export const EC25_ACTIONS: ActionDefinition[] = [
+  {
+    id: 'lte-band',
+    kind: 'choice',
+    label: 'LTE band lock',
+    summary: 'Keeps the modem on one 4G band, or lets it use all of them.',
+    read: { command: 'AT+QCFG="band"', parse: parseLteMask },
+    choices,
+    needsRestart: false,
+    verified: false,
+    warning: 'The modem keeps this band, also after a restart, until it is set back to all bands. Where the band is gone, it falls back to 3G.',
+    firmware: { prefix: 'EC25EUX', variant: 'EC25-EUX' },
+    valueLabels: {},
+  },
+];

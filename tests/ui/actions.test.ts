@@ -528,7 +528,7 @@ describe('ActionsPanel', () => {
   }
 
   test.each([
-    [{ profileId: 'quectel-ec25' }, 'not available for this modem'],
+    [{ profileId: 'quectel-eg800' }, 'not available for this modem'],
     [{ connected: false }, 'need a connected modem'],
     [{ imported: true, connected: false }, 'imported from a file'],
   ])('%j: the tab says why and shows no settings', async (props, reason) => {
