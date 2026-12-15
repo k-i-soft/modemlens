@@ -186,6 +186,15 @@ function pickApn(action: ActionDefinition): void {
   if (!problem) pick(action, apnValue(apnType.value, apnText.value));
 }
 
+/** The reset of a set APN: none at all, of the same address type, so the network gives the subscription's own. */
+function apnReset(action: ActionDefinition): string | null {
+  const now = current(action.id);
+  if (now === null) return null;
+  const { type, apn } = splitApnValue(now);
+  if (apn === '') return null;
+  return apnValue((APN_TYPES as readonly string[]).includes(type) ? type : 'IPV4V6', '');
+}
+
 function pickRestart(): void {
   const restart = actions.value.find((a) => a.id === 'restart');
   if (restart) pick(restart, restart.choices[0].value);
@@ -285,6 +294,7 @@ function toneOf(outcome: ActionOutcome): string {
             </select>
             <input v-model="apnText" type="text" aria-label="New APN" placeholder="New APN" autocomplete="off" spellcheck="false" maxlength="64" :disabled="!row.availability.enabled" @input="apnError = ''" />
             <button type="submit" :disabled="!row.availability.enabled || !apnText">Review</button>
+            <button type="button" :disabled="!row.availability.enabled || apnReset(row.action) === null" @click="pick(row.action, apnReset(row.action)!)">Let the network choose</button>
           </form>
           <div v-else class="row">
             <button type="button" :disabled="!row.availability.enabled" @click="pick(row.action, row.choices[0].value)">{{ row.action.label }}</button>

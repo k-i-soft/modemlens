@@ -92,3 +92,29 @@ describe('band lock in the Bands row', () => {
     expect(w.findAll('button.lock')).toHaveLength(0);
   });
 });
+
+describe('APN reset in the Actions tab', () => {
+  const withApn = (apn: string): ActionSend => vi.fn(async (command: string) => ({
+    command, status: 'ok' as const, durationMs: 1,
+    lines: command === 'AT+CGDCONT?' ? [`+CGDCONT: 1,"IP","${apn}","0.0.0.0",0,0,0,0`] : command === 'AT+CPIN?' ? ['+CPIN: READY'] : [],
+  }));
+
+  test('"Let the network choose" opens the confirm step for an empty APN of the same type', async () => {
+    const send = withApn('internet');
+    const w = panel({ send });
+    await flushPromises();
+    const reset = w.find('[data-action="apn"]').findAll('button').find((b) => b.text() === 'Let the network choose')!;
+    expect(reset.attributes('disabled')).toBeUndefined();
+    await reset.trigger('click');
+    const confirm = w.find('[aria-label="Confirm APN"]');
+    expect(confirm.text()).toContain('AT+CGDCONT=1,"IP",""');
+    expect((send as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0])).not.toContain('AT+CGDCONT=1,"IP",""');
+  });
+
+  test('with no APN set, there is nothing to reset', async () => {
+    const w = panel({ send: withApn('') });
+    await flushPromises();
+    const reset = w.find('[data-action="apn"]').findAll('button').find((b) => b.text() === 'Let the network choose')!;
+    expect(reset.attributes('disabled')).toBeDefined();
+  });
+});

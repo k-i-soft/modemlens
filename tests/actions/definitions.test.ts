@@ -51,8 +51,12 @@ describe('APN validation', () => {
     expect(apnProblem(apn)).toBeUndefined();
   });
 
+  test('empty is not a typed APN, only the reset that lets the network choose', () => {
+    expect(apnProblem('')).toBeDefined();
+    expect(buildWrite(action('apn'), apnValue('IP', ''))).toBe('AT+CGDCONT=1,"IP",""');
+  });
+
   test.each([
-    ['empty', ''],
     ['too long', 'x'.repeat(64)],
     ['double quote', 'a"b'],
     ['single quote', "a'b"],

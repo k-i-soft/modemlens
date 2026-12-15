@@ -1,6 +1,7 @@
 import { capture } from './ec200a';
 import type { ActionChoice, ActionDefinition } from './types';
-import { SLOW_WRITE_MS } from './ec200a';
+import { ACTIONS, SLOW_WRITE_MS } from './ec200a';
+import type { ActionId } from './types';
 
 export const EC25_PROFILE_ID = 'quectel-ec25';
 
@@ -36,21 +37,64 @@ const choices: ActionChoice[] = [
   ...EUX.bands.map((band): ActionChoice => ({ value: lteMaskOf(band), label: `B${band} only`, command: write(lteMaskOf(band)) })),
 ];
 
+/** An EC200A setting whose command the EC25 shares. Not yet tried on an EC25, so every value takes the second confirmation. */
+function shared(id: ActionId, own: Partial<ActionDefinition> = {}): ActionDefinition {
+  const a = ACTIONS.find((x) => x.id === id)!;
+  return { ...a, verified: false, choices: a.choices.map((c) => ({ ...c, verified: false })), ...own };
+}
+
+const roaming = shared('roaming');
+
+const lteBand: ActionDefinition = {
+  id: 'lte-band',
+  kind: 'choice',
+  label: 'LTE band lock',
+  summary: 'Keeps the modem on one 4G band, or lets it use all of them.',
+  read: { command: 'AT+QCFG="band"', parse: parseLteMask },
+  choices,
+  needsRestart: false,
+  // Tested on an EC25-EUX (EC25EUXGAR08A07M1G) on 2026-12-15: B3 only moved it to band 3, All bands set it back.
+  verified: true,
+  warning: 'The modem keeps this band, also after a restart, until it is set back to all bands. Where the band is gone, it falls back to 3G.',
+  firmware: { prefix: 'EC25EUX', variant: 'EC25-EUX' },
+  valueLabels: {},
+};
+
 export const EC25_ACTIONS: ActionDefinition[] = [
+  // The EC25 attaches to 4G with this APN, so a new one counts from the next network search.
+  shared('apn', { afterSuccess: 'Search for a network or restart the modem for the new APN to be used.' }),
+  shared('radio'),
   {
-    id: 'lte-band',
+    id: 'usb-mode',
     kind: 'choice',
-    label: 'LTE band lock',
-    summary: 'Keeps the modem on one 4G band, or lets it use all of them.',
-    read: { command: 'AT+QCFG="band"', parse: parseLteMask },
-    choices,
-    needsRestart: false,
-    // Tested on an EC25-EUX (EC25EUXGAR08A07M1G) on 2026-12-15: B3 only moved it to band 3, All bands set it back.
-    verified: true,
-    warning: 'The modem keeps this band, also after a restart, until it is set back to all bands. Where the band is gone, it falls back to 3G.',
-    firmware: { prefix: 'EC25EUX', variant: 'EC25-EUX' },
-    valueLabels: {},
+    label: 'USB mode',
+    summary: 'How the modem presents its network connection to the computer.',
+    read: { command: 'AT+QCFG="usbnet"', parse: (r) => capture(r, /^\+QCFG:\s*"?usbnet"?\s*,\s*(\d+)/i) },
+    choices: [
+      {
+        value: '0',
+        label: 'QMI (as delivered)',
+        command: 'AT+QCFG="usbnet",0',
+        verified: false,
+        warning: 'Takes effect after a restart. A Mac has no driver for QMI, so the modem then gives this computer no network connection.',
+      },
+      {
+        value: '1',
+        label: 'ECM',
+        command: 'AT+QCFG="usbnet",1',
+        verified: false,
+        warning: 'Takes effect after a restart. The modem then appears as a network adapter on a Mac or Linux computer, and the computer may start using it for internet traffic.',
+        afterSuccess: 'Restart the modem below. Afterwards it should show up as a network adapter.',
+      },
+    ],
+    needsRestart: true,
+    verified: false,
+    warning: '',
   },
+  shared('network-mode'),
+  lteBand,
+  { ...roaming, choices: [...roaming.choices, { value: '255', label: 'Automatic', command: 'AT+QCFG="roamservice",255,1', verified: false }] },
+  shared('time-zone'),
   {
     id: 'network-search',
     kind: 'command',

@@ -218,7 +218,8 @@ export function actionById(id: string): ActionDefinition | undefined {
 export function buildWrite(action: ActionDefinition, value: string): string | null {
   if (action.kind === 'apn') {
     const { type, apn } = splitApnValue(value);
-    if (!(APN_TYPES as readonly string[]).includes(type) || apnProblem(apn) !== undefined) return null;
+    // An empty APN is the reset: the network then gives the subscription's own. It is never typed.
+    if (!(APN_TYPES as readonly string[]).includes(type) || (apn !== '' && apnProblem(apn) !== undefined)) return null;
     return `AT+CGDCONT=1,"${type}","${apn}"`;
   }
   return action.choices.find((c) => c.value === value)?.command ?? null;
@@ -233,6 +234,7 @@ export function buildWrites(action: ActionDefinition, value: string): string[] |
 }
 
 export function isVerified(action: ActionDefinition, value: string): boolean {
+  if (action.kind === 'apn' && splitApnValue(value).apn === '') return false;
   return action.choices.find((c) => c.value === value)?.verified ?? action.verified;
 }
 

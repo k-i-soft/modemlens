@@ -687,12 +687,12 @@ describe('ActionsPanel', () => {
 
   test('a previous value that is not writable is not offered back', async () => {
     const { send } = modem({
-      'AT+CGDCONT?': ['+CGDCONT: 1,"IP",""'],
+      'AT+CGDCONT?': ['+CGDCONT: 1,"PPP","old"'],
       'AT+CGDCONT=1,"IP","new"': [],
     });
     const w = panel(send);
     await flushPromises();
-    expect(row(w, 'apn').find('.value').text()).toBe('No APN (IP)');
+    expect(row(w, 'apn').find('.value').text()).toBe('old (PPP)');
     await row(w, 'apn').find('input').setValue('new');
     await row(w, 'apn').find('form').trigger('submit');
     await rowBtn(w, 'apn', 'Confirm')!.trigger('click');

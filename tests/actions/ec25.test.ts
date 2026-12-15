@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { AtResponse } from '../../src/at/engine';
 import { EC25_ACTIONS, EC25_PROFILE_ID, lteMaskOf, lockedBandOf } from '../../src/actions/ec25';
-import { buildWrite, isVerified } from '../../src/actions/ec200a';
+import { ACTIONS, apnValue, buildWrite, isVerified } from '../../src/actions/ec200a';
 import { actionsFor } from '../../src/actions/profiles';
 import { availability } from '../../src/actions/rules';
 import type { ActionsState } from '../../src/actions/rules';
@@ -14,9 +14,9 @@ const ready: ActionsState = {
 };
 
 describe('EC25 LTE band lock', () => {
-  test('the EC25 offers the band lock, a new network search and a restart', () => {
+  test('the EC25 offers the settings it shares with the EC200A, its USB mode, the band lock, a network search and a restart', () => {
     expect(actionsFor(EC25_PROFILE_ID)).toBe(EC25_ACTIONS);
-    expect(EC25_ACTIONS.map((a) => a.id)).toEqual(['lte-band', 'network-search', 'restart']);
+    expect(EC25_ACTIONS.map((a) => a.id)).toEqual(['apn', 'radio', 'usb-mode', 'network-mode', 'lte-band', 'roaming', 'time-zone', 'network-search', 'restart']);
   });
 
   test('all bands, or one band of the EC25-EUX, keeping 3G and acting at once', () => {
@@ -86,5 +86,60 @@ describe('EC25 network search and restart', () => {
   test('tested on an EC25-EUX, so one confirmation is enough', () => {
     expect(isVerified(search, search.choices[0].value)).toBe(true);
     expect(isVerified(restart, restart.choices[0].value)).toBe(true);
+  });
+});
+
+describe('EC25 settings shared with the EC200A', () => {
+  const of = (id: string) => EC25_ACTIONS.find((a) => a.id === id)!;
+  const ec200a = (id: string) => ACTIONS.find((a) => a.id === id)!;
+
+  test.each(['radio', 'network-mode', 'time-zone'])('%s sends what it sends on the EC200A', (id) => {
+    expect(of(id).choices.map((c) => c.command)).toEqual(ec200a(id).choices.map((c) => c.command));
+    expect(of(id).read!.command).toBe(ec200a(id).read!.command);
+  });
+
+  test('roaming also knows the automatic setting the EC25 ships with', () => {
+    const roaming = of('roaming');
+    expect(roaming.choices.map((c) => [c.label, c.command])).toEqual([
+      ['Off', 'AT+QCFG="roamservice",1,1'], ['On', 'AT+QCFG="roamservice",2,1'], ['Automatic', 'AT+QCFG="roamservice",255,1'],
+    ]);
+    expect(roaming.read!.parse(ok('+QCFG: "roamservice",255'))).toBe('255');
+  });
+
+  test('the USB mode offers QMI as delivered and ECM, which a Mac can use', () => {
+    const usb = of('usb-mode');
+    expect(usb.choices.map((c) => [c.label, c.command])).toEqual([['QMI (as delivered)', 'AT+QCFG="usbnet",0'], ['ECM', 'AT+QCFG="usbnet",1']]);
+    expect(usb.needsRestart).toBe(true);
+  });
+
+  test('the APN is written as on the EC200A', () => {
+    expect(buildWrite(of('apn'), apnValue('IP', 'internet'))).toBe('AT+CGDCONT=1,"IP","internet"');
+  });
+
+  test('none of them is tested on an EC25 yet, so each takes the second confirmation', () => {
+    for (const id of ['apn', 'radio', 'usb-mode', 'network-mode', 'roaming', 'time-zone']) {
+      const a = of(id);
+      const values = a.kind === 'apn' ? [apnValue('IP', 'internet'), apnValue('IP', '')] : a.choices.map((c) => c.value);
+      for (const v of values) expect(isVerified(a, v), `${id} ${v}`).toBe(false);
+    }
+  });
+
+  test('the EC200A keeps its own settings unchanged', () => {
+    expect(isVerified(ec200a('apn'), apnValue('IP', 'internet'))).toBe(true);
+    expect(ec200a('roaming').choices).toHaveLength(2);
+  });
+});
+
+describe('APN reset: let the network choose', () => {
+  test('an empty APN is written only as the reset, never typed', () => {
+    for (const apn of [ACTIONS.find((a) => a.id === 'apn')!, EC25_ACTIONS.find((a) => a.id === 'apn')!]) {
+      expect(buildWrite(apn, apnValue('IPV4V6', ''))).toBe('AT+CGDCONT=1,"IPV4V6",""');
+      expect(buildWrite(apn, apnValue('IPV4V6', 'a b'))).toBeNull();
+      expect(buildWrite(apn, apnValue('PPP', ''))).toBeNull();
+    }
+  });
+
+  test('not tested on any modem yet, so it takes the second confirmation everywhere', () => {
+    expect(isVerified(ACTIONS.find((a) => a.id === 'apn')!, apnValue('IP', ''))).toBe(false);
   });
 });
