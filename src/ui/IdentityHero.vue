@@ -31,6 +31,7 @@ const badge = computed(() => {
 
     <div class="status">
       <p v-if="network" class="network" :data-tone="network.tone"><span class="dot" aria-hidden="true" />{{ network.word }}</p>
+      <p v-if="network?.detail" class="network-detail">{{ network.detail }}</p>
       <ul v-if="chips.length" class="chips">
         <li v-for="c in chips" :key="c.key" :data-tone="c.tone">
           <span class="k">{{ c.label }}</span><span class="v">{{ c.value }}</span>
@@ -74,6 +75,7 @@ const badge = computed(() => {
   letter-spacing: -0.015em;
   line-height: 1.2;
 }
+.network-detail { margin: 0.4rem 0 0; max-width: 40rem; font-size: 0.9rem; color: var(--ink-2); }
 .dot { flex: none; width: 0.68em; height: 0.68em; background: var(--tone); border-radius: 50%; box-shadow: 0 0 0 0.22em color-mix(in srgb, var(--tone) 22%, transparent); }
 .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.75rem 1rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 .chips li { display: flex; flex-direction: column; min-width: 0; padding-left: 0.65rem; border-left: 2px solid var(--tone); }

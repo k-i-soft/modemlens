@@ -4,6 +4,7 @@ import { buildSummary, LIMITED_ACCESS, NO_SIM, parseResponse, WEB_PARSER_NAMES }
 import type { Field } from '../parse';
 import { RX_PATHS } from '../parse/quectel';
 import { networkOf } from './networkNames';
+import type { Network } from './networkNames';
 
 export type Metric = 'rsrp' | 'rsrq' | 'sinr' | 'rssi';
 export type Rating = 'excellent' | 'good' | 'fair' | 'poor';
@@ -93,7 +94,8 @@ export interface Dashboard {
     manufacturer?: string; model?: string; firmware?: string; imei?: string; usb?: string;
     profileId?: string; profileLabel?: string; verified?: boolean;
   };
-  network?: { word: string; tone: Tone };
+  /** detail: why, when the word alone leaves it open (limited service). */
+  network?: { word: string; tone: Tone; detail?: string };
   /** Left out without service, with the radio off, or when no answer names the technology. */
   generation?: Generation;
   chips: Chip[];
@@ -206,6 +208,19 @@ function withCarrierSignal(carriers: Carrier[], values: SignalValue[]): Carrier[
   });
 }
 
+/** The SIM's own network, from the first digits of its IMSI: MNCs have two or three digits. */
+function simNetwork(imsi: string | undefined): Network | undefined {
+  if (!imsi || !/^\d{6,}/.test(imsi)) return undefined;
+  return networkOf(imsi.slice(0, 6)) ?? networkOf(imsi.slice(0, 5));
+}
+
+function limitedDetail(host: Network | undefined, home: Network | undefined): string {
+  if (!host) return 'The modem found a cell but may not register on it.';
+  if (home?.name === host.name) return `The modem is on ${host.name} but may not register there.`;
+  if (!home) return `The modem is on ${host.name}, where this SIM may not register.`;
+  return `The modem is on ${host.name}, where this ${home.name} SIM may not register, and found no ${home.name} cell here.`;
+}
+
 function networkStatus(registration: string | undefined): Dashboard['network'] {
   if (!registration) return undefined;
   if (registration.startsWith('registered')) return { word: 'On the network', tone: 'ok' };
@@ -268,7 +283,11 @@ export function buildDashboard(report: ScanReport, opts: DashboardOptions = {}):
   const chips: Chip[] = [];
   if (simState) chips.push({ key: 'sim', label: 'SIM', value: simState, tone: simState === 'Ready' ? 'ok' : simState === 'Unavailable' || simState === NO_SIM ? 'bad' : 'warn' });
   // A web answer has no registration state: having an operator is the closest it comes to saying so.
-  const network = radioOff ? { word: 'Radio off', tone: 'neutral' as const } : networkStatus(summary.registration)
+  // LIMSRV: the modem is camped on a cell, but only for emergency calls; the registration alone says "searching".
+  const limited = !radioOff && text('qeng_serving', 'state')?.toUpperCase() === 'LIMSRV';
+  const network: Dashboard['network'] = radioOff ? { word: 'Radio off', tone: 'neutral' as const }
+    : limited ? { word: 'Limited service: emergency calls only', tone: 'bad' as const }
+    : networkStatus(summary.registration)
     ?? (noService ? { word: 'No service', tone: 'bad' as const } : webField('operator') ? { word: 'On the network', tone: 'ok' as const } : undefined);
   // The serving cell knows SA from NSA, so it comes first; QNWINFO only says "NR5G".
   let generation: Generation | undefined;
@@ -293,6 +312,7 @@ export function buildDashboard(report: ScanReport, opts: DashboardOptions = {}):
   const cpsiPlmn = text('sim_cpsi', 'plmn')?.replace('-', '');
   const plmn = text('qnwinfo', 'plmn') ?? text('qspn', 'plmn') ?? (mcc && mnc ? `${mcc}${mnc}` : undefined) ?? cpsiPlmn ?? text('cops', 'plmn') ?? web('plmn');
   const host = networkOf(plmn);
+  if (limited && network) network.detail = limitedDetail(host, simNetwork(find('cimi', 'imsi')?.value));
   const namedByOperator = host !== undefined && (summary.operator ?? '').toLowerCase().includes(host.name.toLowerCase());
   if (host && !namedByOperator && !radioOff && network !== undefined && network.tone !== 'bad') {
     const roaming = summary.registration?.includes('roaming') === true && host.country !== '';
