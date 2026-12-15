@@ -3,6 +3,7 @@ import type { ScanReport } from '../scan/scanner';
 import { buildSummary, LIMITED_ACCESS, NO_SIM, parseResponse, WEB_PARSER_NAMES } from '../parse';
 import type { Field } from '../parse';
 import { RX_PATHS } from '../parse/quectel';
+import { networkOf } from './networkNames';
 
 export type Metric = 'rsrp' | 'rsrq' | 'sinr' | 'rssi';
 export type Rating = 'excellent' | 'good' | 'fair' | 'poor';
@@ -284,6 +285,17 @@ export function buildDashboard(report: ScanReport, opts: DashboardOptions = {}):
   if (summary.registration && network) chips.push({ key: 'registration', label: 'Registration', value: capitalise(summary.registration), tone: network.tone });
   if (technology && !radioOff) chips.push({ key: 'technology', label: 'Technology', value: technology, tone: 'neutral' });
   if (summary.operator && !radioOff) chips.push({ key: 'operator', label: 'Operator', value: summary.operator, tone: 'neutral' });
+  // The network the modem is on, which a virtual operator's name does not tell.
+  const mcc = find('qeng_serving', 'mcc')?.value;
+  const mnc = find('qeng_serving', 'mnc')?.value;
+  const cpsiPlmn = text('sim_cpsi', 'plmn')?.replace('-', '');
+  const plmn = text('qnwinfo', 'plmn') ?? text('qspn', 'plmn') ?? (mcc && mnc ? `${mcc}${mnc}` : undefined) ?? cpsiPlmn ?? text('cops', 'plmn') ?? web('plmn');
+  const host = networkOf(plmn);
+  const namedByOperator = host !== undefined && (summary.operator ?? '').toLowerCase().includes(host.name.toLowerCase());
+  if (host && !namedByOperator && !radioOff && network !== undefined && network.tone !== 'bad') {
+    const roaming = summary.registration?.includes('roaming') === true && host.country !== '';
+    chips.push({ key: 'network', label: 'Network', value: roaming ? `${host.name} (${host.country})` : host.name, tone: 'neutral' });
+  }
 
   // ---- signal ----
   const values: SignalValue[] = [];
@@ -328,11 +340,9 @@ export function buildDashboard(report: ScanReport, opts: DashboardOptions = {}):
 
   // ---- cell ----
   const withUnit = (v: string | undefined, unit: string): string | undefined => (v === undefined ? undefined : `${v} ${unit}`);
-  const mcc = find('qeng_serving', 'mcc')?.value;
-  const mnc = find('qeng_serving', 'mnc')?.value;
-  const cpsiPlmn = text('sim_cpsi', 'plmn')?.replace('-', '');
   const cellRows: Array<[string, string, string | undefined]> = [
-    ['plmn', 'PLMN', text('qnwinfo', 'plmn') ?? text('qspn', 'plmn') ?? (mcc && mnc ? `${mcc}${mnc}` : undefined) ?? cpsiPlmn ?? text('cops', 'plmn') ?? web('plmn')],
+    ['plmn', 'PLMN', plmn],
+    ['network', 'Network', host?.name],
     // QNWINFO's channel is an NR-ARFCN when it reports a 5G band.
     ['earfcn', 'EARFCN', text('qeng_serving', 'earfcn') ?? (nrReported === undefined ? text('qnwinfo', 'channel') : undefined) ?? text('sim_cpsi', 'earfcn') ?? web('earfcn')],
     ['arfcn', 'NR-ARFCN', text('qeng_serving', 'arfcn') ?? text('qeng_serving', 'nr_arfcn') ?? (nrReported === undefined ? undefined : text('qnwinfo', 'channel'))],

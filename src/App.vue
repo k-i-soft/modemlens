@@ -35,6 +35,7 @@ import ImportCapture from './ui/ImportCapture.vue';
 import { importWebCapture } from './web/importReport';
 import { downloadText } from './ui/download';
 import { buildDashboard } from './ui/dashboard';
+import { loadNetworkNames } from './ui/networkNames';
 import { COMPANY_IMPRINT_URL, COMPANY_PRIVACY_URL, COMPANY_URL, DONATE_URL } from './config';
 import { LiveSignal, liveReadFor } from './ui/liveSignal';
 import { AntennaTester, browserStore, previousWithCell, recordingsCsv, sampleEntries } from './ui/antennaTest';
@@ -186,6 +187,8 @@ function syncMeta(): void {
 const dashboard = computed(() =>
   buildDashboard(mergeOverlay({ ...reportMeta.value, items: items.value }, overlay.value), { hideIdentifiers: hideIdentifiers.value }),
 );
+// The network names load once a network code is known, not with the first page.
+watch(() => dashboard.value.cell.some((r) => r.key === 'plmn'), (known) => { if (known) void loadNetworkNames(); }, { immediate: true });
 const hasResults = computed(() => items.value.length > 0);
 const running = computed(() => phase.value !== 'idle' && phase.value !== 'finished');
 const progressKind = computed<ScanKind | null>(() => (running.value ? (phase.value as ScanKind) : progressHeld.value ? 'deep' : null));
