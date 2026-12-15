@@ -21,16 +21,17 @@ describe('EC25 LTE band lock', () => {
 
   test('all bands, or one band of the EC25-EUX, keeping 3G and acting at once', () => {
     expect(band.choices.map((c) => c.label)).toEqual(['All bands', 'B1 only', 'B3 only', 'B7 only', 'B8 only', 'B20 only', 'B28 only', 'B38 only', 'B40 only', 'B41 only']);
-    expect(buildWrite(band, '0x1a0080800c5')).toBe('AT+QCFG="band",0x93,0x1a0080800c5,0x0,1');
-    expect(buildWrite(band, '0x4')).toBe('AT+QCFG="band",0x93,0x4,0x0,1');
-    expect(buildWrite(band, '0x40')).toBe('AT+QCFG="band",0x93,0x40,0x0,1');
-    expect(buildWrite(band, '0x10000000000')).toBe('AT+QCFG="band",0x93,0x10000000000,0x0,1');
+    // The EC25 answered ERROR to masks written with 0x, and OK to bare hex.
+    expect(buildWrite(band, '0x1a0080800c5')).toBe('AT+QCFG="band",93,1a0080800c5,0,1');
+    expect(buildWrite(band, '0x4')).toBe('AT+QCFG="band",93,4,0,1');
+    expect(buildWrite(band, '0x40')).toBe('AT+QCFG="band",93,40,0,1');
+    expect(buildWrite(band, '0x10000000000')).toBe('AT+QCFG="band",93,10000000000,0,1');
     expect(buildWrite(band, '0x2')).toBeNull();
     expect(buildWrite(band, '0x4,0x0,1;+CFUN=0')).toBeNull();
   });
 
-  test('not tested on the modem yet, so every write takes the second confirmation', () => {
-    expect(band.choices.every((c) => !isVerified(band, c.value))).toBe(true);
+  test('tested on an EC25-EUX, so one confirmation is enough', () => {
+    expect(band.choices.every((c) => isVerified(band, c.value))).toBe(true);
     expect(band.needsRestart).toBe(false);
   });
 

@@ -26,7 +26,9 @@ function parseLteMask(r: Parameters<NonNullable<ActionDefinition['read']>['parse
 }
 
 // 3G stays allowed in every choice, so a band that disappears leaves the modem on 3G, not without service.
-const write = (lte: string): string => `AT+QCFG="band",${EUX.gw},${lte},${EUX.tds},1`;
+// The EC25 reads the masks back with 0x but answers ERROR to a write with it: the write takes bare hex.
+const bare = (mask: string): string => mask.replace(/^0x/i, '');
+const write = (lte: string): string => `AT+QCFG="band",${bare(EUX.gw)},${bare(lte)},${bare(EUX.tds)},1`;
 
 const choices: ActionChoice[] = [
   { value: EUX.lte, label: 'All bands', command: write(EUX.lte), warning: 'The modem may use every 4G band again, as delivered.' },
@@ -42,7 +44,8 @@ export const EC25_ACTIONS: ActionDefinition[] = [
     read: { command: 'AT+QCFG="band"', parse: parseLteMask },
     choices,
     needsRestart: false,
-    verified: false,
+    // Tested on an EC25-EUX (EC25EUXGAR08A07M1G) on 2026-12-15: B3 only moved it to band 3, All bands set it back.
+    verified: true,
     warning: 'The modem keeps this band, also after a restart, until it is set back to all bands. Where the band is gone, it falls back to 3G.',
     firmware: { prefix: 'EC25EUX', variant: 'EC25-EUX' },
     valueLabels: {},

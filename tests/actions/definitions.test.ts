@@ -369,7 +369,7 @@ describe('never exposed', () => {
 
   test('the band lock writes only the band setting, and nothing else forbidden', () => {
     const lock = EC25_ACTIONS.find((a) => a.id === 'lte-band')!;
-    for (const c of lock.choices) expect(c.command).toMatch(/^AT\+QCFG="band",0x93,0x[0-9a-f]+,0x0,1$/);
+    for (const c of lock.choices) expect(c.command).toMatch(/^AT\+QCFG="band",93,[0-9a-f]+,0,1$/);
     const own = [...EC25_ACTIONS.flatMap((a) => [a.label, a.summary, a.warning, ...a.choices.map((c) => c.command)]), readFileSync(BAND_LOCK_SOURCE, 'utf8')].map((t) => t.toLowerCase());
     for (const word of FORBIDDEN.filter((w) => w !== 'band')) for (const t of own) expect(t, word).not.toContain(word);
   });
