@@ -91,7 +91,8 @@ export const EC25_ACTIONS: ActionDefinition[] = [
       },
     ],
     needsRestart: true,
-    // The setting was written and read back both ways; the modem was not restarted in ECM.
+    // Written and read back both ways on 2026-12-15. After a restart in ECM a Mac saw the modem as a network
+    // adapter and got a private address from it.
     verified: true,
     warning: '',
   },
