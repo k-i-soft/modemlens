@@ -50,6 +50,13 @@ describe('5G answers of Quectel modules', () => {
     expect(parse('qeng_serving', ['+QENG: "servingcell","SEARCH"'])).toEqual({ state: 'SEARCH' });
   });
 
+  test('a QCSQ without a real measurement gives no signal values', () => {
+    // An EC25 scanned on 2026-12-15 while it searched: RSSI 125 and RSCP 0 are not measurements.
+    expect(parse('qcsq', ['+QCSQ: "WCDMA",125,0,0'])).toEqual({ sysmode: 'WCDMA' });
+    // A real WCDMA reading keeps its values.
+    expect(parse('qcsq', ['+QCSQ: "WCDMA",-69,-75,-6'])).toEqual({ sysmode: 'WCDMA', rssi_dbm: '-69', rscp_dbm: '-75', ecio_db: '-6' });
+  });
+
   test('a secondary carrier in its longer layout', () => {
     expect(parse('qcainfo', ['+QCAINFO: "PCC",647424,12,"NR5G BAND 78",101', '+QCAINFO: "SCC",188450,2,"NR5G BAND 8",102,95,0,-,-']))
       .toEqual({

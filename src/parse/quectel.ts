@@ -50,9 +50,12 @@ const qcsq: Parser = (r) => {
     if (v !== undefined) out.push(field(key, label, v));
   };
   // Some firmwares report the RSSI as an unsigned magnitude ("56" for -56 dBm).
+  // Below -120 dBm is no reading: an EC25 that searched for a cell answered "WCDMA",125,0,0.
   const addRssi = (i: number): void => {
     const v = num(i);
-    if (v !== undefined) out.push(field('rssi_dbm', 'RSSI (dBm)', Number(v) > 0 ? `-${Number(v)}` : v));
+    if (v === undefined) return;
+    const dbm = Number(v) > 0 ? -Number(v) : Number(v);
+    if (dbm >= -120) out.push(field('rssi_dbm', 'RSSI (dBm)', String(dbm)));
   };
   // SINR is left out on purpose: its scale differs between firmwares, qeng_serving has a reliable value.
   const m = mode.toUpperCase();
@@ -64,8 +67,11 @@ const qcsq: Parser = (r) => {
     addRssi(1);
   } else if (m === 'WCDMA') {
     addRssi(1);
-    add(2, 'rscp_dbm', 'RSCP (dBm)');
-    add(3, 'ecio_db', 'Ec/Io (dB)');
+    // An RSCP that is not below 0 dBm was not measured, and its Ec/Io with it.
+    if (Number(num(2) ?? 0) < 0) {
+      add(2, 'rscp_dbm', 'RSCP (dBm)');
+      add(3, 'ecio_db', 'Ec/Io (dB)');
+    }
   } else if (m === 'NR5G') {
     // "NR5G",rsrp,sinr,rsrq on the RM520N.
     add(1, 'rsrp_dbm', 'RSRP (dBm)');
