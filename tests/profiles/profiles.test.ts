@@ -8,7 +8,7 @@ test.each([['EC200A', 'quectel-ec200a'], ['EG800', 'quectel-eg800'], ['EG800Q-EU
   expect(matchProfile({ model: m })?.id).toBe(id));
 test('unknown', () => expect(matchProfile({ usb: 'dead:beef' })).toBeUndefined());
 // Verified means checked against a real capture: the EC200A, and the SIM7000E on 2026-11-12.
-const VERIFIED = ['quectel-ec200a', 'simcom-sim7000', 'quectel-rm520n'];
+const VERIFIED = ['quectel-ec200a', 'simcom-sim7000', 'quectel-rm520n', 'quectel-ec25'];
 test('the remaining starter profiles are unverified', () =>
   expect(PROFILES.filter(p => !VERIFIED.includes(p.id)).every(p => p.verified === false)).toBe(true));
 

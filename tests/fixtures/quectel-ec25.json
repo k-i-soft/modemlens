@@ -1,0 +1,796 @@
+{
+  "startedAt": "2026-12-15T07:00:00.000Z",
+  "items": [
+    {
+      "id": "ati",
+      "command": "ATI",
+      "category": "identity",
+      "parser": "identity",
+      "state": "done",
+      "response": {
+        "command": "ATI",
+        "status": "ok",
+        "lines": [
+          "Quectel",
+          "EC25",
+          "Revision: EC25EUXGAR08A07M1G"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "gmi",
+      "command": "AT+GMI",
+      "category": "identity",
+      "parser": "identity",
+      "state": "done",
+      "response": {
+        "command": "AT+GMI",
+        "status": "ok",
+        "lines": [
+          "Quectel"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "gmm",
+      "command": "AT+GMM",
+      "category": "identity",
+      "parser": "identity",
+      "state": "done",
+      "response": {
+        "command": "AT+GMM",
+        "status": "ok",
+        "lines": [
+          "EC25"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "gmr",
+      "command": "AT+GMR",
+      "category": "identity",
+      "parser": "identity",
+      "state": "done",
+      "response": {
+        "command": "AT+GMR",
+        "status": "ok",
+        "lines": [
+          "EC25EUXGAR08A07M1G"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "cgmi",
+      "command": "AT+CGMI",
+      "category": "identity",
+      "parser": "identity",
+      "state": "done",
+      "response": {
+        "command": "AT+CGMI",
+        "status": "ok",
+        "lines": [
+          "Quectel"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "cgmm",
+      "command": "AT+CGMM",
+      "category": "identity",
+      "parser": "identity",
+      "state": "done",
+      "response": {
+        "command": "AT+CGMM",
+        "status": "ok",
+        "lines": [
+          "EC25"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "cgmr",
+      "command": "AT+CGMR",
+      "category": "identity",
+      "parser": "identity",
+      "state": "done",
+      "response": {
+        "command": "AT+CGMR",
+        "status": "ok",
+        "lines": [
+          "EC25EUXGAR08A07M1G"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "cgsn",
+      "command": "AT+CGSN",
+      "category": "identity",
+      "parser": "cgsn",
+      "state": "done",
+      "response": {
+        "command": "AT+CGSN",
+        "status": "ok",
+        "lines": [
+          "123456789012345"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "gsn",
+      "command": "AT+GSN",
+      "category": "identity",
+      "parser": "cgsn",
+      "state": "done",
+      "response": {
+        "command": "AT+GSN",
+        "status": "ok",
+        "lines": [
+          "123456789012345"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "cpin",
+      "command": "AT+CPIN?",
+      "category": "sim",
+      "parser": "cpin",
+      "state": "done",
+      "response": {
+        "command": "AT+CPIN?",
+        "status": "ok",
+        "lines": [
+          "+CPIN: READY"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "cimi",
+      "command": "AT+CIMI",
+      "category": "sim",
+      "parser": "cimi",
+      "state": "done",
+      "response": {
+        "command": "AT+CIMI",
+        "status": "ok",
+        "lines": [
+          "001010123456789"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "crsm-iccid",
+      "command": "AT+CRSM=176,12258,0,0,10",
+      "category": "sim",
+      "parser": "crsm_iccid",
+      "state": "done",
+      "response": {
+        "command": "AT+CRSM=176,12258,0,0,10",
+        "status": "ok",
+        "lines": [
+          "+CRSM: 144,0,\"98000000000000000091\""
+        ],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "clck-sc",
+      "command": "AT+CLCK=\"SC\",2",
+      "category": "locks",
+      "parser": "clck",
+      "state": "done",
+      "response": {
+        "command": "AT+CLCK=\"SC\",2",
+        "status": "ok",
+        "lines": [
+          "+CLCK: 0"
+        ],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "clck-pn",
+      "command": "AT+CLCK=\"PN\",2",
+      "category": "locks",
+      "parser": "clck",
+      "state": "done",
+      "response": {
+        "command": "AT+CLCK=\"PN\",2",
+        "status": "ok",
+        "lines": [
+          "+CLCK: 0"
+        ],
+        "durationMs": 6
+      }
+    },
+    {
+      "id": "clck-pu",
+      "command": "AT+CLCK=\"PU\",2",
+      "category": "locks",
+      "parser": "clck",
+      "state": "done",
+      "response": {
+        "command": "AT+CLCK=\"PU\",2",
+        "status": "ok",
+        "lines": [
+          "+CLCK: 0"
+        ],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "clck-pp",
+      "command": "AT+CLCK=\"PP\",2",
+      "category": "locks",
+      "parser": "clck",
+      "state": "done",
+      "response": {
+        "command": "AT+CLCK=\"PP\",2",
+        "status": "ok",
+        "lines": [
+          "+CLCK: 0"
+        ],
+        "durationMs": 6
+      }
+    },
+    {
+      "id": "clck-ps",
+      "command": "AT+CLCK=\"PS\",2",
+      "category": "locks",
+      "parser": "clck",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CLCK=\"PS\",2",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "clck-pf",
+      "command": "AT+CLCK=\"PF\",2",
+      "category": "locks",
+      "parser": "clck",
+      "state": "done",
+      "response": {
+        "command": "AT+CLCK=\"PF\",2",
+        "status": "ok",
+        "lines": [
+          "+CLCK: 0"
+        ],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "cops",
+      "command": "AT+COPS?",
+      "category": "network",
+      "parser": "cops",
+      "state": "done",
+      "response": {
+        "command": "AT+COPS?",
+        "status": "ok",
+        "lines": [
+          "+COPS: 0,0,\"Demo Mobile\",7"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "creg",
+      "command": "AT+CREG?",
+      "category": "network",
+      "parser": "creg",
+      "state": "done",
+      "response": {
+        "command": "AT+CREG?",
+        "status": "ok",
+        "lines": [
+          "+CREG: 2,1,\"FACE\",\"0ABCDE\",7"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "cgreg",
+      "command": "AT+CGREG?",
+      "category": "network",
+      "parser": "creg",
+      "state": "done",
+      "response": {
+        "command": "AT+CGREG?",
+        "status": "ok",
+        "lines": [
+          "+CGREG: 2,1,\"FACE\",\"0ABCDE\",7"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "cereg",
+      "command": "AT+CEREG?",
+      "category": "network",
+      "parser": "creg",
+      "state": "done",
+      "response": {
+        "command": "AT+CEREG?",
+        "status": "ok",
+        "lines": [
+          "+CEREG: 0,1"
+        ],
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "c5greg",
+      "command": "AT+C5GREG?",
+      "category": "network",
+      "parser": "creg",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+C5GREG?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "cpsms",
+      "command": "AT+CPSMS?",
+      "category": "network",
+      "parser": "cpsms",
+      "state": "done",
+      "response": {
+        "command": "AT+CPSMS?",
+        "status": "ok",
+        "lines": [
+          "+CPSMS:0,,,\"01100000\",\"00000000\""
+        ],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "cedrxs",
+      "command": "AT+CEDRXS?",
+      "category": "network",
+      "parser": "cedrxs",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CEDRXS?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "csq",
+      "command": "AT+CSQ",
+      "category": "signal",
+      "parser": "csq",
+      "state": "done",
+      "response": {
+        "command": "AT+CSQ",
+        "status": "ok",
+        "lines": [
+          "+CSQ: 24,99"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "cesq",
+      "command": "AT+CESQ",
+      "category": "signal",
+      "parser": "cesq",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CESQ",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "cgdcont",
+      "command": "AT+CGDCONT?",
+      "category": "data",
+      "parser": "cgdcont",
+      "state": "done",
+      "response": {
+        "command": "AT+CGDCONT?",
+        "status": "ok",
+        "lines": [
+          "+CGDCONT: 1,\"IP\",\"internet\",\"0.0.0.0\",0,0,0,0"
+        ],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "cgact",
+      "command": "AT+CGACT?",
+      "category": "data",
+      "parser": "cgact",
+      "state": "done",
+      "response": {
+        "command": "AT+CGACT?",
+        "status": "ok",
+        "lines": [
+          "+CGACT: 1,1"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "cgatt",
+      "command": "AT+CGATT?",
+      "category": "data",
+      "parser": "cgatt",
+      "state": "done",
+      "response": {
+        "command": "AT+CGATT?",
+        "status": "ok",
+        "lines": [
+          "+CGATT: 1"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "cgpaddr",
+      "command": "AT+CGPADDR",
+      "category": "data",
+      "parser": "cgpaddr",
+      "state": "done",
+      "response": {
+        "command": "AT+CGPADDR",
+        "status": "ok",
+        "lines": [
+          "+CGPADDR: 1,\"10.0.0.2\""
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "clcc-test",
+      "command": "AT+CLCC=?",
+      "category": "voice",
+      "state": "done",
+      "response": {
+        "command": "AT+CLCC=?",
+        "status": "ok",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "clvl",
+      "command": "AT+CLVL?",
+      "category": "voice",
+      "parser": "clvl",
+      "state": "done",
+      "response": {
+        "command": "AT+CLVL?",
+        "status": "ok",
+        "lines": [
+          "+CLVL: 3"
+        ],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "crsl",
+      "command": "AT+CRSL?",
+      "category": "voice",
+      "state": "done",
+      "response": {
+        "command": "AT+CRSL?",
+        "status": "ok",
+        "lines": [
+          "+CRSL: 3"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "calm",
+      "command": "AT+CALM?",
+      "category": "voice",
+      "state": "unsupported",
+      "response": {
+        "command": "AT+CALM?",
+        "status": "error",
+        "lines": [],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "cfun",
+      "command": "AT+CFUN?",
+      "category": "other",
+      "parser": "cfun",
+      "state": "done",
+      "response": {
+        "command": "AT+CFUN?",
+        "status": "ok",
+        "lines": [
+          "+CFUN: 1"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "cmee",
+      "command": "AT+CMEE?",
+      "category": "other",
+      "parser": "cmee",
+      "state": "done",
+      "response": {
+        "command": "AT+CMEE?",
+        "status": "ok",
+        "lines": [
+          "+CMEE: 1"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "cscs",
+      "command": "AT+CSCS?",
+      "category": "other",
+      "parser": "cscs",
+      "state": "done",
+      "response": {
+        "command": "AT+CSCS?",
+        "status": "ok",
+        "lines": [
+          "+CSCS: \"GSM\""
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "cclk",
+      "command": "AT+CCLK?",
+      "category": "other",
+      "parser": "cclk",
+      "state": "done",
+      "response": {
+        "command": "AT+CCLK?",
+        "status": "ok",
+        "lines": [
+          "+CCLK: \"26/12/15,06:50:20+04\""
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "ctzu",
+      "command": "AT+CTZU?",
+      "category": "other",
+      "parser": "ctzu",
+      "state": "done",
+      "response": {
+        "command": "AT+CTZU?",
+        "status": "ok",
+        "lines": [
+          "+CTZU: 1"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "csca",
+      "command": "AT+CSCA?",
+      "category": "other",
+      "parser": "csca",
+      "state": "done",
+      "response": {
+        "command": "AT+CSCA?",
+        "status": "ok",
+        "lines": [
+          "+CSCA: \"+10000000000\",145"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "qccid",
+      "command": "AT+QCCID",
+      "category": "sim",
+      "parser": "qccid",
+      "state": "done",
+      "response": {
+        "command": "AT+QCCID",
+        "status": "ok",
+        "lines": [
+          "+QCCID: 89000000000000000019"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "qspn",
+      "command": "AT+QSPN",
+      "category": "network",
+      "parser": "qspn",
+      "state": "done",
+      "response": {
+        "command": "AT+QSPN",
+        "status": "ok",
+        "lines": [
+          "+QSPN: \"Demo Mobile\",\"Demo Mobile\",\"Demo Mobile\",0,\"00101\""
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "qnwinfo",
+      "command": "AT+QNWINFO",
+      "category": "network",
+      "parser": "qnwinfo",
+      "state": "done",
+      "response": {
+        "command": "AT+QNWINFO",
+        "status": "ok",
+        "lines": [
+          "+QNWINFO: \"FDD LTE\",\"00101\",\"LTE BAND 3\",3300"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "qeng-serving",
+      "command": "AT+QENG=\"servingcell\"",
+      "category": "signal",
+      "parser": "qeng_serving",
+      "state": "done",
+      "response": {
+        "command": "AT+QENG=\"servingcell\"",
+        "status": "ok",
+        "lines": [
+          "+QENG: \"servingcell\",\"NOCONN\",\"LTE\",\"FDD\",001,01,0ABCDE,123,3300,7,5,5,FACE,-94,-6,-68,18,39"
+        ],
+        "durationMs": 4
+      }
+    },
+    {
+      "id": "qeng-neighbour",
+      "command": "AT+QENG=\"neighbourcell\"",
+      "category": "signal",
+      "parser": "qeng_neighbour",
+      "state": "done",
+      "response": {
+        "command": "AT+QENG=\"neighbourcell\"",
+        "status": "ok",
+        "lines": [
+          "+QENG: \"neighbourcell intra\",\"LTE\",3300,123,-6,-94,-68,-20,39,7,16,12,62",
+          "+QENG: \"neighbourcell inter\",\"LTE\",1601,123,-6,-89,-62,-20,39,5,0,14",
+          "+QENG: \"neighbourcell inter\",\"LTE\",1601,124,-20,-108,-74,-20,39,5,0,14",
+          "+QENG: \"neighbourcell inter\",\"LTE\",6400,-,-,-,-,-,0,0,14,4,-,-,-,-",
+          "+QENG: \"neighbourcell\",\"WCDMA\",2938,2,0,0,-,-,-,-",
+          "+QENG: \"neighbourcell\",\"WCDMA\",2963,1,0,0,-,-,-,-"
+        ],
+        "durationMs": 5
+      }
+    },
+    {
+      "id": "qcsq",
+      "command": "AT+QCSQ",
+      "category": "signal",
+      "parser": "qcsq",
+      "state": "done",
+      "response": {
+        "command": "AT+QCSQ",
+        "status": "ok",
+        "lines": [
+          "+QCSQ: \"LTE\",65,-95,185,-7"
+        ],
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "qtemp",
+      "command": "AT+QTEMP",
+      "category": "other",
+      "parser": "qtemp",
+      "state": "done",
+      "response": {
+        "command": "AT+QTEMP",
+        "status": "ok",
+        "lines": [
+          "+QTEMP: 35,31,31"
+        ],
+        "durationMs": 89
+      }
+    },
+    {
+      "id": "qcfg-usbnet",
+      "command": "AT+QCFG=\"usbnet\"",
+      "category": "usbmode",
+      "parser": "qcfg",
+      "state": "done",
+      "response": {
+        "command": "AT+QCFG=\"usbnet\"",
+        "status": "ok",
+        "lines": [
+          "+QCFG: \"usbnet\",0"
+        ],
+        "durationMs": 7
+      }
+    },
+    {
+      "id": "qcfg-band",
+      "command": "AT+QCFG=\"band\"",
+      "category": "bands",
+      "parser": "qcfg",
+      "state": "done",
+      "response": {
+        "command": "AT+QCFG=\"band\"",
+        "status": "ok",
+        "lines": [
+          "+QCFG: \"band\",0x93,0x1a0080800c5,0x0"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "qpinc",
+      "command": "AT+QPINC?",
+      "category": "locks",
+      "parser": "qpinc",
+      "state": "done",
+      "response": {
+        "command": "AT+QPINC?",
+        "status": "ok",
+        "lines": [
+          "+QPINC: \"SC\",3,10",
+          "+QPINC: \"P2\",3,10"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "qgmr",
+      "command": "AT+QGMR",
+      "category": "identity",
+      "parser": "qgmr",
+      "state": "done",
+      "response": {
+        "command": "AT+QGMR",
+        "status": "ok",
+        "lines": [
+          "EC25EUXGAR08A07M1G_01.001.01.001"
+        ],
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "clip",
+      "command": "AT+CLIP?",
+      "category": "voice",
+      "parser": "clip",
+      "state": "done",
+      "response": {
+        "command": "AT+CLIP?",
+        "status": "ok",
+        "lines": [
+          "+CLIP: 0,1"
+        ],
+        "durationMs": 1536
+      }
+    }
+  ],
+  "commandList": [],
+  "usb": "2c7c:0125",
+  "app": "0.1.0 (0ba18f3)"
+}

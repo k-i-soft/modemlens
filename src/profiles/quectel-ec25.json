@@ -1,7 +1,7 @@
 {
   "id": "quectel-ec25",
   "label": "Quectel EC25",
-  "verified": false,
+  "verified": true,
   "match": {
     "usb": [
       "2c7c:0125"

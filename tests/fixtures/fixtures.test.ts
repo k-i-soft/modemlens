@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import raw from './quectel-ec200a.json';
 import rawSim7000 from './simcom-sim7000.json';
 import rawRm520n from './quectel-rm520n.json';
+import rawEc25 from './quectel-ec25.json';
 import type { ScanReport } from '../../src/scan/scanner';
 import { buildSummary, parseResponse } from '../../src/parse';
 import { buildDashboard } from '../../src/ui/dashboard';
@@ -203,15 +204,58 @@ describe('quectel-rm520n fixture', () => {
   });
 });
 
+// A real EC25-EUX read (EC25EUXGAR08A07M1G) on 4G, with caller ID asked last as the scan now does.
+// IMEI, IMSI, ICCID, operator, PLMN, cell id, TAC, PCI, address and SMSC are fake.
+describe('quectel-ec25 fixture', () => {
+  const ec = rawEc25 as unknown as ScanReport;
+  const profile = PROFILES.find(p => p.id === 'quectel-ec25');
+
+  test('summary', () => {
+    const s = buildSummary(ec);
+    expect(s.model).toBe('EC25');
+    expect(s.firmware).toBe('EC25EUXGAR08A07M1G');
+    expect(s.simState).toBe('READY');
+    expect(s.registration).toBe('registered, home');
+    expect(s.operator).toBe('Demo Mobile');
+    expect(s.rat).toBe('FDD LTE');
+  });
+
+  test('dashboard: 4G, the serving cell signal, band 7 although QNWINFO says band 3', () => {
+    const d = buildDashboard({ ...ec, profile });
+    expect(d.identity.profileId).toBe('quectel-ec25');
+    expect(d.identity.verified).toBe(true);
+    expect(d.generation).toMatchObject({ label: '4G' });
+    const sig = (m: string) => d.signal.values.find(v => v.metric === m);
+    expect([sig('rsrp')?.value, sig('rsrq')?.value, sig('sinr')?.value]).toEqual([-94, -6, 18]);
+    expect(d.bands.items.filter(b => b.active).map(b => b.band)).toEqual([7]);
+    expect(d.cell.find(r => r.key === 'earfcn')?.value).toBe('3300');
+    expect(d.neighbours.length).toBeGreaterThan(0);
+    expect(d.sim.pinLeft).toBe(3);
+  });
+
+  test('every answered parser item yields fields, except legitimately empty ones', () => {
+    for (const item of ec.items) {
+      if (!item.parser || !item.response || item.response.status !== 'ok' || item.id === 'clcc-test') continue;
+      expect(parseResponse(item.parser, item.response), item.id).not.toBeNull();
+    }
+  });
+
+  test('the redacted export contains no identifier and no cell', () => {
+    const out = toJson(redactReport(ec)) + toMarkdown(redactReport(ec));
+    for (const v of [FAKE.imei, FAKE.imsi, FAKE.iccid, '98000000000000000091', '+10000000000', '10.0.0.2', '0ABCDE']) expect(out, v).not.toContain(v);
+    expect(out).toContain('EC25EUXGAR08A07M1G');
+  });
+});
+
 test('profile verification status', () => {
-  const verified = ['quectel-ec200a', 'simcom-sim7000', 'quectel-rm520n'];
+  const verified = ['quectel-ec200a', 'simcom-sim7000', 'quectel-rm520n', 'quectel-ec25'];
   for (const id of verified) expect(PROFILES.find(p => p.id === id)?.verified, id).toBe(true);
   for (const p of PROFILES.filter(p => !verified.includes(p.id))) expect(p.verified, p.id).toBe(false);
 });
 
 // Public repository: every capture in this folder may hold only obviously fake values.
 const ALLOWED_DIGIT_RUNS = new Set([FAKE.imei, FAKE.imsi, FAKE.iccid, '98000000000000000091']);
-const ALLOWED_QUOTED = new Set(['Demo Mobile', '00101', 'FDD LTE', 'LTE BAND 7', 'TDD NR5G', 'NR5G BAND 78']);
+const ALLOWED_QUOTED = new Set(['Demo Mobile', '00101', 'FDD LTE', 'LTE BAND 3', 'LTE BAND 7', 'TDD NR5G', 'NR5G BAND 78']);
 const captures = import.meta.glob('./*.json', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
 describe.each(Object.entries(captures))('fixture contains no secrets: %s', (_name, text) => {
@@ -221,7 +265,8 @@ describe.each(Object.entries(captures))('fixture contains no secrets: %s', (_nam
   test('IPv4 addresses', () => {
     for (const m of text.match(/\d+(?:\.\d+)+/g) ?? []) {
       const parts = m.split('.');
-      if (parts.length === 4 && parts.every(p => p.length <= 3 && Number(p) <= 255)) {
+      // A part with a leading zero is a version ("01.001.01.001" after an EC25 firmware), not an address.
+      if (parts.length === 4 && parts.every(p => p.length <= 3 && Number(p) <= 255 && !/^0\d/.test(p))) {
         expect(/^10\.0\.0\.\d{1,3}$/.test(m) || m === '0.0.0.0', m).toBe(true);
       } else if (parts.length > 4) {
         expect(parts.every(p => Number(p) === 0), m).toBe(true);

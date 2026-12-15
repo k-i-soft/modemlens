@@ -74,8 +74,8 @@ const steps = [
       <section aria-labelledby="modems-heading" class="wide">
         <h2 id="modems-heading">Which modems work</h2>
         <p>
-          Modems with an AT channel work directly. Tested on the Quectel EC200A and an ASR-based stick, and unknown
-          modems get a best effort scan. Web-based sticks such as Huawei HiLink can be read with a small bookmark. A
+          Modems with an AT channel work directly. Tested on the Quectel EC200A, EC25 and RM520N-GL, the SIMCom
+          SIM7000 and an ASR-based stick, and unknown modems get a best effort scan. Web-based sticks such as Huawei HiLink can be read with a small bookmark. A
           stick that first appears as a USB disk needs one switch into network mode, which a browser cannot do, so on
           macOS and Linux a <a :href="SWITCH_HELPER_URL" target="_blank" rel="noopener">small helper script</a> does
           it. On Windows, USB direct needs a WinUSB driver on the modem's AT interface.
