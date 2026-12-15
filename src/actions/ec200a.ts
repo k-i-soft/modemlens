@@ -220,6 +220,8 @@ export function buildWrite(action: ActionDefinition, value: string): string | nu
     const { type, apn } = splitApnValue(value);
     // An empty APN is the reset: the network then gives the subscription's own. It is never typed.
     if (!(APN_TYPES as readonly string[]).includes(type) || (apn !== '' && apnProblem(apn) !== undefined)) return null;
+    // An EC25 answered OK to "" and kept the old APN; left out, the APN was cleared.
+    if (apn === '') return `AT+CGDCONT=1,"${type}"`;
     return `AT+CGDCONT=1,"${type}","${apn}"`;
   }
   return action.choices.find((c) => c.value === value)?.command ?? null;
@@ -234,7 +236,7 @@ export function buildWrites(action: ActionDefinition, value: string): string[] |
 }
 
 export function isVerified(action: ActionDefinition, value: string): boolean {
-  if (action.kind === 'apn' && splitApnValue(value).apn === '') return false;
+  if (action.kind === 'apn' && splitApnValue(value).apn === '') return action.apnResetVerified === true;
   return action.choices.find((c) => c.value === value)?.verified ?? action.verified;
 }
 

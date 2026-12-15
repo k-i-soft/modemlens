@@ -37,13 +37,16 @@ const choices: ActionChoice[] = [
   ...EUX.bands.map((band): ActionChoice => ({ value: lteMaskOf(band), label: `B${band} only`, command: write(lteMaskOf(band)) })),
 ];
 
-/** An EC200A setting whose command the EC25 shares. Not yet tried on an EC25, so every value takes the second confirmation. */
-function shared(id: ActionId, own: Partial<ActionDefinition> = {}): ActionDefinition {
+/**
+ * An EC200A setting whose command the EC25 shares. Only the values tried on an EC25 take one confirmation:
+ * written, read back and set back on an EC25-EUX (EC25EUXGAR08A07M1G) on 2026-12-15.
+ */
+function shared(id: ActionId, tried: string[], own: Partial<ActionDefinition> = {}): ActionDefinition {
   const a = ACTIONS.find((x) => x.id === id)!;
-  return { ...a, verified: false, choices: a.choices.map((c) => ({ ...c, verified: false })), ...own };
+  return { ...a, verified: true, choices: a.choices.map((c) => ({ ...c, verified: tried.includes(c.value) })), ...own };
 }
 
-const roaming = shared('roaming');
+const roaming = shared('roaming', ['1', '2']);
 
 const lteBand: ActionDefinition = {
   id: 'lte-band',
@@ -62,8 +65,8 @@ const lteBand: ActionDefinition = {
 
 export const EC25_ACTIONS: ActionDefinition[] = [
   // The EC25 attaches to 4G with this APN, so a new one counts from the next network search.
-  shared('apn', { afterSuccess: 'Search for a network or restart the modem for the new APN to be used.' }),
-  shared('radio'),
+  shared('apn', [], { apnResetVerified: true, afterSuccess: 'Search for a network or restart the modem for the new APN to be used.' }),
+  shared('radio', ['1', '4']),
   {
     id: 'usb-mode',
     kind: 'choice',
@@ -75,26 +78,27 @@ export const EC25_ACTIONS: ActionDefinition[] = [
         value: '0',
         label: 'QMI (as delivered)',
         command: 'AT+QCFG="usbnet",0',
-        verified: false,
+        verified: true,
         warning: 'Takes effect after a restart. A Mac has no driver for QMI, so the modem then gives this computer no network connection.',
       },
       {
         value: '1',
         label: 'ECM',
         command: 'AT+QCFG="usbnet",1',
-        verified: false,
+        verified: true,
         warning: 'Takes effect after a restart. The modem then appears as a network adapter on a Mac or Linux computer, and the computer may start using it for internet traffic.',
         afterSuccess: 'Restart the modem below. Afterwards it should show up as a network adapter.',
       },
     ],
     needsRestart: true,
-    verified: false,
+    // The setting was written and read back both ways; the modem was not restarted in ECM.
+    verified: true,
     warning: '',
   },
-  shared('network-mode'),
+  shared('network-mode', ['0', '3']),
   lteBand,
-  { ...roaming, choices: [...roaming.choices, { value: '255', label: 'Automatic', command: 'AT+QCFG="roamservice",255,1', verified: false }] },
-  shared('time-zone'),
+  { ...roaming, choices: [...roaming.choices, { value: '255', label: 'Automatic', command: 'AT+QCFG="roamservice",255,1', verified: true }] },
+  shared('time-zone', ['0', '1']),
   {
     id: 'network-search',
     kind: 'command',

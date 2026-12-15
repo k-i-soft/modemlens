@@ -107,8 +107,8 @@ describe('APN reset in the Actions tab', () => {
     expect(reset.attributes('disabled')).toBeUndefined();
     await reset.trigger('click');
     const confirm = w.find('[aria-label="Confirm APN"]');
-    expect(confirm.text()).toContain('AT+CGDCONT=1,"IP",""');
-    expect((send as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0])).not.toContain('AT+CGDCONT=1,"IP",""');
+    expect(confirm.text()).toContain('AT+CGDCONT=1,"IP"');
+    expect((send as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0]).filter((c) => c.startsWith('AT+CGDCONT='))).toEqual([]);
   });
 
   test('with no APN set, there is nothing to reset', async () => {

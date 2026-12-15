@@ -62,6 +62,8 @@ export interface ActionDefinition {
   needsNetworkUsbMode?: boolean;
   /** Said after a confirmed change, when there is a next step to take. */
   afterSuccess?: string;
+  /** APN only: the reset to no APN has been tried on this modem. */
+  apnResetVerified?: boolean;
   /** Only for the firmware that starts so: the choices fit that variant alone. */
   firmware?: { prefix: string; variant: string };
   /** Names for read values that are not one of the choices. */

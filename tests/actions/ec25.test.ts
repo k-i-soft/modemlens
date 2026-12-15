@@ -116,12 +116,15 @@ describe('EC25 settings shared with the EC200A', () => {
     expect(buildWrite(of('apn'), apnValue('IP', 'internet'))).toBe('AT+CGDCONT=1,"IP","internet"');
   });
 
-  test('none of them is tested on an EC25 yet, so each takes the second confirmation', () => {
-    for (const id of ['apn', 'radio', 'usb-mode', 'network-mode', 'roaming', 'time-zone']) {
-      const a = of(id);
-      const values = a.kind === 'apn' ? [apnValue('IP', 'internet'), apnValue('IP', '')] : a.choices.map((c) => c.value);
-      for (const v of values) expect(isVerified(a, v), `${id} ${v}`).toBe(false);
-    }
+  // Written, read back and set back on an EC25-EUX on 2026-12-15.
+  test('what was tried on an EC25 takes one confirmation, the rest two', () => {
+    const tried: Record<string, string[]> = {
+      apn: [apnValue('IP', 'internet'), apnValue('IP', '')], radio: ['1', '4'], 'usb-mode': ['0', '1'],
+      'network-mode': ['0', '3'], roaming: ['1', '2', '255'], 'time-zone': ['0', '1'],
+    };
+    for (const [id, values] of Object.entries(tried)) for (const v of values) expect(isVerified(of(id), v), `${id} ${v}`).toBe(true);
+    expect(isVerified(of('network-mode'), '1')).toBe(false);
+    expect(isVerified(of('network-mode'), '2')).toBe(false);
   });
 
   test('the EC200A keeps its own settings unchanged', () => {
@@ -131,15 +134,17 @@ describe('EC25 settings shared with the EC200A', () => {
 });
 
 describe('APN reset: let the network choose', () => {
-  test('an empty APN is written only as the reset, never typed', () => {
+  // The EC25 answered OK to an empty "" and kept the old APN; with the APN left out it cleared it.
+  test('the reset leaves the APN out, which clears it', () => {
     for (const apn of [ACTIONS.find((a) => a.id === 'apn')!, EC25_ACTIONS.find((a) => a.id === 'apn')!]) {
-      expect(buildWrite(apn, apnValue('IPV4V6', ''))).toBe('AT+CGDCONT=1,"IPV4V6",""');
+      expect(buildWrite(apn, apnValue('IPV4V6', ''))).toBe('AT+CGDCONT=1,"IPV4V6"');
       expect(buildWrite(apn, apnValue('IPV4V6', 'a b'))).toBeNull();
       expect(buildWrite(apn, apnValue('PPP', ''))).toBeNull();
     }
   });
 
-  test('not tested on any modem yet, so it takes the second confirmation everywhere', () => {
+  test('tried on the EC25 only, so elsewhere it takes the second confirmation', () => {
     expect(isVerified(ACTIONS.find((a) => a.id === 'apn')!, apnValue('IP', ''))).toBe(false);
+    expect(isVerified(EC25_ACTIONS.find((a) => a.id === 'apn')!, apnValue('IP', ''))).toBe(true);
   });
 });
