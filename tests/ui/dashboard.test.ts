@@ -495,3 +495,15 @@ describe('SIMCom SIM7000 on the Overview', () => {
     expect(d.bands.items).toEqual([{ band: 3, active: false }, { band: 8, active: false }, { band: 20, active: true }]);
   });
 });
+
+describe('a modem that is registered while its QNWINFO says No Service', () => {
+  // An EC25 scanned twice on 2026-12-15: registered on LTE, with data, yet QNWINFO answered "No Service".
+  test('the technology comes from the registration, not from QNWINFO', () => {
+    const d = buildDashboard(report([
+      item('creg', ['+CREG: 0,1'], 'AT+CREG?', 'creg'),
+      item('cops', ['+COPS: 0,0,"Demo Mobile",7'], 'AT+COPS?', 'cops'),
+      item('qnwinfo', ['+QNWINFO: No Service'], 'AT+QNWINFO', 'qnwinfo'),
+    ]));
+    expect(d.chips.find((c) => c.key === 'technology')?.value).toBe('E-UTRAN');
+  });
+});

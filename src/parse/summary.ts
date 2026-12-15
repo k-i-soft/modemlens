@@ -82,6 +82,9 @@ export function buildSummary(report: ScanReport): Summary {
   set('registration', registration(items));
   set('operator', pick(items, ['cops'], 'cops', 'operator') ?? pick(items, ['qspn'], 'qspn', 'full_name') ?? web(items, 'operator'));
   set('signal', signal(items));
-  set('rat', pick(items, ['qnwinfo'], 'qnwinfo', 'act') ?? pick(items, ['cops'], 'cops', 'rat') ?? web(items, 'rat'));
+  // An EC25 registered on LTE still answered QNWINFO with "No Service": that is no technology.
+  const qnwinfoAct = pick(items, ['qnwinfo'], 'qnwinfo', 'act');
+  const act = qnwinfoAct !== undefined && /no\s*service/i.test(qnwinfoAct) ? undefined : qnwinfoAct;
+  set('rat', act ?? pick(items, ['cops'], 'cops', 'rat') ?? web(items, 'rat'));
   return s;
 }
