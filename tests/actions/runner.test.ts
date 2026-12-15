@@ -346,7 +346,7 @@ describe('runAction for a one-shot command', () => {
     const { send, sent } = scripted({ 'AT+COPS=0': ok() });
     const out = await runAction(send, search, search.choices[0].value, noWait);
     expect(out.kind).toBe('done');
-    expect(out.message).toContain('accepted');
+    expect(out.message).toContain('searching for a network again');
     expect(sent).toEqual(['AT+COPS=0']);
   });
 

@@ -83,8 +83,8 @@ describe('EC25 network search and restart', () => {
     expect(availability(restart, other, 'MacIntel').enabled).toBe(true);
   });
 
-  test('not tested on the modem yet, so they take the second confirmation', () => {
-    expect(isVerified(search, search.choices[0].value)).toBe(false);
-    expect(isVerified(restart, restart.choices[0].value)).toBe(false);
+  test('tested on an EC25-EUX, so one confirmation is enough', () => {
+    expect(isVerified(search, search.choices[0].value)).toBe(true);
+    expect(isVerified(restart, restart.choices[0].value)).toBe(true);
   });
 });

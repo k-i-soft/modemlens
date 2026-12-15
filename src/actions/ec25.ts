@@ -58,12 +58,14 @@ export const EC25_ACTIONS: ActionDefinition[] = [
     summary: 'Makes the modem look for a network again, for when it stays on 3G or keeps searching.',
     choices: [{ value: 'search', label: 'Search for a network', command: 'AT+COPS=0' }],
     needsRestart: false,
-    verified: false,
+    // Tested on an EC25-EUX on 2026-12-15: it answered OK at once and started a full search.
+    verified: true,
     needsSimReady: true,
     warning: 'The connection to the network may drop for up to three minutes while the modem searches. No setting changes.',
-    // The modem answers once it is registered again or gives up, which can take up to three minutes.
+    // In automatic mode the EC25 answers at once and searches afterwards; coming from manual selection it may
+    // answer only once it is registered, which can take up to three minutes.
     timeoutMs: 180_000,
-    afterSuccess: 'The modem accepted it and searched again. Scan again to see the network it is on now.',
+    afterSuccess: 'The modem is searching for a network again. Scan again in a minute to see where it is.',
   },
   {
     id: 'restart',
@@ -72,7 +74,8 @@ export const EC25_ACTIONS: ActionDefinition[] = [
     summary: 'Restarts the modem.',
     choices: [{ value: 'restart', label: 'Restart', command: 'AT+CFUN=1,1' }],
     needsRestart: false,
-    verified: false,
+    // Tested on an EC25-EUX on 2026-12-15: it left the USB bus and answered again shortly after.
+    verified: true,
     warning: 'The connection to the modem drops. Reconnect when it is back.',
     timeoutMs: SLOW_WRITE_MS,
   },
