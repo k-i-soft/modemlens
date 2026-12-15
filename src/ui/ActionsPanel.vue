@@ -53,7 +53,7 @@ const ACTION_HELP: Record<ActionId, GlossaryTerm> = {
 };
 /** Allowed values that have an explanation of their own, by the action definitions' labels. */
 const CHOICE_HELP = new Map<string, GlossaryTerm>([
-  ['ECM', 'ECM'], ['RNDIS', 'RNDIS'], ['Modem does NAT', 'Modem does NAT'], ['Carrier address on the computer', 'Carrier address on the computer'],
+  ['QMI (as delivered)', 'QMI'], ['ECM', 'ECM'], ['RNDIS', 'RNDIS'], ['Modem does NAT', 'Modem does NAT'], ['Carrier address on the computer', 'Carrier address on the computer'],
 ]);
 const HIDDEN_ANSWER = 'Hidden while "Hide identifiers" is on.';
 /** A held or double-pressed key must not send an untested command before the warning can be read. */

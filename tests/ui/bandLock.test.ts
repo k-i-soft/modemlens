@@ -118,3 +118,12 @@ describe('APN reset in the Actions tab', () => {
     expect(reset.attributes('disabled')).toBeDefined();
   });
 });
+
+describe('USB mode help', () => {
+  test('both USB modes explain themselves', async () => {
+    const w = panel();
+    await flushPromises();
+    const choices = w.find('[data-action="usb-mode"]').findAll('.choice');
+    expect(choices.map((c) => [c.find('button').text(), c.find('.help-q').exists()])).toEqual([['QMI (as delivered)', true], ['ECM', true]]);
+  });
+});

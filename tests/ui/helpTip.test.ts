@@ -221,7 +221,7 @@ describe('glossary', () => {
   test.each([
     'RSRP', 'RSRQ', 'SINR', 'RSSI', 'Signal bars', 'LTE bands', 'Active band', 'PLMN', 'EARFCN', 'Cell ID', 'PCI', 'TAC', 'Duplex', 'RRC state',
     'IMEI', 'IMSI', 'ICCID', 'SMS centre', 'PIN attempts', 'PUK attempts', 'Data connection', 'Context number', 'APN', 'IMS', 'Host connection',
-    'Radio', 'USB mode', 'ECM', 'RNDIS', 'NAT', 'Modem does NAT', 'Carrier address on the computer', 'Network mode', 'Roaming', 'Restart',
+    'Radio', 'USB mode', 'QMI', 'ECM', 'RNDIS', 'NAT', 'Modem does NAT', 'Carrier address on the computer', 'Network mode', 'Roaming', 'Restart',
     'Live signal', 'Auto refresh', 'Deep scan', 'Network scan', 'Hide identifiers', 'Verified profile', 'Unverified profile',
   ] as GlossaryTerm[])('%s has text and is used somewhere', (term) => {
     expect(GLOSSARY[term].length).toBeGreaterThan(10);
@@ -245,6 +245,9 @@ describe('glossary', () => {
     expect(GLOSSARY['Context number']).toMatch(/IMS.*voice and messaging, not internet/);
     expect(GLOSSARY['Host connection']).toMatch(/active inside the modem/);
     expect(GLOSSARY['Host connection']).toMatch(/computer/);
+    // QMI or ECM: what each means for a Mac.
+    expect(GLOSSARY.QMI).toMatch(/macOS has no driver/);
+    expect(GLOSSARY.ECM).toMatch(/private address/);
   });
 
   test('a dynamic term only ever comes from the app\'s own tables', () => {
