@@ -2,10 +2,11 @@ import type { AtResponse } from '../at/engine';
 
 export type ActionId =
   | 'apn' | 'data' | 'data-context' | 'app-data' | 'radio' | 'usb-mode' | 'nat' | 'network-mode' | 'lte-mode'
-  | 'psm' | 'edrx' | 'roaming' | 'time-zone' | 'restart' | 'data-path' | 'eth-address' | 'lte-band';
+  | 'psm' | 'edrx' | 'roaming' | 'time-zone' | 'restart' | 'data-path' | 'eth-address' | 'lte-band' | 'network-search';
 
 /** How an action is operated: pick from fixed values, type an APN, or just trigger it. */
-export type ActionKind = 'choice' | 'apn' | 'trigger';
+/** trigger: restarts the modem. command: a one-shot order that changes no setting and keeps the modem connected. */
+export type ActionKind = 'choice' | 'apn' | 'trigger' | 'command';
 
 export interface ActionChoice {
   value: string;

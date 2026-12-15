@@ -1,5 +1,6 @@
 import { capture } from './ec200a';
 import type { ActionChoice, ActionDefinition } from './types';
+import { SLOW_WRITE_MS } from './ec200a';
 
 export const EC25_PROFILE_ID = 'quectel-ec25';
 
@@ -49,5 +50,30 @@ export const EC25_ACTIONS: ActionDefinition[] = [
     warning: 'The modem keeps this band, also after a restart, until it is set back to all bands. Where the band is gone, it falls back to 3G.',
     firmware: { prefix: 'EC25EUX', variant: 'EC25-EUX' },
     valueLabels: {},
+  },
+  {
+    id: 'network-search',
+    kind: 'command',
+    label: 'Search for a network',
+    summary: 'Makes the modem look for a network again, for when it stays on 3G or keeps searching.',
+    choices: [{ value: 'search', label: 'Search for a network', command: 'AT+COPS=0' }],
+    needsRestart: false,
+    verified: false,
+    needsSimReady: true,
+    warning: 'The connection to the network may drop for up to three minutes while the modem searches. No setting changes.',
+    // The modem answers once it is registered again or gives up, which can take up to three minutes.
+    timeoutMs: 180_000,
+    afterSuccess: 'The modem accepted it and searched again. Scan again to see the network it is on now.',
+  },
+  {
+    id: 'restart',
+    kind: 'trigger',
+    label: 'Restart',
+    summary: 'Restarts the modem.',
+    choices: [{ value: 'restart', label: 'Restart', command: 'AT+CFUN=1,1' }],
+    needsRestart: false,
+    verified: false,
+    warning: 'The connection to the modem drops. Reconnect when it is back.',
+    timeoutMs: SLOW_WRITE_MS,
   },
 ];

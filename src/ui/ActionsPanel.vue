@@ -49,7 +49,7 @@ interface Pending {
 const ACTION_HELP: Record<ActionId, GlossaryTerm> = {
   apn: 'APN', data: 'Host connection', 'data-context': 'Data connection', 'app-data': 'Modem data', radio: 'Radio', 'usb-mode': 'USB mode', nat: 'NAT',
   'network-mode': 'Network mode', 'lte-mode': 'LTE mode', psm: 'PSM', edrx: 'eDRX', roaming: 'Roaming', 'time-zone': 'Automatic time zone', restart: 'Restart',
-  'data-path': 'Data path', 'eth-address': 'Ethernet address', 'lte-band': 'LTE band lock',
+  'data-path': 'Data path', 'eth-address': 'Ethernet address', 'lte-band': 'LTE band lock', 'network-search': 'Network search',
 };
 /** Allowed values that have an explanation of their own, by the action definitions' labels. */
 const CHOICE_HELP = new Map<string, GlossaryTerm>([
@@ -187,7 +187,7 @@ function pickApn(action: ActionDefinition): void {
 }
 
 function pickRestart(): void {
-  const restart = actionById('restart');
+  const restart = actions.value.find((a) => a.id === 'restart');
   if (restart) pick(restart, restart.choices[0].value);
 }
 
@@ -244,7 +244,7 @@ function cancel(): void {
 }
 
 function toneOf(outcome: ActionOutcome): string {
-  if (outcome.kind === 'confirmed') return 'ok';
+  if (outcome.kind === 'confirmed' || outcome.kind === 'done') return 'ok';
   return outcome.kind === 'restarting' ? 'warn' : 'bad';
 }
 </script>

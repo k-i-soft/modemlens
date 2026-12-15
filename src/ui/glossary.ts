@@ -42,6 +42,7 @@ export const GLOSSARY = {
   'Modem does NAT': 'The computer gets a private address from the modem, and the modem shields it from the internet. This is the safer setting and suits most uses.',
   'Carrier address on the computer': 'The computer gets the carrier address directly, with no protection from the modem. Inbound traffic is limited only by the carrier and the computer\'s firewall.',
   'Network mode': 'Which mobile technologies the modem may use. Automatic picks the best one available.',
+  'Network search': 'Makes the modem look for a network again, as it does after switching on. Helps when it stays on 3G or shows searching although the signal is good. Changes no setting.',
   'LTE band lock': 'Keeps the modem on the one 4G band you pick, also after a restart, until you set it back to all bands. Useful where a band is clearly stronger at a fixed place; 3G stays as a fallback.',
   'Modem data': 'A data connection that the modem opens for itself, separate from the one to the computer. Tools such as ping use it.',
   'LTE mode': 'IoT modems use two slimmed-down kinds of LTE. LTE-M is faster and handles moving devices, NB-IoT reaches deeper into buildings. Operators do not offer both everywhere.',

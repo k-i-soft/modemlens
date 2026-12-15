@@ -14,9 +14,9 @@ const ready: ActionsState = {
 };
 
 describe('EC25 LTE band lock', () => {
-  test('the EC25 offers the band lock and nothing else', () => {
+  test('the EC25 offers the band lock, a new network search and a restart', () => {
     expect(actionsFor(EC25_PROFILE_ID)).toBe(EC25_ACTIONS);
-    expect(EC25_ACTIONS.map((a) => a.id)).toEqual(['lte-band']);
+    expect(EC25_ACTIONS.map((a) => a.id)).toEqual(['lte-band', 'network-search', 'restart']);
   });
 
   test('all bands, or one band of the EC25-EUX, keeping 3G and acting at once', () => {
@@ -55,5 +55,36 @@ describe('EC25 LTE band lock', () => {
     expect(other.hidden).toBe(true);
     expect(other.reason).toContain('EC25-EUX');
     expect(availability(band, { ...ready, firmware: undefined }, 'MacIntel').enabled).toBe(false);
+  });
+});
+
+describe('EC25 network search and restart', () => {
+  const search = EC25_ACTIONS.find((a) => a.id === 'network-search')!;
+  const restart = EC25_ACTIONS.find((a) => a.id === 'restart')!;
+
+  test('a new network search sends AT+COPS=0 once, and waits for the answer', () => {
+    expect(search.kind).toBe('command');
+    expect(search.read).toBeUndefined();
+    expect(search.choices.map((c) => c.command)).toEqual(['AT+COPS=0']);
+    expect(buildWrite(search, search.choices[0].value)).toBe('AT+COPS=0');
+    // The modem answers only once it has found a network or given up: up to three minutes.
+    expect(search.timeoutMs).toBe(180_000);
+    expect(search.needsSimReady).toBe(true);
+  });
+
+  test('the restart is the one the other Quectel modems use', () => {
+    expect(restart.kind).toBe('trigger');
+    expect(restart.choices.map((c) => c.command)).toEqual(['AT+CFUN=1,1']);
+  });
+
+  test('both are offered on every EC25, not only the EUX', () => {
+    const other = { ...ready, firmware: 'EC25AFAR05A04M4G' };
+    expect(availability(search, other, 'MacIntel').enabled).toBe(true);
+    expect(availability(restart, other, 'MacIntel').enabled).toBe(true);
+  });
+
+  test('not tested on the modem yet, so they take the second confirmation', () => {
+    expect(isVerified(search, search.choices[0].value)).toBe(false);
+    expect(isVerified(restart, restart.choices[0].value)).toBe(false);
   });
 });

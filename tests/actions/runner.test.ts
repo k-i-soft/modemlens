@@ -4,6 +4,7 @@ import type { AtResponse, AtStatus } from '../../src/at/engine';
 import { ACTIONS, SIM_READ, actionById, apnValue } from '../../src/actions/ec200a';
 import { ASR_ACTIONS } from '../../src/actions/asr';
 import { RM520N_ACTIONS } from '../../src/actions/rm520n';
+import { EC25_ACTIONS } from '../../src/actions/ec25';
 import { readCurrent, runAction } from '../../src/actions/runner';
 import type { ActionSend } from '../../src/actions/types';
 import { FakeTransport } from '../helpers/fakeTransport';
@@ -335,5 +336,27 @@ describe('a value that sends several commands', () => {
     expect(sent).toEqual(['AT+QMAP="MPDN_rule",0', 'AT+QMAP="MPDN_rule",0,1,0,0,1', 'AT+QMAP="MPDN_rule"']);
     expect(o.kind).toBe('confirmed');
     expect(o.message).toContain('Router mode');
+  });
+});
+
+describe('runAction for a one-shot command', () => {
+  const search = EC25_ACTIONS.find((a) => a.id === 'network-search')!;
+
+  test('an accepted command is done, not a restart, and nothing is read back', async () => {
+    const { send, sent } = scripted({ 'AT+COPS=0': ok() });
+    const out = await runAction(send, search, search.choices[0].value, noWait);
+    expect(out.kind).toBe('done');
+    expect(out.message).toContain('accepted');
+    expect(sent).toEqual(['AT+COPS=0']);
+  });
+
+  test('a refused command says so', async () => {
+    const { send } = scripted({ 'AT+COPS=0': { status: 'error', errorDetail: '+CME ERROR: 30' } });
+    expect((await runAction(send, search, search.choices[0].value, noWait)).kind).toBe('refused');
+  });
+
+  test('a modem that goes away during it is lost, not restarting', async () => {
+    const { send } = scripted({ 'AT+COPS=0': { status: 'disconnected' } });
+    expect((await runAction(send, search, search.choices[0].value, noWait)).kind).toBe('lost');
   });
 });

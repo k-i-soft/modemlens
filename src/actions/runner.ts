@@ -13,6 +13,8 @@ export type OutcomeKind =
   | 'lost'
   /** The modem went away because it was told to restart. */
   | 'restarting'
+  /** A one-shot command the modem accepted: there is no setting to read back. */
+  | 'done'
   /** Not an allowed value. Nothing was sent. */
   | 'invalid';
 
@@ -93,6 +95,9 @@ export async function runAction(
       const detail = written.errorDetail ? `: ${written.errorDetail}` : '';
       return { kind: 'refused', message: `The modem refused this${step}${detail}.`, command, answer };
     }
+  }
+  if (action.kind === 'command') {
+    return { kind: 'done', message: action.afterSuccess ?? 'The modem accepted it.', command, answer };
   }
   if (!action.read) {
     return { kind: 'restarting', message: 'The modem is restarting. Reconnect when it is back.', command, answer };
