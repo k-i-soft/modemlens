@@ -332,7 +332,9 @@ export function buildDashboard(report: ScanReport, opts: DashboardOptions = {}):
   const cpsiBand = find('sim_cpsi', 'band')?.value;
   const servingBand = reading((find('qeng_serving', 'band') ?? webField('band'))?.value)
     ?? (cpsiBand === undefined ? undefined : reading(String(bandNumber(cpsiBand))));
-  const active = lteBand !== undefined ? Number(lteBand) : reportedBand === undefined ? servingBand : undefined;
+  // An EC25 named band 3 in QNWINFO for EARFCN 3300, which is band 7 as its serving cell said: the serving cell wins.
+  const servingLte = text('qeng_serving', 'rat')?.toUpperCase() === 'LTE' ? reading(find('qeng_serving', 'band')?.value) : undefined;
+  const active = servingLte ?? (lteBand !== undefined ? Number(lteBand) : reportedBand === undefined ? servingBand : undefined);
   const bandNumbers = [...new Set(active === undefined ? enabled : [...enabled, active])].sort((a, b) => a - b);
   const bands: Dashboard['bands'] = { items: bandNumbers.map((band) => ({ band, active: band === active })) };
   if (nrNumbers.length > 0) bands.nr = nrNumbers.map((band) => ({ band, active: band === nrActive }));

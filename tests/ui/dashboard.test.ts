@@ -507,3 +507,15 @@ describe('a modem that is registered while its QNWINFO says No Service', () => {
     expect(d.chips.find((c) => c.key === 'technology')?.value).toBe('E-UTRAN');
   });
 });
+
+describe('an EC25 whose QNWINFO names the wrong band', () => {
+  // EARFCN 3300 is band 7; the EC25 said "LTE BAND 3" in QNWINFO and band 7 in the serving cell.
+  test('the serving cell names the active band', () => {
+    const d = buildDashboard(report([
+      item('qnwinfo', ['+QNWINFO: "FDD LTE","00101","LTE BAND 3",3300'], 'AT+QNWINFO', 'qnwinfo'),
+      item('qeng_serving', ['+QENG: "servingcell","NOCONN","LTE","FDD",001,01,1A2B3C,321,3300,7,5,5,ABCD,-95,-8,-67,17,39'], 'AT+QENG="servingcell"', 'qeng-serving'),
+      item('qcfg', ['+QCFG: "band",0x93,0x1a0080800c5,0x0'], 'AT+QCFG="band"', 'qcfg-band'),
+    ]));
+    expect(d.bands.items.filter((b) => b.active).map((b) => b.band)).toEqual([7]);
+  });
+});
