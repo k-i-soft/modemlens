@@ -11,6 +11,11 @@ export interface CatalogEntry {
   timeoutMs?: number;
   parser?: string;
   needsSim?: boolean;
+  /**
+   * The modem asks the network for the answer. Without 4G calls it may drop to 3G for that, so the
+   * automatic scan sends these last, after every radio read.
+   */
+  asksNetwork?: boolean;
 }
 
 export interface Profile {

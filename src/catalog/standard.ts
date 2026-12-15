@@ -50,7 +50,7 @@ export const STANDARD_CATALOG: CatalogEntry[] = [
   auto('clvl', 'AT+CLVL?', 'voice', false, 'clvl'),
   auto('crsl', 'AT+CRSL?', 'voice'),
   auto('calm', 'AT+CALM?', 'voice'),
-  auto('clip', 'AT+CLIP?', 'voice', false, 'clip'),
+  { ...auto('clip', 'AT+CLIP?', 'voice', false, 'clip'), asksNetwork: true },
   // other
   auto('cfun', 'AT+CFUN?', 'other', false, 'cfun'),
   auto('cmee', 'AT+CMEE?', 'other', false, 'cmee'),

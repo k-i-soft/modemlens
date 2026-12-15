@@ -130,6 +130,22 @@ describe('Scanner', () => {
     expect(sent()).not.toContain('AT+COPS=?');
   });
 
+  test('auto asks the network about caller ID only after every radio read', async () => {
+    // On an EC25 with a SIM without 4G calls, AT+CLIP? moved the modem to 3G for about 20 s,
+    // and every read after it saw a cell search.
+    t.reply('AT+CPIN?', ['\r\n+CPIN: READY\r\n\r\nOK\r\n']);
+    t.reply('ATI', ['\r\nQuectel\r\nEC25\r\n\r\nOK\r\n']);
+    defaultError();
+    await new Scanner(engine, {}).runAuto();
+    const order = sent();
+    const clip = order.indexOf('AT+CLIP?');
+    expect(clip).toBeGreaterThan(-1);
+    for (const read of ['AT+QENG="servingcell"', 'AT+QNWINFO', 'AT+QCSQ', 'AT+CSQ', 'AT+COPS?']) {
+      expect(order.indexOf(read), read).toBeGreaterThan(-1);
+      expect(order.indexOf(read), read).toBeLessThan(clip);
+    }
+  });
+
   test('auto sends no state-changing command', async () => {
     t.reply('AT+CPIN?', ['\r\n+CPIN: READY\r\n\r\nOK\r\n']);
     t.reply('ATI', ['\r\nEC200A\r\n\r\nOK\r\n']);

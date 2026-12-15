@@ -116,13 +116,15 @@ export class Scanner {
     const identity = auto.filter(e => e.category === 'identity');
     const cpin = auto.filter(e => e.command === CPIN_QUERY);
     const standardRest = auto.filter(e => e.category !== 'identity' && e.command !== CPIN_QUERY);
+    const early = this.notDenied(standardRest.filter(e => !e.asksNetwork));
+    const late = this.notDenied(standardRest.filter(e => e.asksNetwork));
 
     // A silent port would otherwise cost minutes of timeouts.
     if (!(await run(identity, true))) return this.report;
     this.detectProfile(identity);
     // CPIN must run before every needsSim row.
     if (!(await run(cpin))) return this.report;
-    if (!(await run([...this.notDenied(standardRest), ...this.profileEntries()]))) return this.report;
+    if (!(await run([...early, ...this.profileEntries(), ...late]))) return this.report;
     await this.step({ id: 'clac', command: CLAC_COMMAND, category: 'other', phase: 'auto' }, signal, true);
     return this.report;
   }
