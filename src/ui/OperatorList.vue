@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type { Operator } from './dashboard';
+import HelpTip from './HelpTip.vue';
 
 defineProps<{ operators: Operator[] }>();
 </script>
 
 <template>
   <section class="panel" aria-label="Operators">
-    <span class="label">Operators in range</span>
+    <span class="label">Operators in range<HelpTip term="Operators in range" /></span>
     <ul>
       <li v-for="o in operators" :key="o.plmn + (o.technology ?? '')" :class="{ current: o.current }">
         <span class="name">{{ o.name }}</span>

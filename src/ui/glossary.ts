@@ -56,6 +56,7 @@ export const GLOSSARY = {
   'Data traffic': 'The modem counts every byte it sends and receives over the mobile network. Read once a second, the difference is the speed right now. It only reads, and none of it goes into a report.',
   'Auto refresh': 'Reads the modem\'s status every few seconds so that the Overview stays current. It only reads, and reports keep the values of the scan.',
   'Deep scan': 'Asks the modem about commands this tool has no description for. It only uses query forms, but unusual firmware can react unpredictably.',
+  'Operators in range': 'The networks the modem can hear, from a network scan. Forbidden means this SIM was refused there and the modem does not try again. Available only means it was not refused yet: whether this SIM may use that network depends on its contract.',
   'Network scan': 'Asks the modem to list the operators it can see. It can take minutes and may interrupt the connection.',
   'Hide identifiers': 'Masks numbers that can identify you, the modem or the SIM on this page, for example before taking a screenshot.',
   'Verified profile': 'The commands for this modem model have been checked against a real device.',

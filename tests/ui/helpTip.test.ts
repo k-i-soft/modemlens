@@ -222,7 +222,7 @@ describe('glossary', () => {
     'RSRP', 'RSRQ', 'SINR', 'RSSI', 'Signal bars', 'LTE bands', 'Active band', 'PLMN', 'EARFCN', 'Cell ID', 'PCI', 'TAC', 'Duplex', 'RRC state',
     'IMEI', 'IMSI', 'ICCID', 'SMS centre', 'PIN attempts', 'PUK attempts', 'Data connection', 'Context number', 'APN', 'IMS', 'Host connection',
     'Radio', 'USB mode', 'QMI', 'ECM', 'RNDIS', 'NAT', 'Modem does NAT', 'Carrier address on the computer', 'Network mode', 'Roaming', 'Restart',
-    'Live signal', 'Auto refresh', 'Deep scan', 'Network scan', 'Hide identifiers', 'Verified profile', 'Unverified profile',
+    'Live signal', 'Auto refresh', 'Deep scan', 'Network scan', 'Operators in range', 'Hide identifiers', 'Verified profile', 'Unverified profile',
   ] as GlossaryTerm[])('%s has text and is used somewhere', (term) => {
     expect(GLOSSARY[term].length).toBeGreaterThan(10);
     expect(ALL.includes(`term="${term}"`) || ALL.includes(`'${term}'`), term).toBe(true);
