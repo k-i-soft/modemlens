@@ -80,7 +80,9 @@ export function buildSummary(report: ScanReport): Summary {
   set('firmware', pick(items, ['cgmr', 'gmr', 'ati'], 'identity', 'firmware') ?? web(items, 'firmware'));
   set('simState', simState(items));
   set('registration', registration(items));
-  set('operator', pick(items, ['cops'], 'cops', 'operator') ?? pick(items, ['qspn'], 'qspn', 'full_name') ?? web(items, 'operator'));
+  // The SIM's service provider name is the operator people know; COPS may give the network's name or,
+  // on an EC25 with a virtual operator's SIM, the name twice ("MUCHO MUCHO").
+  set('operator', pick(items, ['qspn'], 'qspn', 'spn') ?? pick(items, ['cops'], 'cops', 'operator') ?? pick(items, ['qspn'], 'qspn', 'full_name') ?? web(items, 'operator'));
   set('signal', signal(items));
   // An EC25 registered on LTE still answered QNWINFO with "No Service": that is no technology.
   const qnwinfoAct = pick(items, ['qnwinfo'], 'qnwinfo', 'act');

@@ -519,3 +519,22 @@ describe('an EC25 whose QNWINFO names the wrong band', () => {
     expect(d.bands.items.filter((b) => b.active).map((b) => b.band)).toEqual([7]);
   });
 });
+
+describe('the operator is the name the SIM gives', () => {
+  // An EC25 with a virtual operator's SIM answered COPS with the name twice ("MUCHO MUCHO") and QSPN with "MUCHO".
+  test('the SIM\'s service provider name wins over the COPS name', () => {
+    const d = buildDashboard(report([
+      item('cops', ['+COPS: 0,0,"Demo Demo",7'], 'AT+COPS?', 'cops'),
+      item('qspn', ['+QSPN: "Demo","Demo","Demo",0,"00101"'], 'AT+QSPN', 'qspn'),
+    ]));
+    expect(d.chips.find((c) => c.key === 'operator')?.value).toBe('Demo');
+  });
+
+  test('without a service provider name, COPS names the operator', () => {
+    const d = buildDashboard(report([
+      item('cops', ['+COPS: 0,0,"Demo Mobile",7'], 'AT+COPS?', 'cops'),
+      item('qspn', ['+QSPN: "Demo Net","Demo","",0,"00101"'], 'AT+QSPN', 'qspn'),
+    ]));
+    expect(d.chips.find((c) => c.key === 'operator')?.value).toBe('Demo Mobile');
+  });
+});
