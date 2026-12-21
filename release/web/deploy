@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Publishes a ModemLens package to modemlens.k-i-soft.ch through the K-I-Soft release platform
+(RP-MODEMLENS). The site is hosted by WebHostingStack of k-i-soft/aws-infra; the deploy role of
+the platform may only write this one bucket and invalidate its distribution (deployPolicies in the
+platform's config/projects/modemlens.yaml, no CDK rights).
+
+The steps of scripts/deploy_frontend.sh, which stays usable from a checkout:
+
+1. assets/ (hashed names) with a year of immutable caching, never deleted: HTML still cached at the
+   edge may reference older assets;
+2. everything else but sw.js with no-cache, so an installed app does not stay on an old version;
+   manifest.webmanifest as application/manifest+json;
+3. sw.js last: an installed app must not pick up a new worker while its files are uploading;
+4. CloudFront /* invalidated and waited for;
+5. smoke check: version.json answers this version and commit;
+6. IndexNow, best effort: a failed ping never fails the release.
+"""
+import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+
+import rp_release as rp
+
+HOST = "modemlens.k-i-soft.ch"
+BUCKET = HOST
+STACK = "WebHostingStack"
+OUTPUT = "DistributionNamemodemlenskisoftch"
+INDEXNOW_KEY = "813569cb5ed0fd86c21fc4f92b0b4846"
+IMMUTABLE = "public, max-age=31536000, immutable"
+NO_CACHE = "no-cache"
+
+
+def ignored(rel: str) -> bool:
+    return rel.rsplit("/", 1)[-1] == ".DS_Store"
+
+
+def upload(dist: str, region: str) -> None:
+    rp.say(f"▶ upload to s3://{BUCKET}")
+    assets = os.path.join(dist, "assets")
+    if os.path.isdir(assets):
+        rp.s3_sync(assets, BUCKET, region, prefix="assets/", cache_control=IMMUTABLE,
+                   select=lambda rel: not ignored(rel))
+    rp.s3_sync(dist, BUCKET, region, cache_control=NO_CACHE,
+               select=lambda rel: not ignored(rel) and not rel.startswith("assets/")
+               and rel not in ("sw.js", "manifest.webmanifest"))
+    rp.s3_sync(dist, BUCKET, region, cache_control=NO_CACHE, content_type_override="application/manifest+json",
+               select=lambda rel: rel == "manifest.webmanifest")
+    rp.s3_sync(dist, BUCKET, region, cache_control=NO_CACHE, content_type_override="text/javascript; charset=utf-8",
+               select=lambda rel: rel == "sw.js")
+
+
+def smoke(t) -> str:
+    want = f"{t.version} ({t.commit[:7]})"
+    seen = ""
+    for _attempt in range(12):
+        res = rp.fetch(f"https://{HOST}/version.json?rp={int(time.time())}")
+        if res.status == 200:
+            try:
+                seen = str(json.loads(res.body).get("build"))
+            except ValueError:
+                seen = res.body[:80]
+            if seen == want:
+                return f"https://{HOST}/version.json answers {want}"
+        else:
+            seen = f"HTTP {res.status}"
+        time.sleep(10)
+    raise rp.Failed(f"https://{HOST}/version.json still answers {seen}, not {want}")
+
+
+def indexnow() -> str:
+    """The URLs of the live sitemap to IndexNow (Bing, and so ChatGPT Search)."""
+    key = rp.fetch(f"https://{HOST}/{INDEXNOW_KEY}.txt")
+    if key.status != 200 or key.body.strip() != INDEXNOW_KEY:
+        return f"IndexNow: skipped, https://{HOST}/{INDEXNOW_KEY}.txt does not return the key"
+    sitemap = rp.fetch(f"https://{HOST}/sitemap.xml")
+    urls = re.findall(r"<loc>([^<]+)</loc>", sitemap.body) if sitemap.status == 200 else []
+    urls = urls or [f"https://{HOST}/"]
+    body = json.dumps({"host": HOST, "key": INDEXNOW_KEY, "keyLocation": f"https://{HOST}/{INDEXNOW_KEY}.txt",
+                       "urlList": urls}).encode("utf-8")
+    req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, method="POST",
+                                 headers={"Content-Type": "application/json; charset=utf-8"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as res:
+            status = res.status
+    except urllib.error.HTTPError as exc:
+        status = exc.code
+    except (urllib.error.URLError, OSError) as exc:
+        return f"IndexNow: warning, not sent: {exc}"
+    if status in (200, 202):
+        return f"IndexNow: {len(urls)} URLs accepted ({status})"
+    return f"IndexNow: warning, answered {status}"
+
+
+def deploy() -> str:
+    t = rp.target()
+    distribution = rp.stack_outputs(STACK, t.region).get(OUTPUT)
+    if not distribution:
+        raise rp.Failed(f"{STACK} has no output {OUTPUT}")
+    dist = rp.unpack("dist.tgz", os.path.join(t.work, "dist"))
+    upload(dist, t.region)
+    rp.say(f"▶ invalidate {distribution}")
+    rp.invalidate(distribution)
+    rp.say("▶ smoke check")
+    result = f"modemlens {t.version} on {t.env}: " + smoke(t)
+    rp.say("▶ " + indexnow())
+    return result
+
+
+if __name__ == "__main__":
+    rp.main(deploy)

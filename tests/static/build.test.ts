@@ -71,7 +71,7 @@ describe.skipIf(!existsSync('dist/index.html'))('built output', () => {
   });
   test('version.json names the build, and the worker leaves it to the network', () => {
     const v = JSON.parse(readFileSync('dist/version.json', 'utf8'));
-    const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+    const pkg = { version: readFileSync('VERSION', 'utf8').trim() };
     expect(v.build).toMatch(new RegExp(`^${pkg.version.replace(/\./g, '\\.')} \\(([0-9a-f]{7,}|unknown)\\)$`));
     expect(readFileSync('dist/sw.js', 'utf8')).not.toContain('version.json');
   });

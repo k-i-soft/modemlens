@@ -44,6 +44,8 @@ npm run build
 
 The page is built so that a strict Content-Security-Policy works: no inline scripts, no inline style blocks, no external resources. Set the policy as a response header on your host.
 
+Releases go through the K-I-Soft release platform: `release/web/build` builds and tests the site once and packs it, `release/web/deploy` uploads that package to modemlens.k-i-soft.ch. The version is in `VERSION`, which each platform build raises and tags; the footer and `version.json` show it with the commit.
+
 `scripts/deploy_frontend.sh` publishes `dist/` to S3 behind CloudFront. It reads its configuration from environment variables (see the comment at the top of the script) and contains no account details.
 
 ## Origin of the code

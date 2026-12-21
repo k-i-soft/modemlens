@@ -5,9 +5,15 @@ import { defineConfig } from 'vitest/config';
 import vue from '@vitejs/plugin-vue';
 import { VitePWA } from 'vite-plugin-pwa';
 
-const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
+/**
+ * The version lives in VERSION, which the release platform raises with every build (RP-MODEMLENS);
+ * package.json's version is not used.
+ */
+const pkg = { version: readFileSync(new URL('./VERSION', import.meta.url), 'utf8').trim() };
 
+/** The commit of the build: RP_COMMIT from a release platform build (its source has no .git), else git. */
 function gitCommit(): string {
+  if (process.env.RP_COMMIT) return process.env.RP_COMMIT.slice(0, 7);
   try {
     return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || 'unknown';
   } catch {

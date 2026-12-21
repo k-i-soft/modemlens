@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Builds the ModemLens package on a release platform runner (RP-MODEMLENS,
+k-i-soft/release-platform docs/backlog.md).
+
+The runner has cloned this repo with VERSION raised and committed. Every Node step runs in the
+Node image, so the host needs nothing but Docker. The site has one environment and nothing in it
+depends on where it runs, so it is built here once and the promote uploads these very bytes:
+
+- npm ci, `npm run build` (type check, Vite, service worker) with RP_COMMIT for the footer and
+  version.json, then `npm test`, whose static tests inspect the built dist/;
+- dist.tgz: the built site; release.tgz: release/web (the deploy).
+"""
+import os
+import tarfile
+
+import rp_release as rp
+
+REPO = "modemlens"
+NODE_IMAGE = "node:24-bookworm-slim"
+NPM_CACHE = "/cache/npm"
+
+
+def build() -> str:
+    t = rp.build_target()
+    src = t.source(REPO)
+    env = {"npm_config_cache": NPM_CACHE, "npm_config_update_notifier": "false", "RP_COMMIT": t.commit}
+    cache = {"npm": NPM_CACHE}
+    rp.say(f"▶ build and tests in {NODE_IMAGE}")
+    rp.container(NODE_IMAGE, ["npm", "ci", "--no-audit", "--no-fund"], src, env, cache)
+    rp.container(NODE_IMAGE, ["npm", "run", "build"], src, env, cache)
+    rp.container(NODE_IMAGE, ["npm", "test"], src, env, cache)
+    dist = os.path.join(src, "dist")
+    if not os.path.isfile(os.path.join(dist, "index.html")) or not os.path.isfile(os.path.join(dist, "sw.js")):
+        raise rp.Failed("dist has no index.html or sw.js after the build")
+    rp.say("▶ package")
+    with tarfile.open(os.path.join(t.out, "dist.tgz"), "w:gz") as tf:
+        for name in sorted(os.listdir(dist)):
+            tf.add(os.path.join(dist, name), arcname=name)
+    rp.archive(REPO, ["release/web"], "release.tgz")
+    return f"modemlens {t.version} built ({t.commit[:7]})"
+
+
+if __name__ == "__main__":
+    rp.main(build)
