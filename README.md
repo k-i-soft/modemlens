@@ -46,8 +46,6 @@ The page is built so that a strict Content-Security-Policy works: no inline scri
 
 Releases go through the K-I-Soft release platform: `release/web/build` builds and tests the site once and packs it, `release/web/deploy` uploads that package to modemlens.k-i-soft.ch. The version is in `VERSION`, which each platform build raises and tags; the footer and `version.json` show it with the commit.
 
-`scripts/deploy_frontend.sh` publishes `dist/` to S3 behind CloudFront. It reads its configuration from environment variables (see the comment at the top of the script) and contains no account details.
-
 ## Origin of the code
 
 ModemLens is original work by K-I-Soft, released under the MIT licence. Its modem support is based on the 3GPP and ITU-T standards and on measurements with real hardware.

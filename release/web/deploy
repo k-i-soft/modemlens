@@ -4,7 +4,7 @@
 the platform may only write this one bucket and invalidate its distribution (deployPolicies in the
 platform's config/projects/modemlens.yaml, no CDK rights).
 
-The steps of scripts/deploy_frontend.sh, which stays usable from a checkout:
+The steps of the former scripts/deploy_frontend.sh (removed 2026-12-22, the platform is the only way out):
 
 1. assets/ (hashed names) with a year of immutable caching, never deleted: HTML still cached at the
    edge may reference older assets;
