@@ -660,13 +660,14 @@ describe('ActionsPanel', () => {
     expect(row(w, 'usb-mode').find('.value').text()).toBe('Value 0');
   });
 
-  test('on a Mac RNDIS is not offered, and the reason is shown', async () => {
+  // Istvan asked on 2026-12-30 to set every mode from a Mac too: the warning says what a Mac does with it.
+  test('on a Mac RNDIS is offered too, and its confirm step says a Mac cannot use it', async () => {
     const { send } = modem();
     const w = panel(send, { platform: 'MacIntel' });
     await flushPromises();
-    expect(rowBtn(w, 'usb-mode', 'RNDIS')).toBeUndefined();
     expect(rowBtn(w, 'usb-mode', 'ECM')).toBeTruthy();
-    expect(row(w, 'usb-mode').text()).toContain('RNDIS is not offered on a Mac');
+    await rowBtn(w, 'usb-mode', 'RNDIS')!.trigger('click');
+    expect(row(w, 'usb-mode').find('.confirm').text()).toContain('macOS has no driver for RNDIS');
   });
 
   test('elsewhere RNDIS is offered', async () => {

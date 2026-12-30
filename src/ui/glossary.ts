@@ -38,6 +38,7 @@ export const GLOSSARY = {
   'USB mode': 'How the modem presents its network connection to the computer over USB. A change takes effect after a restart.',
   QMI: "Qualcomm's own way to offer network over USB, and how most Quectel modems ship. Linux and Windows have drivers for it, but macOS has no driver, so on a Mac the modem gives no network connection.",
   ECM: 'A standard way to offer network over USB: the modem usually acts as a small router and gives the computer a private address. macOS and Linux support it without extra drivers.',
+  MBIM: 'A standard way to offer mobile network over USB, built into Windows and supported by Linux. macOS has no driver for it, so on a Mac the modem gives no network connection.',
   RNDIS: 'A way to offer network over USB that comes from Windows. Linux supports it too, but macOS has no driver for it.',
   NAT: 'Decides whether the modem shares its connection with the computer through a private network, or gives the computer the carrier address itself.',
   'Modem does NAT': 'The computer gets a private address from the modem, and the modem shields it from the internet. This is the safer setting and suits most uses.',

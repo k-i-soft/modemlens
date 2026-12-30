@@ -126,7 +126,13 @@ export const ACTIONS: ActionDefinition[] = [
     read: qcfgRead('usbnet'),
     choices: [
       { value: '1', label: 'ECM', command: 'AT+QCFG="usbnet",1' },
-      { value: '3', label: 'RNDIS', command: 'AT+QCFG="usbnet",3' },
+      {
+        value: '3',
+        label: 'RNDIS',
+        command: 'AT+QCFG="usbnet",3',
+        // Offered on a Mac too, as Istvan asked on 2026-12-30: the warning says what a Mac does with it.
+        warning: 'Takes effect after a restart. macOS has no driver for RNDIS, so on a Mac the modem then gives no network connection; Windows and Linux can use it.',
+      },
     ],
     needsRestart: true,
     verified: true,

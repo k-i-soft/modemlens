@@ -120,10 +120,12 @@ describe('APN reset in the Actions tab', () => {
 });
 
 describe('USB mode help', () => {
-  test('both USB modes explain themselves', async () => {
+  test('every USB mode explains itself, and all are offered on a Mac', async () => {
     const w = panel();
     await flushPromises();
     const choices = w.find('[data-action="usb-mode"]').findAll('.choice');
-    expect(choices.map((c) => [c.find('button').text(), c.find('.help-q').exists()])).toEqual([['QMI (as delivered)', true], ['ECM', true]]);
+    expect(choices.map((c) => [c.find('button').text(), c.find('.help-q').exists()])).toEqual([
+      ['QMI (as delivered)', true], ['ECM', true], ['MBIM', true], ['RNDIS', true],
+    ]);
   });
 });

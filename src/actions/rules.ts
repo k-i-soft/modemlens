@@ -1,4 +1,4 @@
-import { NETWORK_USB_MODES, RADIO_ON, RNDIS_USB_MODE } from './ec200a';
+import { NETWORK_USB_MODES, RADIO_ON } from './ec200a';
 import { actionsFor } from './profiles';
 import type { ActionDefinition } from './types';
 
@@ -24,7 +24,6 @@ export interface Availability {
   reason?: string;
 }
 
-const RNDIS_ON_MAC = 'RNDIS is not offered on a Mac: macOS has no driver for it, so the modem would not become a network adapter.';
 
 const blocked = (reason: string): Availability => ({ enabled: false, hidden: false, reason });
 const hidden = (reason: string): Availability => ({ enabled: false, hidden: true, reason });
@@ -51,7 +50,6 @@ export function availability(action: ActionDefinition, state: ActionsState, plat
     if (state.firmware === undefined) return blocked('The firmware could not be read, so this stays off.');
     if (!state.firmware.toUpperCase().startsWith(action.firmware.prefix)) return hidden(`Only for the ${action.firmware.variant}: other variants need other values.`);
   }
-  if (action.id === 'usb-mode' && value === RNDIS_USB_MODE && /mac/i.test(platform)) return hidden(RNDIS_ON_MAC);
   if (action.needsNetworkUsbMode) {
     if (state.usbMode === null) return blocked('The USB mode could not be read, so this stays off.');
     if (!NETWORK_USB_MODES.includes(state.usbMode)) return hidden('Only offered in a network USB mode (ECM or RNDIS).');

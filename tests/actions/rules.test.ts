@@ -92,10 +92,8 @@ describe('rule 4: NAT and data need a network USB mode', () => {
 });
 
 describe('rule 5: RNDIS on a Mac', () => {
-  test.each([MAC, 'macOS'])('mode 3 is hidden on %s, with the reason', (platform) => {
-    const a = check('usb-mode', {}, platform, '3');
-    expect(a).toMatchObject({ enabled: false, hidden: true });
-    expect(a.reason).toContain('RNDIS');
+  test.each([MAC, 'macOS'])('mode 3 is offered on %s as well: the warning says a Mac cannot use it', (platform) => {
+    expect(check('usb-mode', {}, platform, '3')).toEqual({ enabled: true, hidden: false });
   });
   test('mode 1 stays on a Mac', () => expect(check('usb-mode', {}, MAC, '1').enabled).toBe(true));
   test.each([WIN, 'Linux x86_64'])('mode 3 is offered on %s', (platform) => {

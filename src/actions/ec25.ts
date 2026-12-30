@@ -89,6 +89,23 @@ export const EC25_ACTIONS: ActionDefinition[] = [
         warning: 'Takes effect after a restart. The modem then appears as a network adapter on a Mac or Linux computer, and the computer may start using it for internet traffic.',
         afterSuccess: 'Restart the modem below. Afterwards it should show up as a network adapter.',
       },
+      // Not tried on an EC25. On Quectel's Qualcomm modules MBIM and RNDIS reorder the USB interfaces.
+      {
+        value: '2',
+        label: 'MBIM',
+        command: 'AT+QCFG="usbnet",2',
+        verified: false,
+        strongWarning: true,
+        warning: 'Takes effect after a restart. macOS has no driver for MBIM, so on a Mac the modem then gives no network connection. The USB ports move: if this tool no longer reaches the modem afterwards, set it back from a Windows or Linux computer.',
+      },
+      {
+        value: '3',
+        label: 'RNDIS',
+        command: 'AT+QCFG="usbnet",3',
+        verified: false,
+        strongWarning: true,
+        warning: 'Takes effect after a restart. macOS has no driver for RNDIS, so on a Mac the modem then gives no network connection. The USB ports move: if this tool no longer reaches the modem afterwards, set it back from a Windows or Linux computer.',
+      },
     ],
     needsRestart: true,
     // Written and read back both ways on 2026-12-15. After a restart in ECM a Mac saw the modem as a network

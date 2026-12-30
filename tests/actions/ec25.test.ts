@@ -106,10 +106,23 @@ describe('EC25 settings shared with the EC200A', () => {
     expect(roaming.read!.parse(ok('+QCFG: "roamservice",255'))).toBe('255');
   });
 
-  test('the USB mode offers QMI as delivered and ECM, which a Mac can use', () => {
+  test('the USB mode offers all four the EC25 knows', () => {
     const usb = of('usb-mode');
-    expect(usb.choices.map((c) => [c.label, c.command])).toEqual([['QMI (as delivered)', 'AT+QCFG="usbnet",0'], ['ECM', 'AT+QCFG="usbnet",1']]);
+    expect(usb.choices.map((c) => [c.label, c.command])).toEqual([
+      ['QMI (as delivered)', 'AT+QCFG="usbnet",0'], ['ECM', 'AT+QCFG="usbnet",1'], ['MBIM', 'AT+QCFG="usbnet",2'], ['RNDIS', 'AT+QCFG="usbnet",3'],
+    ]);
     expect(usb.needsRestart).toBe(true);
+  });
+
+  test('MBIM and RNDIS are not tried on an EC25, and warn that they move the ports and that a Mac cannot use them', () => {
+    const usb = of('usb-mode');
+    for (const v of ['2', '3']) {
+      const c = usb.choices.find((x) => x.value === v)!;
+      expect(isVerified(usb, v)).toBe(false);
+      expect(c.strongWarning).toBe(true);
+      expect(c.warning).toMatch(/macOS has no driver/);
+      expect(c.warning).toMatch(/Windows or Linux/);
+    }
   });
 
   test('the APN is written as on the EC200A', () => {
